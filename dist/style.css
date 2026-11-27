@@ -82,3 +82,53 @@ summary { cursor:pointer; font-weight:650; }
   }
   .primary:active,.choice:enabled:active { transform:scale(.98); }
 }
+
+/* Classroom layout shared by the book and topic routes. */
+:root { --ink:#193b49; --green:#00675f; --paper:#fff; --line:#bbd9db; background:#ebf8fd; }
+body { background:#ebf8fd; }
+header { background:transparent; border:0; width:min(1120px,100%); margin:auto; padding:16px clamp(14px,3vw,30px); }
+main { max-width:1120px; padding:8px clamp(12px,3vw,30px) 30px; }
+.library { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:18px; }
+#bookPicker.shelf,.unit-panel,#game,.finish { border-radius:23px; border:1px solid var(--line); }
+#bookPicker.shelf { display:flex; flex-direction:column; justify-content:space-between; color:var(--ink); padding:clamp(16px,2.5vw,30px); background:radial-gradient(ellipse at 92% 115%,#88d5b3 0 31%,transparent 31.4%),radial-gradient(ellipse at 0% 115%,#9bddb8 0 39%,transparent 39.4%),#d3f3e3; }
+#bookPicker h1 { margin:0; font-size:clamp(24px,3vw,36px); }
+#bookCount { color:#355b59; }
+.shelf-row>button { width:44px; height:44px; background:white; border-color:var(--line); color:var(--green); }
+.book-window { min-width:0; --cover:clamp(125px,15vw,164px); padding:20px 0; }
+.cover-card { opacity:.85; transform:scale(.82) rotate(7deg); }
+.cover-card[aria-pressed=true] { outline:4px solid white; transform:rotate(-5deg); box-shadow:2px 6px 12px #254d4033; }
+.unit-panel { margin:0; padding:clamp(16px,2.2vw,27px); box-shadow:none; min-width:0; }
+.shelf[hidden]+.unit-panel { grid-column:1/-1; }
+#setupTitle { margin:0; }
+.unit-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+.unit-grid button { padding:8px 10px; min-height:53px; box-shadow:0 3px var(--line); line-height:1.2; }
+.unit-grid small { font-size:.73rem; color:#49656c; }
+.unit-grid button[aria-pressed=true] { background:#ceefe6; box-shadow:0 3px #94c8b8; }
+.settings { gap:8px 12px; align-items:center; }
+.settings label { font-size:.85rem; gap:2px; max-width:100%; }
+.settings select { padding:8px; min-height:44px; }
+.settings details { min-width:0; margin:0; font-size:.88rem; }
+.launch { display:grid; gap:8px; margin-top:12px; padding-top:10px; }
+.primary { min-height:44px; background:var(--green); color:white; border:0; box-shadow:0 3px #004c45; }
+.topic { display:flex; align-items:center; gap:10px; background:white!important; border-color:var(--line); box-shadow:0 3px var(--line); }
+.topic img { width:40px; height:40px; margin:0; }
+.topic small { margin-left:auto; }
+#game,.finish { background:white; padding:clamp(12px,3vw,32px); }
+#game { max-width:900px; margin:auto; }
+.choice { border-color:var(--line); box-shadow:0 3px var(--line); border-radius:16px; }
+.prompt h1 { overflow-wrap:anywhere; }
+.topline>* { min-width:0; }
+@media(max-width:740px) {
+  .library { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .book-window { --cover:clamp(96px,25vw,132px); padding:12px 0; }
+  .unit-grid button { min-width:0; overflow-wrap:anywhere; }
+  .topic { flex-direction:column; gap:4px; text-align:center; padding:10px 2px; }
+  .topic small { margin:auto; }
+  .action { flex-wrap:wrap; gap:8px; }
+  .action strong:not(:empty) { flex:1 1 100%; }
+  .action .primary { margin-left:auto; }
+  .topline { gap:5px; }
+  .topline button { padding:8px; min-height:44px; }
+  #context { max-width:37%; font-size:.78rem; }
+  #progress { white-space:nowrap; font-size:.85rem; }
+}

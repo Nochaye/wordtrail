@@ -9,19 +9,20 @@
 <main>
   <section id="setup">
     <button id="toLobby" class="plain" hidden>返回首页</button>
-    <div class="panel library"><h1 id="setupTitle">课本单元测试</h1>
+    <div class="library">
       <div id="bookPicker" class="shelf">
-        <div class="shelf-heading"><strong>更换单词书</strong><span id="bookCount"></span></div>
+        <div class="shelf-heading"><h1>我的英语书架</h1><span id="bookCount"></span></div>
         <div class="shelf-row"><button id="prevBook" aria-label="上一本">‹</button>
           <div class="book-window" id="bookWindow" aria-label="左右滑动选择课本"><div id="bookTrack"></div></div>
           <button id="nextBook" aria-label="下一本">›</button></div>
         <p id="bookName" aria-live="polite"></p>
       </div>
-      <h2 id="unitsTitle">选择单元</h2>
+      <div class="panel unit-panel"><h2 id="setupTitle">选择单元</h2>
       <div class="unit-grid" id="units" aria-label="选择单元"></div>
       <div class="settings"><label>难度<select id="difficulty"><option value="basic">基础 · 可查看图片提示</option><option value="challenge">挑战 · 独立作答</option></select></label>
       <details id="preview"><summary>查看本关词表</summary><p id="wordList" lang="en"></p></details></div>
       <div class="launch"><div><strong id="unitInfo"></strong><small id="roundInfo"></small></div><button class="primary" id="start">开始测试</button></div>
+      </div>
     </div>
   </section>
   <section id="lobby">

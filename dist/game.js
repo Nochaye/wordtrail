@@ -66,7 +66,10 @@ function bookChanged() {
     image.alt = "";
     image.src = unit.words[0].images[0];
     const title = document.createElement("span");
-    title.textContent = unit.name;
+    const [number, ...words] = unit.name.slice(5).split(" ");
+    const numberLabel = document.createElement("small");
+    numberLabel.textContent = "Unit " + number;
+    title.append(numberLabel, words.join(" "));
     b.append(image, title);
     b.onclick = () => selectUnit(unit);
     return b;
@@ -74,9 +77,9 @@ function bookChanged() {
   selectUnit(units[0]);
 }
 function setup(topic) {
-  el("bookPicker").hidden = el("unitsTitle").hidden = el("units").hidden = Boolean(topic);
+  el("bookPicker").hidden = el("units").hidden = Boolean(topic);
   el("toLobby").hidden = !topic;
-  el("setupTitle").textContent = topic ? topic.name + "测试" : "课本单元测试";
+  el("setupTitle").textContent = topic ? topic.name + "测试" : "选择单元";
   if (topic) selectUnit(topic);
   else bookChanged();
   show("setup");
