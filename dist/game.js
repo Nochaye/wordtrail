@@ -17,8 +17,8 @@ function makeRound(unit) {
       (!entry.distractors || entry.distractors.includes(other.word)));
     const wrong = shuffle(distractors).slice(0, 4 - answers.length);
     const options = [
-      ...answers.map(image => ({image, correct: true})),
-      ...wrong.map(other => ({image: shuffle(other.images)[0], correct: false}))
+      ...answers.map(image => ({image, zh: entry.zh, correct: true})),
+      ...wrong.map(other => ({image: shuffle(other.images)[0], zh: other.zh, correct: false}))
     ];
     return {word: entry.word, multi, example: entry.images.find(img => !answers.includes(img)) || answers[0], options: shuffle(options)};
   });
@@ -119,7 +119,10 @@ function renderQuestion() {
     const img = new Image();
     img.src = option.image;
     img.alt = "";
-    button.append(badge, img);
+    const meaning = document.createElement("span");
+    meaning.className = "choice-meaning";
+    meaning.textContent = option.zh;
+    button.append(badge, img, meaning);
     button.onclick = () => choose(i);
     return button;
   }));
