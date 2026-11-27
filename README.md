@@ -1,0 +1,43 @@
+# 单词探险队 · Word Trail
+
+面向小学一、二年级课堂的英语看词选图游戏。老师选教材和单元，学生轮流上台，在四张配有中文图注的图片中找出正确答案。电脑端左侧选书、右侧选单元，手机端上下排列，支持手指左右滑动换书。
+
+## 开始使用
+
+- **线上课堂**　用手机或电脑浏览器打开 [课堂游戏](http://47.112.21.131/)。
+- **离线课堂**　下载项目并完整解压，双击 `dist/index.html`。封面、插画、题库和样式均随项目分发。
+- **本地预览**　在仓库根目录运行 `python -m http.server 8000 --directory dist`，打开 `http://localhost:8000/`。网页版无需安装前端依赖或构建。
+
+## 教材与玩法
+
+教材选用人教新起点《英语（一年级起点）》一年级上、下册及二年级上、下册。一年级上册首单元为 *School*。四册共 24 个教学单元，收录 142 个可配图的词和短语。颜色、动物、水果另设专项，餐桌食物与交通工具可在「更多练习」中找到。
+
+教材测试会打乱所选单元的全部图题。专项每次最多抽 8 题。单选点图即提交，多选选好后点确认。每题 10 分，多选需要全部选对；答错得 0 分，页面标记正确图片和选项，约 3.5 秒后进入下一题。结束时显示总分和错词。成绩只保存在当前页面，刷新后重新开始。基础难度可查看提示图，挑战难度独立作答。
+
+## 项目结构
+
+| 路径 | 用途 |
+| --- | --- |
+| `dist/index.html`、`dist/style.css` | 首页、选书、答题、结算和响应式布局 |
+| `dist/game.js` | 组题、单选和多选判分、换题和结算 |
+| `dist/grade1.js`、`dist/grade2.js` | 四册教材的单元、词汇和配图 |
+| `dist/bank.js`、`dist/topics.js` | 专项及补充题库 |
+| `dist/art/`、`dist/covers/` | 离线图片和教材封面 |
+| `dist/credits.html` | 教材、插画来源与授权说明 |
+| `deploy/` | Linux 静态文件服务及 systemd 配置 |
+
+新增词条时填写英文 `word`、当前单元中的中文词义 `zh` 和两张不同的本地 `images`。同一单元至少准备四个可区分的词；需要排除歧义时，为词条设置 `distractors`，列出至少三个同单元干扰词。
+
+## 部署与核对版本
+
+任意静态 Web 服务器均可托管整个 `dist/`。本次 Linux 部署由 `wordtrail.service` 管理，监听 HTTP 80。每个版本存放在 `/opt/wordtrail/releases/<完整提交号>/`，其中包含 `dist/` 和编译后的 `wordtrail`。服务从 `/opt/wordtrail/current` 启动。
+
+在目标 Linux 架构上可用 `go build -o wordtrail deploy/serve.go` 编译服务。将程序和 `dist/` 放入新的版本目录后，切换 `current` 软链接并重启服务。首次安装还需将 `deploy/wordtrail.service` 放入 `/etc/systemd/system/`，执行 `systemctl daemon-reload` 和 `systemctl enable --now wordtrail`。
+
+```sh
+systemctl status wordtrail
+readlink -f /opt/wordtrail/current
+curl -I http://127.0.0.1/
+```
+
+双端验收时，手机竖屏滑动换书，电脑用箭头切换，确认两个端都刷新出对应六个单元。各做一道单选和多选，检查中文图注、错误提示及最终分数。
