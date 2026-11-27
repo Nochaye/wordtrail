@@ -30,22 +30,35 @@ function matches(question, selected) {
 
 const el = id => document.getElementById(id);
 const textbooks = [...GRADE1, ...GRADE2];
+const books = [...new Set(textbooks.map(unit => unit.book))];
+const pointsPerQuestion = 10;
+let bookIndex = 0;
+let advanceTimer;
 let currentUnit, questions, index, selected, missed, solved;
 function show(id) {
+  clearTimeout(advanceTimer);
   for (const name of ["lobby", "setup", "game", "result"]) el(name).hidden = name !== id;
+  if (id === "setup" && currentUnit.book) el("lobby").hidden = false;
   window.scrollTo(0, 0);
 }
 function selectUnit(unit) {
   currentUnit = unit;
   el("unitInfo").textContent = unit.name;
   const count = unit.book ? unit.words.length : Math.min(8, unit.words.length);
-  el("roundInfo").textContent = (unit.book ? "全单元图题" : "随机抽词") + " · " + count + " 题 · 单选和多选交替";
+  el("roundInfo").textContent = count + " 题 · 每题 " + pointsPerQuestion + " 分 · 满分 " + (count * pointsPerQuestion) + " 分";
   el("wordList").textContent = unit.words.map(entry => entry.word).join(" · ");
   el("preview").open = false;
   for (const button of el("units").children) button.setAttribute("aria-pressed", String(button.value === unit.name));
 }
 function bookChanged() {
-  const units = textbooks.filter(unit => unit.book === el("book").value);
+  const book = books[bookIndex];
+  el("bookTrack").style.setProperty("--active", bookIndex);
+  el("bookCount").textContent = (bookIndex + 1) + " / " + books.length;
+  el("bookName").textContent = "人教新起点英语 · " + book;
+  el("prevBook").disabled = bookIndex === 0;
+  el("nextBook").disabled = bookIndex === books.length - 1;
+  [...el("bookTrack").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === bookIndex)));
+  const units = textbooks.filter(unit => unit.book === book);
   el("units").replaceChildren(...units.map(unit => {
     const b = document.createElement("button");
     b.value = unit.name;
@@ -61,7 +74,8 @@ function bookChanged() {
   selectUnit(units[0]);
 }
 function setup(topic) {
-  el("bookPicker").hidden = el("units").hidden = Boolean(topic);
+  el("bookPicker").hidden = el("unitsTitle").hidden = el("units").hidden = Boolean(topic);
+  el("toLobby").hidden = !topic;
   el("setupTitle").textContent = topic ? topic.name + "测试" : "课本单元测试";
   if (topic) selectUnit(topic);
   else bookChanged();
@@ -82,7 +96,7 @@ function renderQuestion() {
   solved = false;
   el("progress").textContent = "第 " + (index + 1) + " / " + questions.length + " 题";
   el("bar").value = index;
-  el("kind").textContent = q.multi ? "多选题" : "单选题";
+  el("kind").textContent = (q.multi ? "多选题" : "单选题") + " · " + pointsPerQuestion + " 分";
   el("word").textContent = q.word;
   el("tip").hidden = el("difficulty").value !== "basic";
   el("tip").setAttribute("aria-expanded", "false");
@@ -122,31 +136,90 @@ function choose(i) {
 }
 function judge() {
   if (solved || !selected.size) return;
-  if (!matches(questions[index], selected)) {
-    missed.add(index);
-    el("feedback").textContent = questions[index].multi ? "再看看，调整选中的图片后重新确认。" : "再观察一下，试试另一张。";
-    return;
-  }
+  const q = questions[index];
+  const correct = matches(q, selected);
+  if (!correct) missed.add(index);
   solved = true;
+  const letters = [];
+  [...el("choices").children].forEach((button, i) => {
+    button.disabled = true;
+    if (q.options[i].correct) {
+      letters.push("ABCD"[i]);
+      button.classList.add("right-answer");
+      button.querySelector(".letter").textContent += " ✓";
+    } else if (selected.has(i)) {
+      button.classList.add("wrong-answer");
+      button.querySelector(".letter").textContent += " ×";
+    }
+  });
   el("bar").value = index + 1;
-  el("feedback").textContent = "✓ 答对了！";
+  el("feedback").textContent = (correct ? "答对了，+" + pointsPerQuestion + " 分" : "本题 0 分") + "。正确答案：" + letters.join("、");
   el("submit").hidden = true;
   el("next").hidden = false;
   el("next").focus();
+  if (!correct) advanceTimer = setTimeout(advance, 3500);
 }
 function advance() {
   if (!solved) return;
+  clearTimeout(advanceTimer);
+  solved = false;
   index++;
   if (index < questions.length) return renderQuestion();
   show("result");
   el("finishedUnit").textContent = el("context").textContent;
-  el("score").textContent = "首次答对 " + (questions.length - missed.size) + " / " + questions.length + " 题";
+  el("score").textContent = "总分 " + ((questions.length - missed.size) * pointsPerQuestion) + " / " + (questions.length * pointsPerQuestion) + " 分";
   el("review").textContent = missed.size ? "再练一练：" + [...missed].map(i => questions[i].word).join("、") : "这一关的单词全部一次答对。";
 }
-el("book").replaceChildren(...[...new Set(textbooks.map(unit => unit.book))].map(book => new Option(book, book)));
-el("book").onchange = bookChanged;
-el("books").onclick = () => setup(null);
-el("toLobby").onclick = () => show("lobby");
+function changeBook(i) {
+  if (i < 0 || i >= books.length || i === bookIndex) return;
+  bookIndex = i;
+  bookChanged();
+}
+books.forEach((book, i) => {
+  const b = document.createElement("button");
+  b.className = "cover-card";
+  b.setAttribute("aria-label", book);
+  const image = new Image();
+  image.src = "covers/book-" + (i + 1) + ".jpg";
+  image.alt = book + "英语教材封面";
+  image.draggable = false;
+  b.append(image);
+  b.onclick = () => changeBook(i);
+  el("bookTrack").append(b);
+});
+el("prevBook").onclick = () => changeBook(bookIndex - 1);
+el("nextBook").onclick = () => changeBook(bookIndex + 1);
+const shelf = el("bookWindow");
+let gesture, suppressClick = false;
+shelf.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  gesture = {x:event.clientX, y:event.clientY, id:event.pointerId};
+  suppressClick = false;
+};
+window.addEventListener("pointerup", event => {
+  if (!gesture || event.pointerId !== gesture.id) return;
+  const dx = event.clientX - gesture.x;
+  const dy = event.clientY - gesture.y;
+  gesture = null;
+  if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) {
+    suppressClick = true;
+    changeBook(bookIndex + (dx < 0 ? 1 : -1));
+  }
+});
+shelf.onpointercancel = () => { gesture = null; };
+shelf.addEventListener("click", event => {
+  if (suppressClick && event.detail) {
+    event.stopPropagation();
+    suppressClick = false;
+  }
+}, true);
+shelf.onkeydown = event => {
+  if (!["ArrowLeft","ArrowRight"].includes(event.key)) return;
+  event.preventDefault();
+  changeBook(bookIndex + (event.key === "ArrowLeft" ? -1 : 1));
+  el("bookTrack").children[bookIndex].focus({preventScroll:true});
+};
+el("toLobby").onclick = () => setup(null);
 for (const topic of TOPICS) {
   const b = document.createElement("button");
   b.className = "topic";
@@ -179,3 +252,4 @@ el("start").onclick = el("again").onclick = start;
 el("back").onclick = el("home").onclick = () => show("setup");
 el("submit").onclick = judge;
 el("next").onclick = advance;
+setup(null);

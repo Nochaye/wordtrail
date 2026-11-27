@@ -7,25 +7,27 @@
 <body>
 <header><span class="mark" aria-hidden="true">W</span><strong>单词探险队</strong><span class="brand">WORD TRAIL</span><a href="credits.html">词库与图片来源</a></header>
 <main>
-  <section id="lobby">
-    <div class="hero">
-      <div><p class="eyebrow">人教新起点 · 一至二年级</p><h1>课本单元测试</h1><p>选一册英语课本，跟着单元看词选图。</p>
-      <button class="primary" id="books">选课本</button></div>
-      <div class="bookcover" aria-hidden="true"><span>ENGLISH</span><b>Aa</b><i>英语</i></div>
-    </div>
-    <h2 class="section-title">专项测试</h2>
-    <div class="topic-grid" id="topics"></div>
-    <details class="extra"><summary>更多练习</summary><div id="extraLinks"></div></details>
-  </section>
-  <section id="setup" hidden>
-    <button id="toLobby" class="plain">返回首页</button>
-    <div class="panel"><h1 id="setupTitle"></h1>
-      <label id="bookPicker">选择课本<select id="book"></select></label>
+  <section id="setup">
+    <button id="toLobby" class="plain" hidden>返回首页</button>
+    <div class="panel library"><h1 id="setupTitle">课本单元测试</h1>
+      <div id="bookPicker" class="shelf">
+        <div class="shelf-heading"><strong>更换单词书</strong><span id="bookCount"></span></div>
+        <div class="shelf-row"><button id="prevBook" aria-label="上一本">‹</button>
+          <div class="book-window" id="bookWindow" aria-label="左右滑动选择课本"><div id="bookTrack"></div></div>
+          <button id="nextBook" aria-label="下一本">›</button></div>
+        <p id="bookName" aria-live="polite"></p>
+      </div>
+      <h2 id="unitsTitle">选择单元</h2>
       <div class="unit-grid" id="units" aria-label="选择单元"></div>
       <div class="settings"><label>难度<select id="difficulty"><option value="basic">基础 · 可查看图片提示</option><option value="challenge">挑战 · 独立作答</option></select></label>
       <details id="preview"><summary>查看本关词表</summary><p id="wordList" lang="en"></p></details></div>
       <div class="launch"><div><strong id="unitInfo"></strong><small id="roundInfo"></small></div><button class="primary" id="start">开始测试</button></div>
     </div>
+  </section>
+  <section id="lobby">
+    <h2 class="section-title">专项测试</h2>
+    <div class="topic-grid" id="topics"></div>
+    <details class="extra"><summary>更多练习</summary><div id="extraLinks"></div></details>
   </section>
   <section id="game" hidden>
     <div class="topline"><button class="plain" id="back">返回选关</button><span id="context"></span><strong id="progress"></strong></div>

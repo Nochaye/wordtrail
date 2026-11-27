@@ -42,3 +42,24 @@ summary { cursor:pointer; font-weight:650; }
 }
 .unit-grid button { display:flex; gap:10px; align-items:center; }
 .unit-grid img { width:38px; height:38px; object-fit:contain; }
+
+.library { margin-top:0; }
+#bookPicker.shelf { max-width:none; background:#24382f; color:#fff8df; border-radius:16px; padding:12px 18px 10px; }
+.shelf-heading,.shelf-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.shelf-heading strong { color:#ffe38b; }
+#bookCount { font-size:.85rem; color:#cce0cb; }
+.shelf-row>button { flex:none; width:42px; height:42px; border:1px solid #69806e; background:#384e40; color:white; font:32px/1 Georgia,serif; }
+.shelf-row>button:disabled { opacity:.35; }
+.book-window { --cover:clamp(100px,16vw,140px); --gap:clamp(12px,3vw,30px); position:relative; flex:1; overflow:clip; touch-action:pan-y; user-select:none; padding:12px 0; }
+#bookTrack { display:flex; width:max-content; gap:var(--gap); position:relative; left:50%; transform:translateX(calc(0px - var(--cover) / 2 - var(--active,0) * (var(--cover) + var(--gap)))); transition:transform .32s ease; }
+.cover-card { width:var(--cover); aspect-ratio: .72; padding:0; border:0; background:none; border-radius:4px; opacity:.62; transform:scale(.85); transition:opacity .2s,transform .28s; }
+.cover-card img { display:block; width:100%; height:100%; border-radius:3px; object-fit:contain; pointer-events:none; }
+.cover-card[aria-pressed=true] { opacity:1; transform:scale(1); outline:3px solid #ffcf54; outline-offset:3px; box-shadow:0 5px 10px #10231c; }
+#bookName { margin:3px 0 0; text-align:center; font-weight:bold; }
+#unitsTitle { margin:16px 0 0; font-size:1.1rem; }
+.choice.right-answer,.choice.right-answer[aria-pressed=true] { border:3px solid #217047; background:#d9f3dc; }
+.choice.wrong-answer[aria-pressed=true] { border:3px solid #bb3c36; background:#ffe6df; box-shadow:none; }
+.choice.wrong-answer .letter { background:#a83332; color:white; }
+.choice:disabled { opacity:1; cursor:default; }
+#score { font-size:clamp(28px,6vw,56px); font-weight:bold; color:#145c44; }
+@media(prefers-reduced-motion:reduce){#bookTrack,.cover-card { transition:none; }}
