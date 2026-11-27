@@ -8,20 +8,19 @@ function shuffle(values) {
   return result;
 }
 
-function makeRound(units, unit, difficulty) {
-  const colourUnit = unit.name === "颜色";
-  const outside = units.filter(other => other !== unit && other.name !== "颜色").flatMap(other => other.words);
-  return shuffle(unit.words).slice(0, 6).map((entry, index) => {
+function makeRound(unit) {
+  const count = unit.book ? unit.words.length : Math.min(8, unit.words.length);
+  return shuffle(unit.words).slice(0, count).map((entry, index) => {
     const multi = index % 2 === 1;
     const answers = shuffle(entry.images).slice(0, multi ? 2 : 1);
-    const local = unit.words.filter(other => other.word !== entry.word);
-    const distractors = difficulty === "basic" && !colourUnit ? outside : local;
+    const distractors = unit.words.filter(other => other.word !== entry.word &&
+      (!entry.distractors || entry.distractors.includes(other.word)));
     const wrong = shuffle(distractors).slice(0, 4 - answers.length);
     const options = [
       ...answers.map(image => ({image, correct: true})),
       ...wrong.map(other => ({image: shuffle(other.images)[0], correct: false}))
     ];
-    return {word: entry.word, multi, options: shuffle(options)};
+    return {word: entry.word, multi, example: entry.images.find(img => !answers.includes(img)) || answers[0], options: shuffle(options)};
   });
 }
 
@@ -30,32 +29,48 @@ function matches(question, selected) {
 }
 
 const el = id => document.getElementById(id);
-let questions, index, selected, missed, solved;
+const textbooks = [...GRADE1, ...GRADE2];
+let currentUnit, questions, index, selected, missed, solved;
 function show(id) {
-  for (const name of ["lobby", "game", "result"]) el(name).hidden = name !== id;
+  for (const name of ["lobby", "setup", "game", "result"]) el(name).hidden = name !== id;
+  window.scrollTo(0, 0);
 }
-function unitChanged() {
-  const unit = UNITS[Number(el("unit").value)];
-  el("unitInfo").textContent = unit.name + " · " + unit.words.length + " 个单词";
-  el("difficulty").options[0].textContent = unit.name === "颜色" ? "基础 · 有选图提示" : "基础 · 跨主题辨认";
-  el("difficulty").options[1].textContent = unit.name === "颜色" ? "挑战 · 独立辨色" : "挑战 · 同主题辨认";
-  const cover = unit.name === "颜色" ? UNITS.find(group => group.name === "水果") || unit : unit;
-  el("postcards").replaceChildren(...cover.words.slice(0, 2).map(entry => {
-    const img = new Image();
-    img.src = entry.images[0];
-    img.alt = "";
-    return img;
+function selectUnit(unit) {
+  currentUnit = unit;
+  el("unitInfo").textContent = unit.name;
+  const count = unit.book ? unit.words.length : Math.min(8, unit.words.length);
+  el("roundInfo").textContent = (unit.book ? "全单元图题" : "随机抽词") + " · " + count + " 题 · 单选和多选交替";
+  el("wordList").textContent = unit.words.map(entry => entry.word).join(" · ");
+  el("preview").open = false;
+  for (const button of el("units").children) button.setAttribute("aria-pressed", String(button.value === unit.name));
+}
+function bookChanged() {
+  const units = textbooks.filter(unit => unit.book === el("book").value);
+  el("units").replaceChildren(...units.map(unit => {
+    const b = document.createElement("button");
+    b.value = unit.name;
+    const image = new Image();
+    image.alt = "";
+    image.src = unit.words[0].images[0];
+    const title = document.createElement("span");
+    title.textContent = unit.name;
+    b.append(image, title);
+    b.onclick = () => selectUnit(unit);
+    return b;
   }));
+  selectUnit(units[0]);
 }
-function gradeChanged() {
-  el("unit").replaceChildren();
-  UNITS.forEach((unit, i) => {
-    if (unit.grade === Number(el("grade").value)) el("unit").add(new Option(unit.name, i));
-  });
-  unitChanged();
+function setup(topic) {
+  el("bookPicker").hidden = el("units").hidden = Boolean(topic);
+  el("setupTitle").textContent = topic ? topic.name + "测试" : "课本单元测试";
+  if (topic) selectUnit(topic);
+  else bookChanged();
+  show("setup");
 }
 function start() {
-  questions = makeRound(UNITS, UNITS[Number(el("unit").value)], el("difficulty").value);
+  questions = makeRound(currentUnit);
+  el("bar").max = questions.length;
+  el("context").textContent = [currentUnit.book, currentUnit.name].filter(Boolean).join(" · ");
   index = 0;
   missed = new Set();
   show("game");
@@ -69,6 +84,11 @@ function renderQuestion() {
   el("bar").value = index;
   el("kind").textContent = q.multi ? "多选题" : "单选题";
   el("word").textContent = q.word;
+  el("tip").hidden = el("difficulty").value !== "basic";
+  el("tip").setAttribute("aria-expanded", "false");
+  el("tip").textContent = "看提示图";
+  el("tipImage").hidden = true;
+  el("tipImage").src = q.example;
   el("hint").textContent = q.multi ? (el("difficulty").value === "basic" ? "选出两张符合单词的图片，再点确认。" : "选出所有符合单词的图片，再点确认。") : "点一张符合单词的图片。";
   el("feedback").textContent = "";
   el("submit").hidden = !q.multi;
@@ -119,13 +139,43 @@ function advance() {
   index++;
   if (index < questions.length) return renderQuestion();
   show("result");
+  el("finishedUnit").textContent = el("context").textContent;
   el("score").textContent = "首次答对 " + (questions.length - missed.size) + " / " + questions.length + " 题";
   el("review").textContent = missed.size ? "再练一练：" + [...missed].map(i => questions[i].word).join("、") : "这一关的单词全部一次答对。";
 }
-el("grade").onchange = gradeChanged;
-el("unit").onchange = unitChanged;
+el("book").replaceChildren(...[...new Set(textbooks.map(unit => unit.book))].map(book => new Option(book, book)));
+el("book").onchange = bookChanged;
+el("books").onclick = () => setup(null);
+el("toLobby").onclick = () => show("lobby");
+for (const topic of TOPICS) {
+  const b = document.createElement("button");
+  b.className = "topic";
+  const art = new Image();
+  const cover = topic.words.find(entry => ["blue","tiger","apple"].includes(entry.word)) || topic.words[0];
+  art.src = cover.images[0];
+  art.alt = "";
+  const name = document.createElement("strong");
+  name.textContent = topic.name + "测试";
+  const total = document.createElement("small");
+  total.textContent = topic.words.length + " 个词";
+  b.append(art, name, total);
+  b.onclick = () => setup(topic);
+  el("topics").append(b);
+}
+for (const unit of UNITS.filter(unit => ["餐桌食物", "交通工具"].includes(unit.name))) {
+  const b = document.createElement("button");
+  b.className = "plain";
+  b.textContent = unit.name;
+  b.onclick = () => setup(unit);
+  el("extraLinks").append(b);
+}
+el("tip").onclick = () => {
+  const showTip = el("tipImage").hidden;
+  el("tipImage").hidden = !showTip;
+  el("tip").setAttribute("aria-expanded", String(showTip));
+  el("tip").textContent = showTip ? "收起提示图" : "看提示图";
+};
 el("start").onclick = el("again").onclick = start;
-el("back").onclick = el("home").onclick = () => show("lobby");
+el("back").onclick = el("home").onclick = () => show("setup");
 el("submit").onclick = judge;
 el("next").onclick = advance;
-gradeChanged();
