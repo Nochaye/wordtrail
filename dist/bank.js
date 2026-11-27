@@ -1,0 +1,81 @@
+// 单元顺序为课堂建议。每个词条包含两张不同的示例图。
+const UNITS = [
+  {
+    name: "颜色", grade: 1,
+    words: [
+      {"word":"red","images":["art/tw-1f534.svg","art/tw-1f7e5.svg"]},
+      {"word":"blue","images":["art/tw-1f535.svg","art/tw-1f7e6.svg"]},
+      {"word":"yellow","images":["art/tw-1f7e1.svg","art/tw-1f7e8.svg"]},
+      {"word":"green","images":["art/tw-1f7e2.svg","art/tw-1f7e9.svg"]},
+      {"word":"purple","images":["art/tw-1f7e3.svg","art/tw-1f7ea.svg"]},
+      {"word":"brown","images":["art/tw-1f7e4.svg","art/tw-1f7eb.svg"]},
+      {"word":"black","images":["art/tw-26ab.svg","art/tw-2b1b.svg"]},
+      {"word":"white","images":["art/tw-26aa.svg","art/tw-2b1c.svg"]},
+    ],
+  },
+  {
+    name: "水果", grade: 1,
+    words: [
+      {"word":"apple","images":["art/tw-1f34e.svg","art/tw-1f34f.svg"]},
+      {"word":"banana","images":["art/tw-1f34c.svg","art/om-1f34c.svg"]},
+      {"word":"pear","images":["art/tw-1f350.svg","art/om-1f350.svg"]},
+      {"word":"lemon","images":["art/tw-1f34b.svg","art/om-1f34b.svg"]},
+      {"word":"watermelon","images":["art/tw-1f349.svg","art/om-1f349.svg"]},
+      {"word":"pineapple","images":["art/tw-1f34d.svg","art/om-1f34d.svg"]},
+      {"word":"coconut","images":["art/tw-1f965.svg","art/om-1f965.svg"]},
+      {"word":"mango","images":["art/tw-1f96d.svg","art/om-1f96d.svg"]},
+    ],
+  },
+  {
+    name: "身边的动物", grade: 1,
+    words: [
+      {"word":"cat","images":["art/tw-1f431.svg","art/tw-1f408.svg"]},
+      {"word":"dog","images":["art/tw-1f436.svg","art/tw-1f415.svg"]},
+      {"word":"cow","images":["art/tw-1f42e.svg","art/tw-1f404.svg"]},
+      {"word":"horse","images":["art/tw-1f434.svg","art/tw-1f40e.svg"]},
+      {"word":"frog","images":["art/tw-1f438.svg","art/om-1f438.svg"]},
+      {"word":"duck","images":["art/tw-1f986.svg","art/om-1f986.svg"]},
+      {"word":"sheep","images":["art/tw-1f411.svg","art/om-1f411.svg"]},
+      {"word":"goat","images":["art/tw-1f410.svg","art/om-1f410.svg"]},
+    ],
+  },
+  {
+    name: "野生动物", grade: 2,
+    words: [
+      {"word":"elephant","images":["art/tw-1f418.svg","art/om-1f418.svg"]},
+      {"word":"tiger","images":["art/tw-1f42f.svg","art/tw-1f405.svg"]},
+      {"word":"zebra","images":["art/tw-1f993.svg","art/om-1f993.svg"]},
+      {"word":"monkey","images":["art/tw-1f435.svg","art/tw-1f412.svg"]},
+      {"word":"giraffe","images":["art/tw-1f992.svg","art/om-1f992.svg"]},
+      {"word":"bear","images":["art/tw-1f43b.svg","art/om-1f43b.svg"]},
+      {"word":"crocodile","images":["art/tw-1f40a.svg","art/om-1f40a.svg"]},
+      {"word":"snake","images":["art/tw-1f40d.svg","art/om-1f40d.svg"]},
+    ],
+  },
+  {
+    name: "餐桌食物", grade: 2,
+    words: [
+      {"word":"bread","images":["art/tw-1f35e.svg","art/om-1f35e.svg"]},
+      {"word":"egg","images":["art/tw-1f95a.svg","art/om-1f95a.svg"]},
+      {"word":"rice","images":["art/tw-1f35a.svg","art/om-1f35a.svg"]},
+      {"word":"cake","images":["art/tw-1f370.svg","art/tw-1f382.svg"]},
+      {"word":"burger","images":["art/tw-1f354.svg","art/om-1f354.svg"]},
+      {"word":"chocolate","images":["art/tw-1f36b.svg","art/om-1f36b.svg"]},
+      {"word":"ice cream","images":["art/tw-1f366.svg","art/tw-1f368.svg"]},
+      {"word":"milk","images":["art/tw-1f95b.svg","art/om-1f95b.svg"]},
+    ],
+  },
+  {
+    name: "交通工具", grade: 2,
+    words: [
+      {"word":"bike","images":["art/tw-1f6b2.svg","art/om-1f6b2.svg"]},
+      {"word":"bus","images":["art/tw-1f68c.svg","art/tw-1f68d.svg"]},
+      {"word":"car","images":["art/tw-1f697.svg","art/tw-1f698.svg"]},
+      {"word":"train","images":["art/tw-1f682.svg","art/tw-1f686.svg"]},
+      {"word":"plane","images":["art/tw-2708.svg","art/om-2708.svg"]},
+      {"word":"helicopter","images":["art/tw-1f681.svg","art/om-1f681.svg"]},
+      {"word":"boat","images":["art/tw-26f5.svg","art/om-26f5.svg"]},
+      {"word":"motorbike","images":["art/tw-1f3cd.svg","art/om-1f3cd.svg"]},
+    ],
+  },
+];

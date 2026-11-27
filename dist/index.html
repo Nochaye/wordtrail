@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>单词探险队 · 看词选图</title><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="mark" aria-hidden="true">W</div><strong>单词探险队</strong><span class="brand">WORD TRAIL</span><a href="credits.html">词库与图片来源</a></header>
+<main>
+<section id="lobby">
+<div class="hero"><div><p class="eyebrow">WORD TRAIL / 课堂游戏</p><h1>单词探险队</h1><p>读一个英文单词，找出对应的图片。</p></div><div class="postcards" id="postcards" aria-hidden="true"></div></div>
+<div class="panel"><h2>选择关卡</h2><div class="filters"><label>年级<select id="grade"><option value="1">一年级</option><option value="2">二年级</option></select></label><label>练习单元<select id="unit"></select></label><label>难度<select id="difficulty"><option value="basic">基础 · 跨主题辨认</option><option value="challenge">挑战 · 同主题辨认</option></select></label></div><div class="launch"><div><strong id="unitInfo"></strong><small>每关 6 题，单选和多选交替出现</small></div><button class="primary" id="start">开始闯关</button></div></div>
+</section>
+<section id="game" hidden><div class="topline"><button class="plain" id="back">返回选关</button><strong id="progress"></strong></div><progress id="bar" max="6" value="0"></progress><div class="prompt"><div class="tag" id="kind"></div><h1 lang="en" id="word"></h1><p id="hint"></p></div><div class="choices" id="choices"></div><div class="action"><strong role="status" id="feedback"></strong><button class="primary" id="submit">确认选择</button><button class="primary" id="next" hidden>下一题</button></div></section>
+<section id="result" class="panel finish" hidden><p class="eyebrow">WORD TRAIL</p><h1>本关完成！</h1><p id="score"></p><p id="review"></p><button class="primary" id="again">再玩一关</button> <button class="plain" id="home">重新选关</button></section>
+</main><script src="bank.js"></script><script src="game.js"></script></body></html>
