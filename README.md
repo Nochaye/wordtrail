@@ -4,7 +4,7 @@
 
 ## 开始使用
 
-- **线上课堂**　用手机或电脑浏览器打开 [课堂游戏](http://47.112.21.131/)。
+- **线上课堂**　用手机或电脑浏览器打开 [课堂游戏](http://47.112.21.131:8088/)。
 - **离线课堂**　下载项目并完整解压，双击 `dist/index.html`。封面、插画、题库和样式均随项目分发。
 - **本地预览**　在仓库根目录运行 `python -m http.server 8000 --directory dist`，打开 `http://localhost:8000/`。网页版无需安装前端依赖或构建。
 
@@ -30,14 +30,14 @@
 
 ## 部署与核对版本
 
-任意静态 Web 服务器均可托管整个 `dist/`。本次 Linux 部署由 `wordtrail.service` 管理，监听 HTTP 80。每个版本存放在 `/opt/wordtrail/releases/<完整提交号>/`，其中包含 `dist/` 和编译后的 `wordtrail`。服务从 `/opt/wordtrail/current` 启动。
+任意静态 Web 服务器均可托管整个 `dist/`。本次 Linux 部署由 `wordtrail.service` 管理，监听 HTTP 8088。每个版本存放在 `/opt/wordtrail/releases/<完整提交号>/`，其中包含 `dist/` 和编译后的 `wordtrail`。服务从 `/opt/wordtrail/current` 启动。
 
 在目标 Linux 架构上可用 `go build -o wordtrail deploy/serve.go` 编译服务。将程序和 `dist/` 放入新的版本目录后，切换 `current` 软链接并重启服务。首次安装还需将 `deploy/wordtrail.service` 放入 `/etc/systemd/system/`，执行 `systemctl daemon-reload` 和 `systemctl enable --now wordtrail`。
 
 ```sh
 systemctl status wordtrail
 readlink -f /opt/wordtrail/current
-curl -I http://127.0.0.1/
+curl -I http://127.0.0.1:8088/
 ```
 
 双端验收时，手机竖屏滑动换书，电脑用箭头切换，确认两个端都刷新出对应六个单元。各做一道单选和多选，检查中文图注、错误提示及最终分数。

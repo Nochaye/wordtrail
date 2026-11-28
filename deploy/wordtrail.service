@@ -5,9 +5,7 @@ After=network.target
 [Service]
 DynamicUser=yes
 WorkingDirectory=/opt/wordtrail/current
-ExecStart=/opt/wordtrail/current/wordtrail -root dist -listen :80
-AmbientCapabilities=CAP_NET_BIND_SERVICE
-CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+ExecStart=/opt/wordtrail/current/wordtrail -root dist -listen :8088
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
