@@ -14,6 +14,7 @@ import ResultCard from './components/ResultCard.vue'
 import GachaView from './components/GachaView.vue'
 import CollectionView from './components/CollectionView.vue'
 import DevTools from './components/DevTools.vue'
+import TopToast from './components/TopToast.vue'
 
 /** 页面状态：'setup' | 'quiz' | 'result' | 'gacha' | 'collection' */
 const screen = ref('setup')
@@ -95,6 +96,9 @@ function skipQuizPerfect() {
 
 <template>
   <div class="min-h-screen flex flex-col">
+    <!-- 正上方统一日志提示弹窗 -->
+    <TopToast />
+
     <AppHeader
       :active-screen="screen"
       @go-home="screen = 'setup'"
