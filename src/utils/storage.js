@@ -1,5 +1,5 @@
 import { reactive, watch } from 'vue'
-import { NORMAL_CARDS, RARE_CARDS } from '../data/tarot.js'
+import { TAROT_CARDS, NORMAL_CARDS, RARE_CARDS } from '../data/tarot.js'
 
 const STORAGE_KEY = 'wordtrail_rewards_v1'
 
@@ -69,7 +69,6 @@ export function drawTarotCard(pool) {
   }
 
   const candidates = pool === 'normal' ? NORMAL_CARDS : RARE_CARDS
-  // 适度提高未拥有卡牌的权重（3 倍），让小朋友更容易集齐图鉴
   const weighted = []
   for (const card of candidates) {
     const owned = rewardStore.collection[card.id] || 0
@@ -82,4 +81,26 @@ export function drawTarotCard(pool) {
   rewardStore.collection[picked.id] = prevCount + 1
 
   return { card: picked, isNew: prevCount === 0 }
+}
+
+/** 开发者测试：一键解锁全部 14 张塔罗牌 */
+export function devUnlockAllTarot() {
+  for (const card of TAROT_CARDS) {
+    if (!rewardStore.collection[card.id]) {
+      rewardStore.collection[card.id] = 1
+    }
+  }
+}
+
+/** 开发者测试：增加 10 颗黄星与 10 颗彩星 */
+export function devAddStars() {
+  rewardStore.yellowStars += 10
+  rewardStore.rainbowStars += 10
+}
+
+/** 开发者测试：清空星星与图鉴存档 */
+export function devResetAll() {
+  rewardStore.yellowStars = 0
+  rewardStore.rainbowStars = 0
+  rewardStore.collection = {}
 }

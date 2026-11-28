@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { ArrowLeft } from 'lucide-vue-next'
-import { BOOKS, ALL_TOPICS } from './data/index.js'
+import { BOOKS, ALL_TOPICS, POINTS_PER_QUESTION } from './data/index.js'
 import { makeRound } from './utils/quiz.js'
 import { grantQuizReward } from './utils/storage.js'
 import AppHeader from './components/AppHeader.vue'
@@ -12,6 +12,7 @@ import QuizBoard from './components/QuizBoard.vue'
 import ResultCard from './components/ResultCard.vue'
 import GachaView from './components/GachaView.vue'
 import CollectionView from './components/CollectionView.vue'
+import DevTools from './components/DevTools.vue'
 
 /** 页面状态：'setup' | 'quiz' | 'result' | 'gacha' | 'collection' */
 const screen = ref('setup')
@@ -76,6 +77,18 @@ function handleFinish(result) {
   lastResult.value = { ...result, ...reward }
   screen.value = 'result'
   window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+/** 开发者快捷操作：跳过当前答题直接满分结算 */
+function skipQuizPerfect() {
+  if (screen.value !== 'quiz' || !questions.value.length) return
+  const maxScore = questions.value.length * POINTS_PER_QUESTION
+  handleFinish({
+    total: questions.value.length,
+    missedWords: [],
+    score: maxScore,
+    maxScore
+  })
 }
 </script>
 
@@ -211,5 +224,11 @@ function handleFinish(result) {
         />
       </Transition>
     </main>
+
+    <!-- 右下角开发者测试面板 -->
+    <DevTools
+      :in-quiz="screen === 'quiz'"
+      @skip-quiz-perfect="skipQuizPerfect"
+    />
   </div>
 </template>
