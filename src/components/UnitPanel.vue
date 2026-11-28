@@ -36,7 +36,10 @@ const questionCount = computed(() => {
 const maxScore = computed(() => questionCount.value * POINTS_PER_QUESTION)
 
 const isRandomDraw = computed(
-  () => Boolean(props.selectedUnit.isFullBook) || props.isTopicMode
+  () =>
+    Boolean(props.selectedUnit.isFullBook) ||
+    props.isTopicMode ||
+    (props.selectedUnit.drawCount && props.selectedUnit.words.length > props.selectedUnit.drawCount)
 )
 
 /** 专项模式精选 4 张清爽示例图（轻量不拥挤） */

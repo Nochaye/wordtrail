@@ -1,12 +1,22 @@
 import { GRADE1 } from './grade1.js'
 import { GRADE2 } from './grade2.js'
+import { GRADE3 } from './grade3.js'
 import { UNITS } from './bank.js'
 import { TOPICS } from './topics.js'
 
-/** 四册人教新起点《英语（一年级起点）》全部 24 个单元 */
-export const TEXTBOOKS = [...GRADE1, ...GRADE2]
+/** 六册人教新起点《英语（一年级起点）》一～三年级全部 36 个单元 */
+export const TEXTBOOKS = [...GRADE1, ...GRADE2, ...GRADE3]
 
-/** 书架上的四本教材（每册含 6 个原版单元 + 1 个「整册随机闯关」汇总题库） */
+const BOOK_COVERS = [
+  'covers/book-1.jpg',
+  'covers/book-2.jpg',
+  'covers/book-3.jpg',
+  'covers/book-4.jpg',
+  'covers/book-5.svg',
+  'covers/book-6.svg'
+]
+
+/** 书架上的六本教材（每册含 6 个原版单元 + 1 个「整册随机闯关」汇总题库） */
 export const BOOKS = [...new Set(TEXTBOOKS.map(unit => unit.book))].map((title, idx) => {
   const units = TEXTBOOKS.filter(unit => unit.book === title)
   const seen = new Set()
@@ -21,7 +31,7 @@ export const BOOKS = [...new Set(TEXTBOOKS.map(unit => unit.book))].map((title, 
   }
   return {
     title,
-    cover: `covers/book-${idx + 1}.jpg`,
+    cover: BOOK_COVERS[idx] || `covers/book-${idx + 1}.svg`,
     units,
     fullBookUnit: {
       name: '整册随机闯关',
