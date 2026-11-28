@@ -16,7 +16,8 @@ const emit = defineEmits(['back', 'finish'])
 const index = ref(0)
 const selected = ref(new Set())
 const solved = ref(false)
-const lastCorrect = ref(false)
+const lastEarned = ref(0)
+const totalScore = ref(0)
 const missed = ref(new Set())
 const showTip = ref(false)
 
@@ -45,9 +46,12 @@ const correctLetters = computed(() =>
 
 const feedbackText = computed(() => {
   if (!solved.value) return ''
-  const prefix = lastCorrect.value
-    ? `答对了，+${POINTS_PER_QUESTION} 分！`
-    : '本题 0 分，记住正确图片哦。'
+  let prefix = '本题 0 分，记住正确图片哦。'
+  if (lastEarned.value === POINTS_PER_QUESTION) {
+    prefix = `答对了，+${POINTS_PER_QUESTION} 分！`
+  } else if (lastEarned.value > 0) {
+    prefix = `选对 1 个，+${lastEarned.value} 分！`
+  }
   return `${prefix}正确答案：${correctLetters.value}`
 })
 
@@ -77,20 +81,38 @@ function toggleOption(i) {
 
 function submitAnswer() {
   if (solved.value || selected.value.size === 0) return
-  const correct = matches(currentQ.value, selected.value)
-  lastCorrect.value = correct
-  if (correct) {
+  const q = currentQ.value
+  const fullCorrect = matches(q, selected.value)
+
+  // 计分：单选全对 +10；多选全对 +10，选对 1 个 +5（若勾选超过 2 个则按多选扣分，防全选）
+  let earned = 0
+  if (fullCorrect) {
+    earned = POINTS_PER_QUESTION
+  } else if (q.multi) {
+    let rightPicked = 0
+    for (const i of selected.value) {
+      if (q.options[i]?.correct) rightPicked += 1
+    }
+    const extraPicks = Math.max(0, selected.value.size - 2)
+    earned = Math.min(5, Math.max(0, (rightPicked - extraPicks) * 5))
+  }
+
+  lastEarned.value = earned
+  totalScore.value += earned
+
+  if (fullCorrect) {
     playCorrect()
   } else {
-    playWrong()
+    if (earned > 0) playCorrect()
+    else playWrong()
     const nextMissed = new Set(missed.value)
     nextMissed.add(index.value)
     missed.value = nextMissed
   }
   solved.value = true
 
-  // 答错时展示正确答案，约 3.5 秒后自动进入下一题
-  if (!correct) {
+  // 未全对时展示正确答案，约 3.5 秒后自动进入下一题
+  if (!fullCorrect) {
     clearTimer()
     advanceTimer = setTimeout(() => {
       goNext()
@@ -110,7 +132,7 @@ function goNext() {
     emit('finish', {
       total: props.questions.length,
       missedWords: [...missed.value].map(i => props.questions[i].word),
-      score: (props.questions.length - missed.value.size) * POINTS_PER_QUESTION,
+      score: totalScore.value,
       maxScore: props.questions.length * POINTS_PER_QUESTION
     })
   }
@@ -268,7 +290,13 @@ function optionCardClass(option, i) {
         v-if="feedbackText"
         role="status"
         class="anim-pop sb-card-sm flex-1 min-w-[200px] text-center sm:text-left px-4 py-2 rounded-xl text-sm sm:text-base font-black text-[#3a2d28]"
-        :class="lastCorrect ? 'bg-[#c9f2dc]' : 'bg-[#ffd3cb]'"
+        :class="
+          lastEarned === POINTS_PER_QUESTION
+            ? 'bg-[#c9f2dc]'
+            : lastEarned > 0
+              ? 'bg-[#ffe89e]'
+              : 'bg-[#ffd3cb]'
+        "
       >
         {{ feedbackText }}
       </div>
