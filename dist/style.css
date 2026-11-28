@@ -62,7 +62,6 @@ summary { cursor:pointer; font-weight:650; }
 .choice.wrong-answer .letter { background:#a83332; color:white; }
 .choice:disabled { opacity:1; cursor:default; }
 #score { font-size:clamp(28px,6vw,56px); font-weight:bold; color:#145c44; }
-@media(prefers-reduced-motion:reduce){#bookTrack,.cover-card { transition:none; }}
 
 .choices .choice { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); align-items:center; gap:8px; padding:10px 12px 10px clamp(24px,4vw,45px); }
 .choices .choice img { width:100%; height:100%; min-height:0; object-fit:contain; }
@@ -73,15 +72,13 @@ summary { cursor:pointer; font-weight:650; }
 }
 @keyframes trail-arrive { from { opacity:.45; translate:0 8px } to { opacity:1; translate:0 0 } }
 @keyframes trail-select { 50% { scale:1.025 } }
-@media (prefers-reduced-motion:no-preference) {
-  main>section:not([hidden]), .unit-grid button, .choices .choice, #tipImage:not([hidden]), #feedback:not(:empty), #preview[open] p { animation:trail-arrive .24s ease-out; }
-  .choice[aria-pressed=true] .letter,.unit-grid button[aria-pressed=true] img { animation:trail-select .2s ease-out; }
-  .choices .choice,.unit-grid button,.topic,.primary,.plain,select { transition:background-color .16s,border-color .16s,box-shadow .16s,transform .16s; }
-  @media (hover:hover) {
-    .topic:hover,.primary:hover,.unit-grid button:hover,.choice:enabled:hover { transform:translateY(-2px); }
-  }
-  .primary:active,.choice:enabled:active { transform:scale(.98); }
+main>section:not([hidden]), .unit-grid button, .choices .choice, #tipImage:not([hidden]), #feedback:not(:empty), #preview[open] p { animation:trail-arrive .24s ease-out; }
+.choice[aria-pressed=true] .letter,.unit-grid button[aria-pressed=true] img { animation:trail-select .2s ease-out; }
+.choices .choice,.unit-grid button,.topic,.primary,.plain,select { transition:background-color .16s,border-color .16s,box-shadow .16s,transform .16s; }
+@media (hover:hover) {
+  .topic:hover,.primary:hover,.unit-grid button:hover,.choice:enabled:hover { transform:translateY(-2px); }
 }
+.primary:active,.choice:enabled:active { transform:scale(.98); }
 
 /* Classroom layout shared by the book and topic routes. */
 :root { --ink:#193b49; --green:#00675f; --paper:#fff; --line:#bbd9db; background:#ebf8fd; }
