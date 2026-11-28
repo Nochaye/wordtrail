@@ -77,20 +77,25 @@ function handleDraw() {
       </button>
     </div>
 
-    <!-- 双卡池切换 -->
-    <div class="grid grid-cols-2 gap-3.5 mb-6">
+    <!-- 双卡池切换（手机端上下排布，绝不被星星徽章挤成竖排） -->
+    <div class="grid grid-cols-2 gap-3 mb-6">
       <button
         type="button"
         @click="switchPool('normal')"
-        class="sb-btn rounded-2xl p-4 text-left cursor-pointer flex items-center justify-between gap-2"
+        class="sb-btn rounded-2xl p-3.5 sm:p-4 text-left cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
         :class="pool === 'normal' ? 'bg-[#ffe89e] ring-2 ring-[#3a2d28]' : 'bg-[#fffdf9] opacity-80'"
       >
-        <div>
-          <strong class="block text-base sm:text-lg font-black text-[#3a2d28]">普通卡池 · 星光绘本</strong>
-          <span class="text-xs font-bold text-[#6b5951]">消耗 1 颗黄星 · 共 {{ NORMAL_CARDS.length }} 张</span>
+        <div class="min-w-0">
+          <strong class="block text-sm sm:text-lg font-black text-[#3a2d28] leading-snug">
+            普通卡池
+            <span class="hidden sm:inline"> · 星光绘本</span>
+          </strong>
+          <span class="block text-[11px] sm:text-xs font-bold text-[#6b5951] mt-0.5">
+            1 黄星 / 抽 · 共 {{ NORMAL_CARDS.length }} 张
+          </span>
         </div>
-        <span class="sb-card-sm shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#fffdf9] text-sm font-black text-[#3a2d28]">
-          <Star class="w-4 h-4 fill-[#ffd23f] text-[#3a2d28]" />
+        <span class="sb-card-sm self-start sm:self-center shrink-0 inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-[#fffdf9] text-xs sm:text-sm font-black text-[#3a2d28]">
+          <Star class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-[#ffd23f] text-[#3a2d28]" />
           {{ rewardStore.yellowStars }}
         </span>
       </button>
@@ -98,19 +103,24 @@ function handleDraw() {
       <button
         type="button"
         @click="switchPool('rare')"
-        class="sb-btn rounded-2xl p-4 text-left cursor-pointer flex items-center justify-between gap-2"
+        class="sb-btn rounded-2xl p-3.5 sm:p-4 text-left cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
         :class="
           pool === 'rare'
             ? 'bg-gradient-to-r from-[#ffd6e8] via-[#ffe89e] to-[#c8e7ff] ring-2 ring-[#3a2d28]'
             : 'bg-[#fffdf9] opacity-80'
         "
       >
-        <div>
-          <strong class="block text-base sm:text-lg font-black text-[#3a2d28]">珍贵卡池 · 彩虹秘境</strong>
-          <span class="text-xs font-bold text-[#6b5951]">消耗 1 颗彩星 · 共 {{ RARE_CARDS.length }} 张</span>
+        <div class="min-w-0">
+          <strong class="block text-sm sm:text-lg font-black text-[#3a2d28] leading-snug">
+            珍贵卡池
+            <span class="hidden sm:inline"> · 彩虹秘境</span>
+          </strong>
+          <span class="block text-[11px] sm:text-xs font-bold text-[#6b5951] mt-0.5">
+            1 彩星 / 抽 · 共 {{ RARE_CARDS.length }} 张
+          </span>
         </div>
-        <span class="sb-card-sm shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#fffdf9] text-sm font-black text-[#3a2d28]">
-          <Sparkles class="w-4 h-4 text-[#ff4d8d]" />
+        <span class="sb-card-sm self-start sm:self-center shrink-0 inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-[#fffdf9] text-xs sm:text-sm font-black text-[#3a2d28]">
+          <Sparkles class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ff4d8d]" />
           {{ rewardStore.rainbowStars }}
         </span>
       </button>

@@ -12,8 +12,8 @@ const BOOK_COVERS = [
   'covers/book-2.jpg',
   'covers/book-3.jpg',
   'covers/book-4.jpg',
-  'covers/book-5.svg',
-  'covers/book-6.svg'
+  'covers/book-5.jpg',
+  'covers/book-6.jpg'
 ]
 
 /** 书架上的六本教材（每册含 6 个原版单元 + 1 个「整册随机闯关」汇总题库） */
