@@ -72,14 +72,13 @@ const emit = defineEmits(['close'])
         {{ card.story }}
       </div>
 
-      <!-- 5. 最底部：幕后小八卦 / 脑洞彩蛋 -->
-      <div
+      <!-- 5. 最底部：无框引言式彩蛋小故事（横线 + 文本） -->
+      <p
         v-if="card.secret"
-        class="mt-3 rounded-xl border-2 border-dashed border-[#3a2d28]/45 bg-[#fff6d6]/75 px-3 py-2 text-xs leading-relaxed font-bold text-[#6b5448]"
+        class="mt-3 mb-0 px-1 text-xs leading-relaxed italic font-semibold text-[#78655c]"
       >
-        <span class="font-black text-[#ff6b4a] mr-1">🤫 幕后小八卦：</span>
-        <span>{{ card.secret }}</span>
-      </div>
+        ——{{ card.secret }}
+      </p>
     </div>
   </div>
 </template>
