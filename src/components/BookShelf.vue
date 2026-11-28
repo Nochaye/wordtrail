@@ -48,29 +48,27 @@ function nextBook() {
 
 <template>
   <section
-    class="relative overflow-hidden rounded-3xl border-2 border-emerald-200/90 bg-gradient-to-br from-emerald-100 via-teal-50 to-sky-100 p-5 sm:p-7 flex flex-col justify-between shadow-[0_6px_0_#a7decb]"
+    class="sb-card relative overflow-hidden rounded-3xl bg-[#ffe89e] p-5 sm:p-7 flex flex-col justify-between"
     aria-label="选择教材"
   >
-    <!-- 装饰圆丘 -->
+    <!-- 顶部手账装饰条纹 -->
     <div
-      class="pointer-events-none absolute -bottom-16 -left-10 w-64 h-40 rounded-full bg-emerald-300/35 blur-xs"
-      aria-hidden="true"
-    />
-    <div
-      class="pointer-events-none absolute -bottom-14 -right-10 w-56 h-36 rounded-full bg-teal-300/35 blur-xs"
+      class="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-[#ffd56b]/70 border-2 border-dashed border-[#3a2d28]/15"
       aria-hidden="true"
     />
 
     <!-- 顶栏标题与计数 -->
     <div class="relative z-10 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <Sparkles class="w-5 h-5 text-amber-500" />
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight m-0">
+        <span class="w-8 h-8 rounded-xl bg-[#fffdf9] border-2 border-[#3a2d28] flex items-center justify-center">
+          <Sparkles class="w-4 h-4 text-[#ff6b4a]" />
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-black text-[#3a2d28] tracking-tight m-0">
           我的英语书架
         </h1>
       </div>
       <span
-        class="px-3 py-1 rounded-full bg-white/85 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-800"
+        class="sb-card-sm px-3 py-1 rounded-full bg-[#fffdf9] text-xs sm:text-sm font-black text-[#3a2d28]"
       >
         {{ activeIndex + 1 }} / {{ books.length }}
       </span>
@@ -83,9 +81,9 @@ function nextBook() {
         @click="prevBook"
         :disabled="activeIndex === 0"
         aria-label="上一本"
-        class="btn-3d shrink-0 w-11 h-11 rounded-2xl bg-white border-2 border-emerald-200 border-b-4 text-emerald-700 flex items-center justify-center cursor-pointer disabled:opacity-35 disabled:cursor-default"
+        class="sb-btn shrink-0 w-11 h-11 rounded-full bg-[#fffdf9] text-[#3a2d28] flex items-center justify-center cursor-pointer"
       >
-        <ChevronLeft class="w-6 h-6" />
+        <ChevronLeft class="w-6 h-6 stroke-[2.5]" />
       </button>
 
       <div class="min-w-0 flex-1 overflow-hidden">
@@ -100,29 +98,29 @@ function nextBook() {
           :coverflow-effect="{
             rotate: 12,
             stretch: 0,
-            depth: 110,
+            depth: 100,
             modifier: 1.2,
             slideShadows: false
           }"
-          class="book-swiper py-3!"
+          class="book-swiper py-4!"
           @swiper="onSwiper"
           @slide-change="onSlideChange"
         >
           <SwiperSlide
             v-for="(book, i) in books"
             :key="book.title"
-            class="w-[126px]! sm:w-[156px]!"
+            class="w-[126px]! sm:w-[154px]!"
           >
             <button
               type="button"
               :aria-label="book.title"
               :aria-pressed="String(i === activeIndex)"
               @click="emit('update:activeIndex', i)"
-              class="w-full aspect-[0.72] p-0 border-0 bg-transparent rounded-xl cursor-pointer transition-all duration-300 focus-visible:outline-3 focus-visible:outline-sky-500"
+              class="w-full aspect-[0.72] p-1 bg-[#fffdf9] rounded-2xl cursor-pointer transition-all duration-300 border-[2.5px] border-[#3a2d28]"
               :class="
                 i === activeIndex
-                  ? 'scale-100 opacity-100 ring-4 ring-white shadow-xl -rotate-2'
-                  : 'scale-90 opacity-75 hover:opacity-95 rotate-2'
+                  ? 'scale-100 opacity-100 -rotate-2 shadow-[5px_5px_0_#3a2d28]'
+                  : 'scale-90 opacity-75 hover:opacity-95 rotate-2 shadow-[2px_2px_0_#3a2d28]'
               "
             >
               <img
@@ -141,18 +139,18 @@ function nextBook() {
         @click="nextBook"
         :disabled="activeIndex === books.length - 1"
         aria-label="下一本"
-        class="btn-3d shrink-0 w-11 h-11 rounded-2xl bg-white border-2 border-emerald-200 border-b-4 text-emerald-700 flex items-center justify-center cursor-pointer disabled:opacity-35 disabled:cursor-default"
+        class="sb-btn shrink-0 w-11 h-11 rounded-full bg-[#fffdf9] text-[#3a2d28] flex items-center justify-center cursor-pointer"
       >
-        <ChevronRight class="w-6 h-6" />
+        <ChevronRight class="w-6 h-6 stroke-[2.5]" />
       </button>
     </div>
 
-    <!-- 底部当前教材名 + 滑动提示 -->
-    <div class="relative z-10 text-center">
-      <p class="text-base sm:text-lg font-extrabold text-slate-800 m-0" aria-live="polite">
+    <!-- 底部当前教材名 + 书架木条视觉 -->
+    <div class="relative z-10 text-center bg-[#fffdf9] border-2 border-[#3a2d28] rounded-2xl px-4 py-2.5 shadow-[3px_3px_0_#3a2d28]">
+      <p class="text-base sm:text-lg font-black text-[#3a2d28] m-0" aria-live="polite">
         人教新起点英语 · {{ books[activeIndex].title }}
       </p>
-      <p class="text-xs text-teal-800/70 mt-1 mb-0">
+      <p class="text-xs font-bold text-[#78655c] mt-0.5 mb-0">
         左右滑动封面或点击箭头切换课本
       </p>
     </div>

@@ -1,35 +1,56 @@
 @import "tailwindcss";
 
-/* 基础字体与明快清爽的课堂游乐园背景 */
+/* 风格 B：日系温暖绘本 / 手账风（Warm Storybook & Neo-Brutalist Stationery） */
 :root {
   color-scheme: light;
+  --sb-ink: #3a2d28;
+  --sb-paper: #fffdf9;
+  --sb-cream: #fffbf2;
+  --sb-coral: #ff6b4a;
+  --sb-butter: #ffe89e;
+  --sb-mint: #c9f2dc;
   font-family: "Nunito", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  color: #163a45;
-  background-color: #ecf8fc;
-  background-image:
-    radial-gradient(circle at 12% 10%, rgba(125, 224, 190, 0.28), transparent 32%),
-    radial-gradient(circle at 88% 15%, rgba(255, 214, 112, 0.25), transparent 28%),
-    radial-gradient(#c6dfe8 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 22px 22px;
+  color: var(--sb-ink);
+  background-color: var(--sb-cream);
+  background-image: radial-gradient(#dfd3bd 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
 }
 
-/* 立体按压按钮质感（类似多邻国的底部厚边按压回弹） */
-.btn-3d {
+/* 绘本手账卡片：深咖粗描边 + 硬投影 */
+.sb-card {
+  border: 2.5px solid var(--sb-ink);
+  box-shadow: 5px 5px 0 var(--sb-ink);
+}
+
+.sb-card-sm {
+  border: 2px solid var(--sb-ink);
+  box-shadow: 3px 3px 0 var(--sb-ink);
+}
+
+/* 绘本手账按压按钮：悬停微抬、按下贴合硬阴影 */
+.sb-btn {
+  border: 2.5px solid var(--sb-ink);
+  box-shadow: 3px 3px 0 var(--sb-ink);
   transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.14s ease,
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+    background-color 0.15s ease;
 }
-.btn-3d:not(:disabled):hover {
-  transform: translateY(-2px);
+.sb-btn:not(:disabled):hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 4.5px 4.5px 0 var(--sb-ink);
 }
-.btn-3d:not(:disabled):active {
-  transform: translateY(2px) scale(0.985);
+.sb-btn:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--sb-ink);
+}
+.sb-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 /* 入场、选中弹跳与答错轻抖动画（不受系统关闭动画限制） */
@@ -46,7 +67,7 @@ body {
 
 @keyframes wt-bounce-select {
   0% { transform: scale(1); }
-  45% { transform: scale(1.04); }
+  45% { transform: scale(1.035); }
   100% { transform: scale(1); }
 }
 
@@ -59,7 +80,7 @@ body {
 }
 
 .anim-pop {
-  animation: wt-pop-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: wt-pop-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .anim-select {
@@ -73,7 +94,7 @@ body {
 /* Vue 页面切换过渡 */
 .view-fade-enter-active,
 .view-fade-leave-active {
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 .view-fade-enter-from {
   opacity: 0;

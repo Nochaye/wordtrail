@@ -13,11 +13,11 @@ export const BOOKS = [...new Set(TEXTBOOKS.map(unit => unit.book))].map((title, 
   units: TEXTBOOKS.filter(unit => unit.book === title)
 }))
 
-/** 颜色、动物、水果三个跨年级专项 */
-export { TOPICS }
-
-/** 「更多练习」中的补充单元（餐桌食物、交通工具） */
-export const EXTRA_UNITS = UNITS.filter(unit => ['餐桌食物', '交通工具'].includes(unit.name))
+/** 全部 5 个专项测试（颜色、动物、水果、餐桌食物、交通工具）统一放在一起 */
+export const ALL_TOPICS = [
+  ...TOPICS,
+  ...UNITS.filter(unit => ['餐桌食物', '交通工具'].includes(unit.name))
+]
 
 /** 每题分值 */
 export const POINTS_PER_QUESTION = 10
