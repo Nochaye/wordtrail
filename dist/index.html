@@ -1,44 +1,13 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>单词探险队 · 课堂图片闯关</title><link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header><span class="mark" aria-hidden="true">W</span><strong>单词探险队</strong><span class="brand">WORD TRAIL</span><a href="credits.html">词库与图片来源</a></header>
-<main>
-  <section id="setup">
-    <button id="toLobby" class="plain" hidden>返回首页</button>
-    <div class="library">
-      <div id="bookPicker" class="shelf">
-        <div class="shelf-heading"><h1>我的英语书架</h1><span id="bookCount"></span></div>
-        <div class="shelf-row"><button id="prevBook" aria-label="上一本">‹</button>
-          <div class="book-window" id="bookWindow" aria-label="左右滑动选择课本"><div id="bookTrack"></div></div>
-          <button id="nextBook" aria-label="下一本">›</button></div>
-        <p id="bookName" aria-live="polite"></p>
-      </div>
-      <div class="panel unit-panel"><h2 id="setupTitle">选择单元</h2>
-      <div class="unit-grid" id="units" aria-label="选择单元"></div>
-      <div class="settings"><label>难度<select id="difficulty"><option value="basic">基础 · 可查看图片提示</option><option value="challenge">挑战 · 独立作答</option></select></label>
-      <details id="preview"><summary>查看本关词表</summary><p id="wordList" lang="en"></p></details></div>
-      <div class="launch"><div><strong id="unitInfo"></strong><small id="roundInfo"></small></div><button class="primary" id="start">开始测试</button></div>
-      </div>
-    </div>
-  </section>
-  <section id="lobby">
-    <h2 class="section-title">专项测试</h2>
-    <div class="topic-grid" id="topics"></div>
-    <details class="extra"><summary>更多练习</summary><div id="extraLinks"></div></details>
-  </section>
-  <section id="game" hidden>
-    <div class="topline"><button class="plain" id="back">返回选关</button><span id="context"></span><strong id="progress"></strong></div>
-    <progress id="bar" max="6" value="0"></progress>
-    <div class="prompt"><div class="tag" id="kind"></div><h1 lang="en" id="word"></h1><p id="hint"></p></div>
-    <div class="choices" id="choices"></div>
-    <div class="action"><button class="plain" id="tip" aria-expanded="false" aria-controls="tipImage">看提示图</button><strong role="status" id="feedback"></strong><button class="primary" id="submit">确认选择</button><button class="primary" id="next" hidden>下一题</button></div>
-    <img id="tipImage" hidden alt="本题单词的示例图">
-  </section>
-  <section id="result" class="panel finish" hidden><p id="finishedUnit"></p><h1>本关完成！</h1><p id="score"></p><p id="review"></p><button class="primary" id="again">再玩一关</button> <button class="plain" id="home">重新选关</button></section>
-</main>
-<script src="bank.js"></script><script src="topics.js"></script><script src="grade1.js"></script><script src="grade2.js"></script><script src="game.js"></script>
-</body></html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>单词探险队 · Word Trail</title>
+    <script type="module" crossorigin src="./assets/index-CtsI-bvz.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DTVTx_eZ.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

@@ -5,8 +5,18 @@
 ## 开始使用
 
 - **线上课堂**　用手机或电脑浏览器打开 [课堂游戏](http://47.112.21.131:8088/)。
-- **离线课堂**　下载项目并完整解压，双击 `dist/index.html`。封面、插画、题库和样式均随项目分发。
-- **本地预览**　在仓库根目录运行 `python -m http.server 8000 --directory dist`，打开 `http://localhost:8000/`。网页版无需安装前端依赖或构建。
+- **本地开发**　在仓库根目录运行 `npm install` 后执行 `npm run dev`，即可热更新预览。
+- **构建静态版**　运行 `npm run build` 生成纯静态目录 `dist/`，可直接部署到任意静态 Web 服务器，或用 `python -m http.server 8000 --directory dist` 本地预览。
+
+## 技术架构与开源组件
+
+前端基于 **Vue 3 + Vite** 模块化构建，打包后输出纯静态文件，不增加服务器运行负担：
+
+- **Vue 3 + Vite**：组件化拆分界面与逻辑，开发期热更新，上线一键打包 `dist/`。
+- **Tailwind CSS v4**：响应式布局与立体按压交互样式。
+- **Swiper.js**：3D 封面流书架，支持电脑拖拽/箭头与手机触摸滑动切换课本。
+- **Lucide Icons / canvas-confetti**：清晰矢量图标与通关礼花庆祝动效。
+- **Web Speech API**：支持点击喇叭按钮朗读英文单词发音。
 
 ## 教材与玩法
 
@@ -18,12 +28,16 @@
 
 | 路径 | 用途 |
 | --- | --- |
-| `dist/index.html`、`dist/style.css` | 首页、选书、答题、结算和响应式布局 |
-| `dist/game.js` | 组题、单选和多选判分、换题和结算 |
-| `dist/grade1.js`、`dist/grade2.js` | 四册教材的单元、词汇和配图 |
-| `dist/bank.js`、`dist/topics.js` | 专项及补充题库 |
-| `dist/art/`、`dist/covers/` | 离线图片和教材封面 |
-| `dist/credits.html` | 教材、插画来源与授权说明 |
+| `src/App.vue` | 顶层页面状态管理（选关 / 答题 / 结算） |
+| `src/components/BookShelf.vue` | Swiper 3D 书架组件（四册教材滑动切换） |
+| `src/components/UnitPanel.vue` | 单元网格、难度选择、词表预览与开考栏 |
+| `src/components/TopicSection.vue` | 颜色/动物/水果专项与「更多练习」入口 |
+| `src/components/QuizBoard.vue` | 看词选图答题板、单词朗读、提示图与判分 |
+| `src/components/ResultCard.vue` | 通关结算、星级评价、礼花动效与错词回顾 |
+| `src/data/` | 四册教材及专项题库数据（ES 模块） |
+| `src/utils/quiz.js` | 组题、判分与语音朗读工具函数 |
+| `public/art/`、`public/covers/` | 离线插画、教材封面与来源署名页 |
+| `dist/` | `npm run build` 生成的纯静态部署产物 |
 | `deploy/` | Linux 静态文件服务及 systemd 配置 |
 
 新增词条时填写英文 `word`、当前单元中的中文词义 `zh` 和两张不同的本地 `images`。同一单元至少准备四个可区分的词；需要排除歧义时，为词条设置 `distractors`，列出至少三个同单元干扰词。
