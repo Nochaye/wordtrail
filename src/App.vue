@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { ArrowLeft, Sparkles } from 'lucide-vue-next'
+import { ArrowLeft } from 'lucide-vue-next'
 import { BOOKS, ALL_TOPICS } from './data/index.js'
 import { makeRound } from './utils/quiz.js'
 import AppHeader from './components/AppHeader.vue'
@@ -34,14 +34,6 @@ const currentBook = computed(() => BOOKS[bookIndex.value])
 const contextLabel = computed(() =>
   [selectedUnit.value.book, selectedUnit.value.name].filter(Boolean).join(' · ')
 )
-
-const topicCardColors = [
-  'bg-[#fff0b8]',
-  'bg-[#d5f5e3]',
-  'bg-[#ffdcd4]',
-  'bg-[#d9ecff]',
-  'bg-[#ece0ff]'
-]
 
 function topicCover(topic) {
   const preferred = ['blue', 'tiger', 'apple', 'bread', 'bike']
@@ -89,83 +81,77 @@ function handleFinish(result) {
 
     <main class="w-full max-w-6xl mx-auto px-3.5 sm:px-7 pt-2 pb-12 flex-1">
       <Transition name="view-fade" mode="out-in">
-        <!-- 首页：课本选关 / 专项选关（均为对称双栏，无空荡留白） -->
+        <!-- 首页：课本选关 / 专项选关 -->
         <div v-if="screen === 'setup'" key="setup">
-          <div class="grid gap-5 grid-cols-1 lg:grid-cols-[1.02fr_1fr] items-stretch">
-            <!-- 左栏：课本模式显示 3D 书架；专项模式显示 5 大专项书签切换板 -->
+          <!-- 课本模式：左侧书架 + 右侧单元 -->
+          <div
+            v-if="!activeTopic"
+            class="grid gap-5 grid-cols-1 lg:grid-cols-[1.02fr_1fr] items-stretch"
+          >
             <BookShelf
-              v-if="!activeTopic"
               :books="BOOKS"
               v-model:activeIndex="bookIndex"
             />
 
-            <section
-              v-else
-              class="sb-card rounded-3xl bg-[#ffe89e] p-5 sm:p-7 flex flex-col justify-between"
-              aria-label="切换专项测试"
-            >
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-4">
-                  <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-xl bg-[#fffdf9] border-2 border-[#3a2d28] flex items-center justify-center">
-                      <Sparkles class="w-4 h-4 text-[#ff6b4a]" />
-                    </span>
-                    <h1 class="text-xl sm:text-2xl font-black text-[#3a2d28] m-0">
-                      全部专项测试
-                    </h1>
-                  </div>
-                  <button
-                    type="button"
-                    @click="backToBooks"
-                    class="sb-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#fffdf9] hover:bg-[#fff3c4] text-xs sm:text-sm font-black text-[#3a2d28] cursor-pointer"
-                  >
-                    <ArrowLeft class="w-4 h-4 stroke-[2.5]" />
-                    <span>返回课本</span>
-                  </button>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <button
-                    v-for="(topic, idx) in ALL_TOPICS"
-                    :key="topic.name"
-                    type="button"
-                    :aria-pressed="String(topic.name === activeTopic.name)"
-                    @click="openTopic(topic)"
-                    class="sb-btn rounded-2xl p-3 flex items-center gap-3 text-left cursor-pointer"
-                    :class="[
-                      topic.name === activeTopic.name
-                        ? 'bg-[#c9f2dc] ring-2 ring-[#3a2d28] anim-select'
-                        : topicCardColors[idx % topicCardColors.length],
-                      idx === ALL_TOPICS.length - 1 && ALL_TOPICS.length % 2 === 1 ? 'sm:col-span-2' : ''
-                    ]"
-                  >
-                    <div class="w-11 h-11 rounded-xl bg-[#fffdf9] border-[1.5px] border-[#3a2d28] flex items-center justify-center shrink-0">
-                      <img :src="topicCover(topic)" alt="" class="w-8 h-8 object-contain" />
-                    </div>
-                    <div class="min-w-0">
-                      <strong class="block text-base font-black text-[#3a2d28]">
-                        {{ topic.name }}
-                      </strong>
-                      <small class="block text-xs font-bold text-[#66564f]">
-                        {{ topic.words.length }} 个词 · 随机 8 题
-                      </small>
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              <p class="mt-4 mb-0 text-xs font-bold text-[#6b5951] text-center bg-[#fffdf9] border-2 border-[#3a2d28] rounded-xl py-2 px-3 shadow-[2px_2px_0_#3a2d28]">
-                点击左侧任意主题即可切换，无需反复返回首页
-              </p>
-            </section>
-
-            <!-- 右栏：单元/专项配置与开考面板 -->
             <UnitPanel
-              :units="activeTopic ? [] : currentBook.units"
+              :units="currentBook.units"
               :selected-unit="selectedUnit"
-              :is-topic-mode="Boolean(activeTopic)"
+              :is-topic-mode="false"
               v-model:difficulty="difficulty"
               @select-unit="selectedUnit = $event"
+              @start="startQuiz"
+            />
+          </div>
+
+          <!-- 专项模式：左侧窄列表 + 右侧宽敞主舞台 -->
+          <div
+            v-else
+            class="grid gap-5 grid-cols-1 lg:grid-cols-[220px_1fr] items-start"
+          >
+            <!-- 左侧简洁主题列表 -->
+            <aside
+              class="sb-card rounded-3xl bg-[#ffe89e] p-3.5"
+              aria-label="专项列表"
+            >
+              <button
+                type="button"
+                @click="backToBooks"
+                class="sb-btn w-full mb-3 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#fffdf9] hover:bg-[#fff3c4] text-xs font-black text-[#3a2d28] cursor-pointer"
+              >
+                <ArrowLeft class="w-3.5 h-3.5 stroke-[2.5]" />
+                <span>返回课本</span>
+              </button>
+
+              <nav class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0">
+                <button
+                  v-for="topic in ALL_TOPICS"
+                  :key="topic.name"
+                  type="button"
+                  :aria-pressed="String(topic.name === activeTopic.name)"
+                  @click="openTopic(topic)"
+                  class="shrink-0 lg:w-full flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-left cursor-pointer transition-all border-2"
+                  :class="
+                    topic.name === activeTopic.name
+                      ? 'bg-[#fffdf9] border-[#3a2d28] shadow-[3px_3px_0_#3a2d28] font-black text-[#3a2d28]'
+                      : 'bg-transparent border-transparent hover:bg-[#fffdf9]/60 font-bold text-[#5d4c45]'
+                  "
+                >
+                  <img
+                    :src="topicCover(topic)"
+                    alt=""
+                    class="w-7 h-7 object-contain shrink-0"
+                  />
+                  <span class="text-sm sm:text-base whitespace-nowrap">{{ topic.name }}</span>
+                </button>
+              </nav>
+            </aside>
+
+            <!-- 右侧宽敞主舞台 -->
+            <UnitPanel
+              :units="[]"
+              :selected-unit="selectedUnit"
+              :is-topic-mode="true"
+              v-model:difficulty="difficulty"
               @start="startQuiz"
             />
           </div>
