@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { ArrowLeft } from 'lucide-vue-next'
-import { BOOKS, ALL_TOPICS, POINTS_PER_QUESTION } from './data/index.js'
+import { BOOK_SERIES, ALL_TOPICS, POINTS_PER_QUESTION } from './data/index.js'
 import { makeRound } from './utils/quiz.js'
 import { grantQuizReward } from './utils/storage.js'
 import { playBubble, playTap } from './utils/sound.js'
@@ -19,14 +19,23 @@ import TopToast from './components/TopToast.vue'
 /** 页面状态：'setup' | 'quiz' | 'result' | 'gacha' | 'collection' */
 const screen = ref('setup')
 
-/** 当前书架选中的课本索引（0~3） */
+/** 当前教材版本：'sl'（人教新起点） | 'pep'（人教 PEP） */
+const seriesId = ref('sl')
+
+/** 当前书架选中的课本索引 */
 const bookIndex = ref(0)
+
+const currentSeries = computed(
+  () => BOOK_SERIES.find(s => s.id === seriesId.value) || BOOK_SERIES[0]
+)
+
+const currentBooks = computed(() => currentSeries.value.books)
 
 /** 若用户点了专项测试，则记录该专项；为 null 表示课本模式 */
 const activeTopic = ref(null)
 
 /** 当前选中的单元（课本单元、整册随机或专项） */
-const selectedUnit = ref(BOOKS[0].units[0])
+const selectedUnit = ref(BOOK_SERIES[0].books[0].units[0])
 
 /** 练习难度：'basic' | 'challenge' */
 const difficulty = ref('basic')
@@ -35,7 +44,7 @@ const difficulty = ref('basic')
 const questions = ref([])
 const lastResult = ref(null)
 
-const currentBook = computed(() => BOOKS[bookIndex.value])
+const currentBook = computed(() => currentBooks.value[bookIndex.value] || currentBooks.value[0])
 
 const contextLabel = computed(() =>
   [selectedUnit.value.book, selectedUnit.value.name].filter(Boolean).join(' · ')
@@ -47,10 +56,18 @@ function topicCover(topic) {
   return match.images[0]
 }
 
+/** 切换教材版本时，重置到该版本的第一本书和第一单元 */
+watch(seriesId, () => {
+  bookIndex.value = 0
+  if (!activeTopic.value) {
+    selectedUnit.value = currentBooks.value[0].units[0]
+  }
+})
+
 /** 切换课本时，自动选中新课本的第一个单元 */
 watch(bookIndex, idx => {
-  if (!activeTopic.value) {
-    selectedUnit.value = BOOKS[idx].units[0]
+  if (!activeTopic.value && currentBooks.value[idx]) {
+    selectedUnit.value = currentBooks.value[idx].units[0]
   }
 })
 
@@ -116,7 +133,10 @@ function skipQuizPerfect() {
             class="grid gap-5 grid-cols-1 lg:grid-cols-[1.02fr_1fr] items-stretch"
           >
             <BookShelf
-              :books="BOOKS"
+              :series-list="BOOK_SERIES"
+              v-model:seriesId="seriesId"
+              :series-prefix="currentSeries.prefix"
+              :books="currentBooks"
               v-model:activeIndex="bookIndex"
             />
 

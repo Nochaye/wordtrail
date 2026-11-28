@@ -3,16 +3,19 @@ import { ref, watch } from 'vue'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { EffectCoverflow, Keyboard } from 'swiper/modules'
 import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-vue-next'
-import { playPageFlip } from '../utils/sound.js'
+import { playPageFlip, playTap } from '../utils/sound.js'
 import 'swiper/css'
 import 'swiper/css/effect-coverflow'
 
 const props = defineProps({
+  seriesList: { type: Array, required: true },
+  seriesId: { type: String, required: true },
+  seriesPrefix: { type: String, default: '' },
   books: { type: Array, required: true },
   activeIndex: { type: Number, required: true }
 })
 
-const emit = defineEmits(['update:activeIndex'])
+const emit = defineEmits(['update:activeIndex', 'update:seriesId'])
 
 const modules = [EffectCoverflow, Keyboard]
 const swiperRef = ref(null)
@@ -72,7 +75,7 @@ function nextBook() {
         <span class="w-8 h-8 rounded-xl bg-[#fffdf9] border-2 border-[#3a2d28] flex items-center justify-center">
           <Sparkles class="w-4 h-4 text-[#ff6b4a]" />
         </span>
-        <h1 class="text-2xl sm:text-3xl font-black text-[#3a2d28] tracking-tight m-0">
+        <h1 class="text-xl sm:text-2xl font-black text-[#3a2d28] tracking-tight m-0">
           我的英语书架
         </h1>
       </div>
@@ -83,8 +86,28 @@ function nextBook() {
       </span>
     </div>
 
+    <!-- 教材版本切换胶囊（人教新起点 / 人教 PEP） -->
+    <div class="relative z-10 mt-3 flex justify-center">
+      <div class="inline-flex p-1 rounded-2xl bg-[#fffdf9]/85 border-2 border-[#3a2d28] shadow-[2px_2px_0_#3a2d28]">
+        <button
+          v-for="s in seriesList"
+          :key="s.id"
+          type="button"
+          @click="playTap(); emit('update:seriesId', s.id)"
+          class="px-3.5 py-1 rounded-xl text-xs sm:text-sm font-black cursor-pointer border-0 transition-all"
+          :class="
+            s.id === seriesId
+              ? 'bg-[#ff6b4a] text-[#fffdf9] shadow-[2px_2px_0_#3a2d28]'
+              : 'bg-transparent text-[#6b5951] hover:text-[#3a2d28]'
+          "
+        >
+          {{ s.label }}
+        </button>
+      </div>
+    </div>
+
     <!-- 中间 3D 滑动书架（Swiper Coverflow） -->
-    <div class="relative z-10 my-4 sm:my-6 flex items-center gap-2 sm:gap-3">
+    <div class="relative z-10 my-3 sm:my-5 flex items-center gap-2 sm:gap-3">
       <button
         type="button"
         @click="prevBook"
@@ -97,6 +120,7 @@ function nextBook() {
 
       <div class="min-w-0 flex-1 overflow-hidden">
         <Swiper
+          :key="seriesId"
           :modules="modules"
           effect="coverflow"
           :grab-cursor="true"
@@ -157,7 +181,7 @@ function nextBook() {
     <!-- 底部当前教材名 + 书架木条视觉 -->
     <div class="relative z-10 text-center bg-[#fffdf9] border-2 border-[#3a2d28] rounded-2xl px-4 py-2.5 shadow-[3px_3px_0_#3a2d28]">
       <p class="text-base sm:text-lg font-black text-[#3a2d28] m-0" aria-live="polite">
-        人教新起点英语 · {{ books[activeIndex].title }}
+        {{ seriesPrefix }}{{ books[activeIndex].title }}
       </p>
       <p class="text-xs font-bold text-[#78655c] mt-0.5 mb-0">
         左右滑动封面或点击箭头切换课本
