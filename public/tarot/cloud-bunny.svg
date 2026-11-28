@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DFF6FF"/>
+      <stop offset="100%" stop-color="#F5FCFF"/>
+    </linearGradient>
+    
+  </defs>
+  <rect width="300" height="360" rx="26" fill="url(#bg)"/>
+  <rect x="20" y="20" width="260" height="320" rx="18" fill="none" stroke="#3A2D28" stroke-width="3" stroke-dasharray="6 5" opacity="0.45"/>
+  
+  
+      <!-- Fluffy Cloud -->
+      <path d="M72 250 Q55 250 55 230 Q55 212 74 210 Q80 185 108 188 Q128 168 158 178 Q186 172 204 195 Q232 195 238 220 Q248 248 220 250 Z" fill="#FFFDF9" stroke="#3A2D28" stroke-width="4"/>
+      <!-- Bunny Ears -->
+      <ellipse cx="130" cy="116" rx="14" ry="42" transform="rotate(-10 130 116)" fill="#FFFDF9" stroke="#3A2D28" stroke-width="4"/>
+      <ellipse cx="130" cy="118" rx="6" ry="26" transform="rotate(-10 130 118)" fill="#FFB3C1"/>
+      <ellipse cx="170" cy="116" rx="14" ry="42" transform="rotate(10 170 116)" fill="#FFFDF9" stroke="#3A2D28" stroke-width="4"/>
+      <ellipse cx="170" cy="118" rx="6" ry="26" transform="rotate(10 170 118)" fill="#FFB3C1"/>
+      <!-- Bunny Face -->
+      <circle cx="150" cy="178" r="42" fill="#FFFDF9" stroke="#3A2D28" stroke-width="4"/>
+      <circle cx="134" cy="174" r="5" fill="#3A2D28"/><circle cx="166" cy="174" r="5" fill="#3A2D28"/>
+      <circle cx="122" cy="186" r="7" fill="#FFB3C1" opacity="0.7"/>
+      <circle cx="178" cy="186" r="7" fill="#FFB3C1" opacity="0.7"/>
+      <path d="M144 186 Q150 192 156 186" fill="none" stroke="#3A2D28" stroke-width="3.5" stroke-linecap="round"/>
+    
+</svg>

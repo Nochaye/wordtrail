@@ -9,13 +9,14 @@ export function shuffle(values) {
 }
 
 /**
- * 根据所选单元/专项生成一轮题目：
- * - 课本单元：覆盖全部词条
- * - 专项练习：最多随机抽取 8 题
+ * 根据所选单元/整册/专项生成一轮题目：
+ * - 单一课本单元：覆盖全部词条
+ * - 整册随机闯关 / 专项练习：每次随机抽取固定题数（默认 8 题）
  * - 奇数序号为多选题（2 张正确图），偶数序号为单选题（1 张正确图）
  */
 export function makeRound(unit) {
-  const count = unit.book ? unit.words.length : Math.min(8, unit.words.length)
+  const limit = unit.drawCount || (unit.book ? unit.words.length : 8)
+  const count = Math.min(limit, unit.words.length)
   return shuffle(unit.words)
     .slice(0, count)
     .map((entry, index) => {

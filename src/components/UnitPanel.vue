@@ -1,11 +1,13 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { ChevronDown, Play, BookText, Lightbulb, Flame } from 'lucide-vue-next'
+import { ChevronDown, Play, BookText, Lightbulb, Flame, Shuffle } from 'lucide-vue-next'
 import { POINTS_PER_QUESTION } from '../data/index.js'
 
 const props = defineProps({
   /** 课本模式传入当前教材的 6 个单元；专项模式传空数组 */
   units: { type: Array, default: () => [] },
+  /** 课本模式传入「整册随机闯关」单元对象 */
+  fullBookUnit: { type: Object, default: null },
   /** 当前选中的单元或专项对象 */
   selectedUnit: { type: Object, required: true },
   /** 是否处于专项测试配置页 */
@@ -25,13 +27,16 @@ watch(
   }
 )
 
-const questionCount = computed(() =>
-  props.selectedUnit.book
-    ? props.selectedUnit.words.length
-    : Math.min(8, props.selectedUnit.words.length)
-)
+const questionCount = computed(() => {
+  const limit = props.selectedUnit.drawCount || (props.selectedUnit.book ? props.selectedUnit.words.length : 8)
+  return Math.min(limit, props.selectedUnit.words.length)
+})
 
 const maxScore = computed(() => questionCount.value * POINTS_PER_QUESTION)
+
+const isRandomDraw = computed(
+  () => Boolean(props.selectedUnit.isFullBook) || props.isTopicMode
+)
 
 /** 专项模式精选 4 张清爽示例图（轻量不拥挤） */
 const previewSamples = computed(() => props.selectedUnit.words.slice(0, 4))
@@ -65,50 +70,73 @@ function parseUnitTitle(name) {
           {{ isTopicMode ? selectedUnit.name : '选择单元' }}
         </h2>
         <span class="text-xs font-bold text-[#8a776d]">
-          {{ selectedUnit.words.length }} 个词 · {{ isTopicMode ? '随机 ' : '' }}{{ questionCount }} 题 · 满分 {{ maxScore }} 分
+          {{ selectedUnit.words.length }} 个词 · {{ isRandomDraw ? '随机 ' : '' }}{{ questionCount }} 题 · 满分 {{ maxScore }} 分
         </span>
       </div>
 
-      <!-- 课本模式：6 个清爽单元网格 -->
-      <div
-        v-if="!isTopicMode && units.length"
-        class="grid grid-cols-2 gap-2.5 sm:gap-3 mb-6"
-        role="group"
-        aria-label="选择单元"
-      >
+      <!-- 课本模式：6 个清爽单元 + 整册随机闯关 -->
+      <div v-if="!isTopicMode && units.length" class="mb-6">
+        <div
+          class="grid grid-cols-2 gap-2.5 sm:gap-3"
+          role="group"
+          aria-label="选择单元"
+        >
+          <button
+            v-for="(unit, idx) in units"
+            :key="unit.book + '-' + unit.name"
+            type="button"
+            :aria-pressed="String(unit.name === selectedUnit.name)"
+            @click="emit('select-unit', unit)"
+            class="anim-pop flex items-center gap-2.5 p-2.5 sm:p-3 rounded-2xl text-left cursor-pointer min-w-0 transition-all border-2"
+            :class="
+              unit.name === selectedUnit.name
+                ? 'bg-[#c9f2dc] border-[#3a2d28] shadow-[3px_3px_0_#3a2d28] anim-select'
+                : pastelBgs[idx % pastelBgs.length] + ' border-[#e6dcc8] hover:border-[#3a2d28]'
+            "
+          >
+            <img
+              :src="unit.words[0].images[0]"
+              alt=""
+              class="w-9 h-9 object-contain shrink-0 rounded-xl bg-[#fffdf9] p-1"
+            />
+            <span class="min-w-0 leading-tight">
+              <small
+                v-if="parseUnitTitle(unit.name).badge"
+                class="block text-[11px] font-extrabold uppercase tracking-wide text-[#8a776d]"
+              >
+                {{ parseUnitTitle(unit.name).badge }}
+              </small>
+              <strong class="block text-sm sm:text-base font-black text-[#3a2d28] truncate">
+                {{ parseUnitTitle(unit.name).title }}
+              </strong>
+            </span>
+          </button>
+        </div>
+
+        <!-- 整册综合随机测（汇集本册全部真实课本词，每次随机抽 8 题） -->
         <button
-          v-for="(unit, idx) in units"
-          :key="unit.book + '-' + unit.name"
+          v-if="fullBookUnit"
           type="button"
-          :aria-pressed="String(unit.name === selectedUnit.name)"
-          @click="emit('select-unit', unit)"
-          class="anim-pop flex items-center gap-2.5 p-2.5 sm:p-3 rounded-2xl text-left cursor-pointer min-w-0 transition-all border-2"
+          :aria-pressed="String(Boolean(selectedUnit.isFullBook))"
+          @click="emit('select-unit', fullBookUnit)"
+          class="mt-3 w-full flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl text-left cursor-pointer transition-all border-2"
           :class="
-            unit.name === selectedUnit.name
-              ? 'bg-[#c9f2dc] border-[#3a2d28] shadow-[3px_3px_0_#3a2d28] anim-select'
-              : pastelBgs[idx % pastelBgs.length] + ' border-[#e6dcc8] hover:border-[#3a2d28]'
+            selectedUnit.isFullBook
+              ? 'bg-[#ffe89e] border-[#3a2d28] shadow-[3px_3px_0_#3a2d28] anim-select'
+              : 'bg-[#fffbf2] border-dashed border-[#d8cbb4] hover:border-[#3a2d28]'
           "
         >
-          <img
-            :src="unit.words[0].images[0]"
-            alt=""
-            class="w-9 h-9 object-contain shrink-0 rounded-xl bg-[#fffdf9] p-1"
-          />
-          <span class="min-w-0 leading-tight">
-            <small
-              v-if="parseUnitTitle(unit.name).badge"
-              class="block text-[11px] font-extrabold uppercase tracking-wide text-[#8a776d]"
-            >
-              {{ parseUnitTitle(unit.name).badge }}
-            </small>
-            <strong class="block text-sm sm:text-base font-black text-[#3a2d28] truncate">
-              {{ parseUnitTitle(unit.name).title }}
-            </strong>
+          <span class="inline-flex items-center gap-2 font-black text-sm text-[#3a2d28]">
+            <Shuffle class="w-4 h-4 text-[#ff6b4a]" />
+            <span>整册随机闯关</span>
+          </span>
+          <span class="text-xs font-bold text-[#78655c]">
+            本册全部 {{ fullBookUnit.words.length }} 词 · 随机抽 {{ fullBookUnit.drawCount }} 题
           </span>
         </button>
       </div>
 
-      <!-- 专项模式：清爽轻量的 4 词条预览区，留白呼吸感更好 -->
+      <!-- 专项模式：清爽轻量的 4 词条预览区 -->
       <div v-else class="mb-6">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div
@@ -129,7 +157,7 @@ function parseUnitTitle(name) {
         </div>
       </div>
 
-      <!-- 难度切换（自定义绘本胶囊开关，告别丑陋原生下拉框）+ 词表入口 -->
+      <!-- 难度切换（绘本胶囊开关）+ 词表入口 -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div
           class="inline-flex items-center p-1 rounded-2xl bg-[#f5eee0] border-2 border-[#3a2d28]"
@@ -184,7 +212,7 @@ function parseUnitTitle(name) {
         </button>
       </div>
 
-      <!-- 展开的词表（默认收起，保持页面清爽） -->
+      <!-- 展开的词表 -->
       <div
         v-if="showWords"
         class="anim-pop mt-3 p-3.5 rounded-2xl bg-[#fffbf2] border border-[#e6dcc8] flex flex-wrap gap-1.5"
@@ -201,14 +229,14 @@ function parseUnitTitle(name) {
       </div>
     </div>
 
-    <!-- 底部唯一视觉焦点：开始测试大按钮 -->
+    <!-- 底部开始测试按钮 -->
     <div class="mt-6 pt-5 border-t border-dashed border-[#dfd3bd] flex items-center justify-between gap-4">
       <div class="min-w-0">
         <strong class="block text-base sm:text-lg font-black text-[#3a2d28] truncate">
           {{ selectedUnit.name }}
         </strong>
         <small class="block text-xs font-bold text-[#8a776d] mt-0.5">
-          每题 {{ POINTS_PER_QUESTION }} 分 · 准备好了就开始吧
+          通关得黄星 · 满分额外得彩星
         </small>
       </div>
 

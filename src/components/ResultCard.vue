@@ -1,14 +1,14 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import confetti from 'canvas-confetti'
-import { RotateCcw, Home, Trophy, Star } from 'lucide-vue-next'
+import { RotateCcw, Home, Trophy, Star, Sparkles } from 'lucide-vue-next'
 
 const props = defineProps({
   contextLabel: { type: String, required: true },
   result: { type: Object, required: true }
 })
 
-const emit = defineEmits(['again', 'home'])
+const emit = defineEmits(['again', 'home', 'go-gacha'])
 
 const ratio = computed(() =>
   props.result.maxScore ? props.result.score / props.result.maxScore : 0
@@ -24,7 +24,7 @@ const starCount = computed(() => {
 onMounted(() => {
   if (ratio.value >= 0.6) {
     confetti({
-      particleCount: ratio.value === 1 ? 110 : 55,
+      particleCount: ratio.value === 1 ? 120 : 55,
       spread: 75,
       origin: { y: 0.6 }
     })
@@ -61,6 +61,22 @@ onMounted(() => {
       总分 {{ result.score }} / {{ result.maxScore }} 分
     </p>
 
+    <!-- 本关获得的星星奖励 -->
+    <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+      <span class="sb-card-sm inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#ffe89e] text-sm font-black text-[#3a2d28]">
+        <Star class="w-4 h-4 fill-[#ffd23f] text-[#3a2d28]" />
+        获得 +{{ result.yellowEarned }} 颗黄星
+      </span>
+
+      <span
+        v-if="result.rainbowEarned > 0"
+        class="sb-card-sm inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#ffd6e8] via-[#ffe89e] to-[#c8e7ff] text-sm font-black text-[#3a2d28]"
+      >
+        <Sparkles class="w-4 h-4 text-[#ff4d8d]" />
+        满分奖励 +{{ result.rainbowEarned }} 颗彩星！
+      </span>
+    </div>
+
     <!-- 错词回顾或满分表扬 -->
     <div
       class="mt-5 p-4 rounded-2xl border-2 border-[#3a2d28] text-sm sm:text-base font-extrabold text-[#3a2d28]"
@@ -81,7 +97,16 @@ onMounted(() => {
       <p v-else class="m-0">太棒了！这一关的单词全部一次答对。</p>
     </div>
 
-    <div class="mt-7 flex flex-wrap items-center justify-center gap-3.5">
+    <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+      <button
+        type="button"
+        @click="emit('go-gacha')"
+        class="sb-btn inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#ffe89e] hover:bg-[#ffdf7a] text-[#3a2d28] font-black text-base cursor-pointer"
+      >
+        <Sparkles class="w-5 h-5 text-[#ff6b4a]" />
+        <span>去抽塔罗牌</span>
+      </button>
+
       <button
         type="button"
         @click="emit('again')"

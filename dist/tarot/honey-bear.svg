@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF0C2"/>
+      <stop offset="100%" stop-color="#FFF9E6"/>
+    </linearGradient>
+    
+  </defs>
+  <rect width="300" height="360" rx="26" fill="url(#bg)"/>
+  <rect x="20" y="20" width="260" height="320" rx="18" fill="none" stroke="#3A2D28" stroke-width="3" stroke-dasharray="6 5" opacity="0.45"/>
+  
+  
+      <!-- Honeycomb -->
+      <polygon points="150,62 178,78 178,110 150,126 122,110 122,78" fill="#FFD166" stroke="#3A2D28" stroke-width="3.5"/>
+      <!-- Bear Ears -->
+      <circle cx="110" cy="162" r="18" fill="#B07D56" stroke="#3A2D28" stroke-width="4"/>
+      <circle cx="190" cy="162" r="18" fill="#B07D56" stroke="#3A2D28" stroke-width="4"/>
+      <!-- Bear Face -->
+      <circle cx="150" cy="202" r="52" fill="#B07D56" stroke="#3A2D28" stroke-width="4"/>
+      <ellipse cx="150" cy="216" rx="24" ry="18" fill="#FFE8C2" stroke="#3A2D28" stroke-width="3"/>
+      <circle cx="132" cy="192" r="5.5" fill="#3A2D28"/><circle cx="168" cy="192" r="5.5" fill="#3A2D28"/>
+      <ellipse cx="150" cy="208" rx="8" ry="6" fill="#3A2D28"/>
+      <path d="M142 222 Q150 230 158 222" fill="none" stroke="#3A2D28" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Little Bee -->
+      <ellipse cx="214" cy="112" rx="14" ry="10" fill="#FFD166" stroke="#3A2D28" stroke-width="3"/>
+      <line x1="210" y1="103" x2="210" y2="121" stroke="#3A2D28" stroke-width="3"/>
+    
+</svg>

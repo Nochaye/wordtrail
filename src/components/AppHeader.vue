@@ -1,37 +1,104 @@
 <script setup>
-import { BookOpenCheck } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { BookOpenCheck, Sparkles, Star, BookHeart } from 'lucide-vue-next'
+import { rewardStore } from '../utils/storage.js'
+import { TAROT_CARDS } from '../data/tarot.js'
+
+defineProps({
+  activeScreen: { type: String, default: 'setup' }
+})
+
+const emit = defineEmits(['go-home', 'go-gacha', 'go-collection'])
+
+const ownedCount = computed(
+  () => TAROT_CARDS.filter(c => (rewardStore.collection[c.id] || 0) > 0).length
+)
 </script>
 
 <template>
-  <header class="w-full max-w-6xl mx-auto px-4 sm:px-7 pt-5 pb-3 flex items-center gap-3">
-    <!-- 绘本风 W 徽章 -->
-    <div
-      class="sb-card-sm w-11 h-11 rounded-2xl bg-[#ff6b4a] text-[#fffdf9] font-serif font-black text-2xl flex items-center justify-center -rotate-6 select-none shrink-0"
-      aria-hidden="true"
+  <header class="w-full max-w-6xl mx-auto px-3.5 sm:px-7 pt-4 pb-3 flex flex-wrap items-center gap-2.5 sm:gap-3">
+    <!-- 品牌徽章（点击回首页） -->
+    <button
+      type="button"
+      @click="emit('go-home')"
+      class="inline-flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer text-left"
     >
-      W
-    </div>
-
-    <div class="leading-tight">
-      <div class="flex items-baseline gap-2.5">
-        <strong class="text-xl sm:text-2xl font-black tracking-tight text-[#3a2d28]">
+      <div
+        class="sb-card-sm w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#ff6b4a] text-[#fffdf9] font-serif font-black text-xl sm:text-2xl flex items-center justify-center -rotate-6 select-none shrink-0"
+        aria-hidden="true"
+      >
+        W
+      </div>
+      <div class="leading-tight">
+        <strong class="block text-lg sm:text-2xl font-black tracking-tight text-[#3a2d28]">
           单词探险队
         </strong>
-        <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-[#ffe89e] border-[1.5px] border-[#3a2d28] text-[11px] font-black tracking-[0.14em] text-[#3a2d28] uppercase">
-          Word Trail
+        <span class="hidden md:block text-[11px] font-bold text-[#78655c]">
+          WORD TRAIL
         </span>
       </div>
-      <p class="hidden sm:block text-xs font-bold text-[#78655c] mt-0.5">
-        小学英语课堂看词选图绘本闯关
-      </p>
-    </div>
+    </button>
 
-    <a
-      href="credits.html"
-      class="sb-btn ml-auto inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-[#3a2d28] bg-[#fffdf9] hover:bg-[#fff3d6] px-3.5 py-1.5 rounded-full no-underline"
-    >
-      <BookOpenCheck class="w-4 h-4 text-[#ff6b4a]" />
-      <span>词库与图片来源</span>
-    </a>
+    <!-- 右侧：星星计数器 + 抽卡 + 收藏馆 + 来源 -->
+    <div class="ml-auto flex flex-wrap items-center gap-2">
+      <!-- 星星计数器 -->
+      <button
+        type="button"
+        @click="emit('go-gacha')"
+        title="点击去抽塔罗牌"
+        class="sb-card-sm inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#fff6d6] cursor-pointer transition"
+      >
+        <span class="inline-flex items-center gap-1 text-xs sm:text-sm font-black text-[#3a2d28]">
+          <Star class="w-4 h-4 fill-[#ffd23f] text-[#3a2d28]" />
+          {{ rewardStore.yellowStars }}
+        </span>
+        <span class="w-px h-3.5 bg-[#dfd3bd]" aria-hidden="true" />
+        <span class="inline-flex items-center gap-1 text-xs sm:text-sm font-black text-[#3a2d28]">
+          <Sparkles class="w-4 h-4 text-[#ff4d8d]" />
+          {{ rewardStore.rainbowStars }}
+        </span>
+      </button>
+
+      <!-- 抽卡入口 -->
+      <button
+        type="button"
+        @click="emit('go-gacha')"
+        class="sb-btn inline-flex items-center gap-1.5 text-xs sm:text-sm font-black px-3 py-1.5 rounded-full cursor-pointer"
+        :class="
+          activeScreen === 'gacha'
+            ? 'bg-[#ff6b4a] text-[#fffdf9]'
+            : 'bg-[#ffe89e] hover:bg-[#ffdf7a] text-[#3a2d28]'
+        "
+      >
+        <Sparkles class="w-4 h-4" />
+        <span>抽卡</span>
+      </button>
+
+      <!-- 收藏馆入口 -->
+      <button
+        type="button"
+        @click="emit('go-collection')"
+        class="sb-btn inline-flex items-center gap-1.5 text-xs sm:text-sm font-black px-3 py-1.5 rounded-full cursor-pointer"
+        :class="
+          activeScreen === 'collection'
+            ? 'bg-[#3a2d28] text-[#fffdf9]'
+            : 'bg-[#d5f5e3] hover:bg-[#c0efd5] text-[#3a2d28]'
+        "
+      >
+        <BookHeart class="w-4 h-4" />
+        <span>收藏馆</span>
+        <span class="text-[11px] opacity-80">{{ ownedCount }}/{{ TAROT_CARDS.length }}</span>
+      </button>
+
+      <!-- 来源链接 -->
+      <a
+        href="credits.html"
+        class="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#78655c] hover:text-[#3a2d28] px-2 py-1 no-underline"
+        title="词库与图片来源"
+      >
+        <BookOpenCheck class="w-4 h-4" />
+        <span>来源</span>
+      </a>
+    </div>
   </header>
 </template>
