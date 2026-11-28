@@ -4,6 +4,7 @@ import confetti from 'canvas-confetti'
 import { ArrowLeft, Sparkles, Star, BookHeart } from 'lucide-vue-next'
 import { NORMAL_CARDS, RARE_CARDS } from '../data/tarot.js'
 import { rewardStore, drawTarotCard } from '../utils/storage.js'
+import { playBling, playPageFlip, playTap } from '../utils/sound.js'
 import TarotCardModal from './TarotCardModal.vue'
 
 const emit = defineEmits(['back', 'go-collection'])
@@ -24,6 +25,7 @@ const canDraw = computed(() =>
 
 function switchPool(next) {
   if (drawing.value) return
+  playTap()
   pool.value = next
   lastDraw.value = null
 }
@@ -32,12 +34,14 @@ function handleDraw() {
   if (!canDraw.value || drawing.value) return
   drawing.value = true
   lastDraw.value = null
+  playPageFlip()
 
   setTimeout(() => {
     const res = drawTarotCard(pool.value)
     lastDraw.value = res
     drawing.value = false
     if (res) {
+      playBling(res.card.rarity === 'rare')
       confetti({
         particleCount: res.card.rarity === 'rare' ? 120 : 65,
         spread: res.card.rarity === 'rare' ? 85 : 65,
@@ -164,7 +168,7 @@ function handleDraw() {
 
           <button
             type="button"
-            @click="inspectedCard = lastDraw.card"
+            @click="playTap(); inspectedCard = lastDraw.card"
             class="group cursor-pointer bg-transparent border-0 p-0 text-center"
           >
             <div class="sb-card w-52 sm:w-56 rounded-2xl bg-[#fffdf9] p-2 transition-transform group-hover:-translate-y-1">

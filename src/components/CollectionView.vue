@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { ArrowLeft, Sparkles, Lock } from 'lucide-vue-next'
 import { TAROT_CARDS } from '../data/tarot.js'
 import { rewardStore } from '../utils/storage.js'
+import { playTap } from '../utils/sound.js'
 import TarotCardModal from './TarotCardModal.vue'
 
 const emit = defineEmits(['back', 'go-gacha'])
@@ -21,6 +22,7 @@ const filteredCards = computed(() => {
 
 function openCard(card) {
   if ((rewardStore.collection[card.id] || 0) > 0) {
+    playTap()
     inspectedCard.value = card
   }
 }
@@ -66,7 +68,7 @@ function openCard(card) {
         ]"
         :key="tab.id"
         type="button"
-        @click="filter = tab.id"
+        @click="playTap(); filter = tab.id"
         class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer border-2 transition-all"
         :class="
           filter === tab.id

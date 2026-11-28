@@ -1,5 +1,6 @@
 <script setup>
 import { X, Sparkles } from 'lucide-vue-next'
+import { playTap } from '../utils/sound.js'
 
 defineProps({
   card: { type: Object, required: true },
@@ -25,7 +26,7 @@ const emit = defineEmits(['close'])
       <!-- 关闭按钮 -->
       <button
         type="button"
-        @click="emit('close')"
+        @click="playTap(); emit('close')"
         aria-label="关闭"
         class="sb-btn absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-[#fffdf9] hover:bg-[#ffe89e] text-[#3a2d28] flex items-center justify-center cursor-pointer"
       >

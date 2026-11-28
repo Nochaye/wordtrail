@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { ChevronDown, Play, BookText, Lightbulb, Flame, Shuffle } from 'lucide-vue-next'
 import { POINTS_PER_QUESTION } from '../data/index.js'
+import { playBubble, playConfirm, playTap } from '../utils/sound.js'
 
 const props = defineProps({
   /** 课本模式传入当前教材的 6 个单元；专项模式传空数组 */
@@ -86,7 +87,7 @@ function parseUnitTitle(name) {
             :key="unit.book + '-' + unit.name"
             type="button"
             :aria-pressed="String(unit.name === selectedUnit.name)"
-            @click="emit('select-unit', unit)"
+            @click="playBubble(); emit('select-unit', unit)"
             class="anim-pop flex items-center gap-2.5 p-2.5 sm:p-3 rounded-2xl text-left cursor-pointer min-w-0 transition-all border-2"
             :class="
               unit.name === selectedUnit.name
@@ -118,7 +119,7 @@ function parseUnitTitle(name) {
           v-if="fullBookUnit"
           type="button"
           :aria-pressed="String(Boolean(selectedUnit.isFullBook))"
-          @click="emit('select-unit', fullBookUnit)"
+          @click="playBubble(); emit('select-unit', fullBookUnit)"
           class="mt-3 w-full flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl text-left cursor-pointer transition-all border-2"
           :class="
             selectedUnit.isFullBook
@@ -168,7 +169,7 @@ function parseUnitTitle(name) {
             type="button"
             role="radio"
             :aria-checked="String(difficulty === 'basic')"
-            @click="emit('update:difficulty', 'basic')"
+            @click="playTap(); emit('update:difficulty', 'basic')"
             class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-black cursor-pointer transition-all border-0"
             :class="
               difficulty === 'basic'
@@ -184,7 +185,7 @@ function parseUnitTitle(name) {
             type="button"
             role="radio"
             :aria-checked="String(difficulty === 'challenge')"
-            @click="emit('update:difficulty', 'challenge')"
+            @click="playTap(); emit('update:difficulty', 'challenge')"
             class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-black cursor-pointer transition-all border-0"
             :class="
               difficulty === 'challenge'
@@ -199,7 +200,7 @@ function parseUnitTitle(name) {
 
         <button
           type="button"
-          @click="showWords = !showWords"
+          @click="playTap(); showWords = !showWords"
           :aria-expanded="String(showWords)"
           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-transparent hover:bg-[#fff6d6] text-xs sm:text-sm font-extrabold text-[#6b5951] hover:text-[#3a2d28] cursor-pointer border-0 transition"
         >
@@ -242,7 +243,7 @@ function parseUnitTitle(name) {
 
       <button
         type="button"
-        @click="emit('start')"
+        @click="playConfirm(); emit('start')"
         class="sb-btn shrink-0 inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl bg-[#ff6b4a] hover:bg-[#ff7d60] text-[#fffdf9] font-black text-base sm:text-lg cursor-pointer"
       >
         <Play class="w-5 h-5 fill-current" />

@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { EffectCoverflow, Keyboard } from 'swiper/modules'
 import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-vue-next'
+import { playPageFlip } from '../utils/sound.js'
 import 'swiper/css'
 import 'swiper/css/effect-coverflow'
 
@@ -22,6 +23,7 @@ function onSwiper(swiper) {
 
 function onSlideChange(swiper) {
   if (swiper.activeIndex !== props.activeIndex) {
+    playPageFlip()
     emit('update:activeIndex', swiper.activeIndex)
   }
 }
@@ -35,13 +37,20 @@ watch(
   }
 )
 
+function selectBook(idx) {
+  if (idx !== props.activeIndex) {
+    playPageFlip()
+    emit('update:activeIndex', idx)
+  }
+}
+
 function prevBook() {
-  if (props.activeIndex > 0) emit('update:activeIndex', props.activeIndex - 1)
+  if (props.activeIndex > 0) selectBook(props.activeIndex - 1)
 }
 
 function nextBook() {
   if (props.activeIndex < props.books.length - 1) {
-    emit('update:activeIndex', props.activeIndex + 1)
+    selectBook(props.activeIndex + 1)
   }
 }
 </script>
@@ -115,7 +124,7 @@ function nextBook() {
               type="button"
               :aria-label="book.title"
               :aria-pressed="String(i === activeIndex)"
-              @click="emit('update:activeIndex', i)"
+              @click="selectBook(i)"
               class="w-full aspect-[0.72] p-1 bg-[#fffdf9] rounded-2xl cursor-pointer transition-all duration-300 border-[2.5px] border-[#3a2d28]"
               :class="
                 i === activeIndex

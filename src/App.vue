@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-vue-next'
 import { BOOKS, ALL_TOPICS, POINTS_PER_QUESTION } from './data/index.js'
 import { makeRound } from './utils/quiz.js'
 import { grantQuizReward } from './utils/storage.js'
+import { playBubble, playTap } from './utils/sound.js'
 import AppHeader from './components/AppHeader.vue'
 import BookShelf from './components/BookShelf.vue'
 import UnitPanel from './components/UnitPanel.vue'
@@ -40,7 +41,7 @@ const contextLabel = computed(() =>
 )
 
 function topicCover(topic) {
-  const preferred = ['blue', 'tiger', 'apple', 'bread', 'bike']
+  const preferred = ['blue', 'tiger', 'apple', 'bread', 'bike', 'sunny']
   const match = topic.words.find(w => preferred.includes(w.word)) || topic.words[0]
   return match.images[0]
 }
@@ -137,7 +138,7 @@ function skipQuizPerfect() {
             >
               <button
                 type="button"
-                @click="backToBooks"
+                @click="playTap(); backToBooks()"
                 class="sb-btn w-full mb-3 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#fffdf9] hover:bg-[#fff3c4] text-xs font-black text-[#3a2d28] cursor-pointer"
               >
                 <ArrowLeft class="w-3.5 h-3.5 stroke-[2.5]" />
@@ -150,7 +151,7 @@ function skipQuizPerfect() {
                   :key="topic.name"
                   type="button"
                   :aria-pressed="String(topic.name === activeTopic.name)"
-                  @click="openTopic(topic)"
+                  @click="playBubble(); openTopic(topic)"
                   class="shrink-0 lg:w-full flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-left cursor-pointer transition-all border-2"
                   :class="
                     topic.name === activeTopic.name

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { ArrowLeft, Check, Lightbulb, Volume2, X, ArrowRight } from 'lucide-vue-next'
 import { POINTS_PER_QUESTION } from '../data/index.js'
 import { matches, speakWord } from '../utils/quiz.js'
+import { playConfirm, playCorrect, playWrong, playTap } from '../utils/sound.js'
 
 const props = defineProps({
   contextLabel: { type: String, required: true },
@@ -69,6 +70,8 @@ function toggleOption(i) {
 
   if (!currentQ.value.multi) {
     submitAnswer()
+  } else {
+    playTap()
   }
 }
 
@@ -76,7 +79,10 @@ function submitAnswer() {
   if (solved.value || selected.value.size === 0) return
   const correct = matches(currentQ.value, selected.value)
   lastCorrect.value = correct
-  if (!correct) {
+  if (correct) {
+    playCorrect()
+  } else {
+    playWrong()
     const nextMissed = new Set(missed.value)
     nextMissed.add(index.value)
     missed.value = nextMissed
@@ -136,7 +142,7 @@ function optionCardClass(option, i) {
     <div class="flex items-center justify-between gap-2">
       <button
         type="button"
-        @click="emit('back')"
+        @click="playTap(); emit('back')"
         class="sb-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#fffbf2] hover:bg-[#fff3c4] text-xs sm:text-sm font-black text-[#3a2d28] cursor-pointer shrink-0"
       >
         <ArrowLeft class="w-4 h-4 stroke-[2.5]" />
@@ -248,7 +254,7 @@ function optionCardClass(option, i) {
       <button
         v-if="difficulty === 'basic'"
         type="button"
-        @click="showTip = !showTip"
+        @click="playTap(); showTip = !showTip"
         :aria-expanded="String(showTip)"
         class="sb-btn inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#ffe89e] hover:bg-[#ffdf7a] text-sm font-black text-[#3a2d28] cursor-pointer"
       >
@@ -283,7 +289,7 @@ function optionCardClass(option, i) {
       <button
         v-if="solved"
         type="button"
-        @click="goNext"
+        @click="playConfirm(); goNext()"
         class="sb-btn ml-auto inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#ff6b4a] hover:bg-[#ff7d60] text-[#fffdf9] font-black text-base cursor-pointer"
       >
         <span>{{ index + 1 === questions.length ? '查看闯关结果' : '下一题' }}</span>

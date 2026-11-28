@@ -1,8 +1,9 @@
 <script setup>
 import { computed } from 'vue'
-import { BookOpenCheck, Sparkles, Star, BookHeart } from 'lucide-vue-next'
+import { BookOpenCheck, Sparkles, Star, BookHeart, Volume2, VolumeX } from 'lucide-vue-next'
 import { rewardStore } from '../utils/storage.js'
 import { TAROT_CARDS } from '../data/tarot.js'
+import { soundEnabled, playTap } from '../utils/sound.js'
 
 defineProps({
   activeScreen: { type: String, default: 'setup' }
@@ -13,6 +14,11 @@ const emit = defineEmits(['go-home', 'go-gacha', 'go-collection'])
 const ownedCount = computed(
   () => TAROT_CARDS.filter(c => (rewardStore.collection[c.id] || 0) > 0).length
 )
+
+function toggleSound() {
+  soundEnabled.value = !soundEnabled.value
+  if (soundEnabled.value) playTap()
+}
 </script>
 
 <template>
@@ -20,7 +26,7 @@ const ownedCount = computed(
     <!-- 品牌徽章（点击回首页） -->
     <button
       type="button"
-      @click="emit('go-home')"
+      @click="playTap(); emit('go-home')"
       class="inline-flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer text-left"
     >
       <div
@@ -41,10 +47,22 @@ const ownedCount = computed(
 
     <!-- 右侧：星星计数器 + 抽卡 + 收藏馆 + 来源 -->
     <div class="ml-auto flex flex-wrap items-center gap-2">
+      <!-- 音效开关 -->
+      <button
+        type="button"
+        @click="toggleSound"
+        :aria-label="soundEnabled ? '关闭音效' : '开启音效'"
+        :title="soundEnabled ? '点击静音' : '点击开启音效'"
+        class="sb-card-sm w-9 h-9 rounded-full bg-[#fffdf9] hover:bg-[#fff6d6] text-[#3a2d28] flex items-center justify-center cursor-pointer transition"
+      >
+        <Volume2 v-if="soundEnabled" class="w-4 h-4 text-[#ff6b4a]" />
+        <VolumeX v-else class="w-4 h-4 text-[#a3948a]" />
+      </button>
+
       <!-- 星星计数器 -->
       <button
         type="button"
-        @click="emit('go-gacha')"
+        @click="playTap(); emit('go-gacha')"
         title="点击去抽塔罗牌"
         class="sb-card-sm inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#fff6d6] cursor-pointer transition"
       >
@@ -62,7 +80,7 @@ const ownedCount = computed(
       <!-- 抽卡入口 -->
       <button
         type="button"
-        @click="emit('go-gacha')"
+        @click="playTap(); emit('go-gacha')"
         class="sb-btn inline-flex items-center gap-1.5 text-xs sm:text-sm font-black px-3 py-1.5 rounded-full cursor-pointer"
         :class="
           activeScreen === 'gacha'
@@ -77,7 +95,7 @@ const ownedCount = computed(
       <!-- 收藏馆入口 -->
       <button
         type="button"
-        @click="emit('go-collection')"
+        @click="playTap(); emit('go-collection')"
         class="sb-btn inline-flex items-center gap-1.5 text-xs sm:text-sm font-black px-3 py-1.5 rounded-full cursor-pointer"
         :class="
           activeScreen === 'collection'

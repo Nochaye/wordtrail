@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 import confetti from 'canvas-confetti'
 import { RotateCcw, Home, Trophy, Star, Sparkles } from 'lucide-vue-next'
+import { playFanfare, playConfirm, playTap } from '../utils/sound.js'
 
 const props = defineProps({
   contextLabel: { type: String, required: true },
@@ -23,11 +24,14 @@ const starCount = computed(() => {
 
 onMounted(() => {
   if (ratio.value >= 0.6) {
+    playFanfare()
     confetti({
       particleCount: ratio.value === 1 ? 120 : 55,
       spread: 75,
       origin: { y: 0.6 }
     })
+  } else {
+    playTap()
   }
 })
 </script>
@@ -100,7 +104,7 @@ onMounted(() => {
     <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
       <button
         type="button"
-        @click="emit('go-gacha')"
+        @click="playConfirm(); emit('go-gacha')"
         class="sb-btn inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#ffe89e] hover:bg-[#ffdf7a] text-[#3a2d28] font-black text-base cursor-pointer"
       >
         <Sparkles class="w-5 h-5 text-[#ff6b4a]" />
@@ -109,7 +113,7 @@ onMounted(() => {
 
       <button
         type="button"
-        @click="emit('again')"
+        @click="playConfirm(); emit('again')"
         class="sb-btn inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#ff6b4a] hover:bg-[#ff7d60] text-[#fffdf9] font-black text-base cursor-pointer"
       >
         <RotateCcw class="w-5 h-5 stroke-[2.5]" />
@@ -118,7 +122,7 @@ onMounted(() => {
 
       <button
         type="button"
-        @click="emit('home')"
+        @click="playTap(); emit('home')"
         class="sb-btn inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#fffbf2] hover:bg-[#fff3c4] text-[#3a2d28] font-black text-base cursor-pointer"
       >
         <Home class="w-5 h-5 stroke-[2.5]" />
