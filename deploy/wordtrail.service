@@ -4,8 +4,9 @@ After=network.target
 
 [Service]
 DynamicUser=yes
+StateDirectory=wordtrail
 WorkingDirectory=/opt/wordtrail/current
-ExecStart=/opt/wordtrail/current/wordtrail -root dist -listen :8088
+ExecStart=/opt/wordtrail/current/wordtrail -root dist -listen :8088 -data /var/lib/wordtrail/leaderboard.json
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true

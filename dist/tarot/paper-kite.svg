@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CFE9FF"/>
+      <stop offset="100%" stop-color="#F5FAFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="360" rx="26" fill="url(#bg)"/>
+  <rect x="20" y="20" width="260" height="320" rx="18" fill="none" stroke="#3A2D28" stroke-width="3" stroke-dasharray="6 5" opacity="0.45"/>
+
+  <!-- Clouds -->
+  <g fill="#FFFDF9" stroke="#3A2D28" stroke-width="3.5">
+    <path d="M55 275 Q68 250 96 256 Q114 238 138 256 Q156 256 156 275 Z"/>
+    <path d="M166 296 Q180 274 205 280 Q224 265 245 282 L245 296 Z"/>
+  </g>
+  <!-- Kite Tail Ribbon -->
+  <path d="M150 206 C135 235 178 250 148 286 C134 302 156 312 165 316" fill="none" stroke="#3A2D28" stroke-width="3.5" stroke-linecap="round"/>
+  <polygon points="145,232 162,226 162,240" fill="#FF70A6" stroke="#3A2D28" stroke-width="3"/>
+  <polygon points="154,264 136,258 136,272" fill="#FFD166" stroke="#3A2D28" stroke-width="3"/>
+  <!-- Diamond Kite -->
+  <polygon points="150,74 214,142 150,210 86,142" fill="#6EC6FF" stroke="#3A2D28" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="150,74 214,142 150,142" fill="#FFD166" stroke="#3A2D28" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="150,210 86,142 150,142" fill="#FF8FAB" stroke="#3A2D28" stroke-width="3.5" stroke-linejoin="round"/>
+  <line x1="150" y1="74" x2="150" y2="210" stroke="#3A2D28" stroke-width="3.5"/>
+  <line x1="86" y1="142" x2="214" y2="142" stroke="#3A2D28" stroke-width="3.5"/>
+  <!-- Cute Face in Center -->
+  <circle cx="150" cy="142" r="22" fill="#FFFDF9" stroke="#3A2D28" stroke-width="3.5"/>
+  <circle cx="142" cy="139" r="3.5" fill="#3A2D28"/>
+  <circle cx="158" cy="139" r="3.5" fill="#3A2D28"/>
+  <path d="M144 149 Q150 154 156 149" fill="none" stroke="#3A2D28" stroke-width="3" stroke-linecap="round"/>
+</svg>

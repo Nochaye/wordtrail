@@ -83,7 +83,7 @@ export function drawTarotCard(pool) {
   return { card: picked, isNew: prevCount === 0 }
 }
 
-/** 开发者测试：一键解锁全部 14 张塔罗牌 */
+/** 开发者测试：一键解锁全部塔罗牌 */
 export function devUnlockAllTarot() {
   for (const card of TAROT_CARDS) {
     if (!rewardStore.collection[card.id]) {

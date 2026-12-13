@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-vue-next'
 import { BOOK_SERIES, ALL_TOPICS, POINTS_PER_QUESTION } from './data/index.js'
 import { makeRound } from './utils/quiz.js'
 import { grantQuizReward } from './utils/storage.js'
+import { formatUnitShortLabel } from './utils/leaderboard.js'
 import { playBubble, playTap } from './utils/sound.js'
 import AppHeader from './components/AppHeader.vue'
 import BookShelf from './components/BookShelf.vue'
@@ -13,11 +14,15 @@ import QuizBoard from './components/QuizBoard.vue'
 import ResultCard from './components/ResultCard.vue'
 import GachaView from './components/GachaView.vue'
 import CollectionView from './components/CollectionView.vue'
+import LeaderboardView from './components/LeaderboardView.vue'
 import DevTools from './components/DevTools.vue'
 import TopToast from './components/TopToast.vue'
 
-/** 页面状态：'setup' | 'quiz' | 'result' | 'gacha' | 'collection' */
+/** 页面状态：'setup' | 'quiz' | 'result' | 'gacha' | 'collection' | 'leaderboard' */
 const screen = ref('setup')
+
+/** 排行榜默认打开的页签：'local' | 'cloud' */
+const leaderboardTab = ref('local')
 
 /** 当前教材版本：'sl'（人教新起点） | 'pep'（人教 PEP） */
 const seriesId = ref('sl')
@@ -49,6 +54,16 @@ const currentBook = computed(() => currentBooks.value[bookIndex.value] || curren
 const contextLabel = computed(() =>
   [selectedUnit.value.book, selectedUnit.value.name].filter(Boolean).join(' · ')
 )
+
+const unitShortLabel = computed(() =>
+  formatUnitShortLabel(selectedUnit.value, contextLabel.value)
+)
+
+function openLeaderboard(tab = 'local') {
+  leaderboardTab.value = tab === 'cloud' ? 'cloud' : 'local'
+  screen.value = 'leaderboard'
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
 
 function topicCover(topic) {
   const preferred = ['blue', 'tiger', 'apple', 'bread', 'bike', 'sunny']
@@ -121,6 +136,7 @@ function skipQuizPerfect() {
       @go-home="screen = 'setup'"
       @go-gacha="screen = 'gacha'"
       @go-collection="screen = 'collection'"
+      @go-leaderboard="openLeaderboard('local')"
     />
 
     <main class="w-full max-w-6xl mx-auto px-3.5 sm:px-7 pt-2 pb-12 flex-1">
@@ -226,10 +242,13 @@ function skipQuizPerfect() {
           v-else-if="screen === 'result'"
           key="result"
           :context-label="contextLabel"
+          :unit-short-label="unitShortLabel"
+          :difficulty="difficulty"
           :result="lastResult"
           @again="startQuiz"
           @home="screen = 'setup'"
           @go-gacha="screen = 'gacha'"
+          @go-leaderboard="openLeaderboard"
         />
 
         <!-- 抽卡屋 -->
@@ -238,6 +257,14 @@ function skipQuizPerfect() {
           key="gacha"
           @back="screen = 'setup'"
           @go-collection="screen = 'collection'"
+        />
+
+        <!-- 排行榜 -->
+        <LeaderboardView
+          v-else-if="screen === 'leaderboard'"
+          key="leaderboard"
+          :initial-tab="leaderboardTab"
+          @back="screen = 'setup'"
         />
 
         <!-- 塔罗收藏馆 -->

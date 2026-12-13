@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFDCE5"/>
+      <stop offset="100%" stop-color="#FFF6F8"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="360" rx="26" fill="url(#bg)"/>
+  <rect x="20" y="20" width="260" height="320" rx="18" fill="none" stroke="#3A2D28" stroke-width="3" stroke-dasharray="6 5" opacity="0.45"/>
+
+  <!-- Ears -->
+  <circle cx="104" cy="128" r="20" fill="#F4B886" stroke="#3A2D28" stroke-width="4"/>
+  <circle cx="104" cy="128" r="10" fill="#FF9AA2"/>
+  <circle cx="196" cy="128" r="20" fill="#F4B886" stroke="#3A2D28" stroke-width="4"/>
+  <circle cx="196" cy="128" r="10" fill="#FF9AA2"/>
+  <!-- Chubby Body -->
+  <ellipse cx="150" cy="206" rx="68" ry="74" fill="#F4B886" stroke="#3A2D28" stroke-width="4"/>
+  <ellipse cx="150" cy="224" rx="48" ry="52" fill="#FFFDF9" stroke="#3A2D28" stroke-width="3"/>
+  <!-- Puffy Cheeks -->
+  <circle cx="104" cy="190" r="18" fill="#FFD1DC" opacity="0.85"/>
+  <circle cx="196" cy="190" r="18" fill="#FFD1DC" opacity="0.85"/>
+  <!-- Eyes & Nose -->
+  <circle cx="126" cy="174" r="6" fill="#3A2D28"/>
+  <circle cx="124" cy="172" r="2" fill="#FFFDF9"/>
+  <circle cx="174" cy="174" r="6" fill="#3A2D28"/>
+  <circle cx="172" cy="172" r="2" fill="#FFFDF9"/>
+  <ellipse cx="150" cy="186" rx="5" ry="3.5" fill="#FF6B8B"/>
+  <path d="M142 193 Q150 200 158 193" fill="none" stroke="#3A2D28" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Big Strawberry -->
+  <path d="M150 282 C122 268 118 232 150 232 C182 232 178 268 150 282 Z" fill="#FF5C77" stroke="#3A2D28" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="134,234 150,224 166,234 150,242" fill="#52B788" stroke="#3A2D28" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="#FFE89E">
+    <circle cx="142" cy="252" r="2.5"/><circle cx="158" cy="252" r="2.5"/><circle cx="150" cy="266" r="2.5"/>
+  </g>
+</svg>

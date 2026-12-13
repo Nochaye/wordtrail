@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D4F1FF"/>
+      <stop offset="100%" stop-color="#F4FBFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="360" rx="26" fill="url(#bg)"/>
+  <rect x="20" y="20" width="260" height="320" rx="18" fill="none" stroke="#3A2D28" stroke-width="3" stroke-dasharray="6 5" opacity="0.45"/>
+
+  <!-- Snowflakes -->
+  <g fill="#FFFDF9" stroke="#72B5E8" stroke-width="2.5">
+    <circle cx="72" cy="86" r="7"/><circle cx="228" cy="96" r="6"/><circle cx="218" cy="155" r="4.5"/>
+  </g>
+  <!-- Iceberg -->
+  <path d="M56 286 Q150 264 244 286 L236 318 L64 318 Z" fill="#BCE6FF" stroke="#3A2D28" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Feet -->
+  <ellipse cx="124" cy="278" rx="18" ry="9" fill="#FF9F43" stroke="#3A2D28" stroke-width="3.5"/>
+  <ellipse cx="176" cy="278" rx="18" ry="9" fill="#FF9F43" stroke="#3A2D28" stroke-width="3.5"/>
+  <!-- Penguin Body -->
+  <ellipse cx="150" cy="196" rx="56" ry="76" fill="#465A73" stroke="#3A2D28" stroke-width="4"/>
+  <!-- Wings -->
+  <ellipse cx="92" cy="212" rx="15" ry="34" transform="rotate(20 92 212)" fill="#465A73" stroke="#3A2D28" stroke-width="4"/>
+  <ellipse cx="208" cy="212" rx="15" ry="34" transform="rotate(-20 208 212)" fill="#465A73" stroke="#3A2D28" stroke-width="4"/>
+  <!-- Belly -->
+  <ellipse cx="150" cy="212" rx="38" ry="52" fill="#FFFDF9" stroke="#3A2D28" stroke-width="3.5"/>
+  <!-- Face -->
+  <circle cx="132" cy="154" r="5.5" fill="#3A2D28"/>
+  <circle cx="168" cy="154" r="5.5" fill="#3A2D28"/>
+  <ellipse cx="118" cy="166" rx="8" ry="5" fill="#FF9AA2" opacity="0.8"/>
+  <ellipse cx="182" cy="166" rx="8" ry="5" fill="#FF9AA2" opacity="0.8"/>
+  <polygon points="150,176 138,162 162,162" fill="#FF9F43" stroke="#3A2D28" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Cozy Red Scarf -->
+  <rect x="102" y="182" width="96" height="22" rx="11" fill="#FF6B6B" stroke="#3A2D28" stroke-width="4"/>
+  <rect x="164" y="198" width="20" height="40" rx="8" fill="#FF6B6B" stroke="#3A2D28" stroke-width="4"/>
+  <line x1="122" y1="184" x2="122" y2="202" stroke="#FFFDF9" stroke-width="4"/>
+  <line x1="148" y1="184" x2="148" y2="202" stroke="#FFFDF9" stroke-width="4"/>
+</svg>

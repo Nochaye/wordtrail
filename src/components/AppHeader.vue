@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { BookOpenCheck, Sparkles, Star, BookHeart, Volume2, VolumeX } from 'lucide-vue-next'
+import { BookOpenCheck, Sparkles, Star, BookHeart, Trophy, Volume2, VolumeX } from 'lucide-vue-next'
 import { rewardStore } from '../utils/storage.js'
 import { TAROT_CARDS } from '../data/tarot.js'
 import { soundEnabled, playTap } from '../utils/sound.js'
@@ -9,7 +9,7 @@ defineProps({
   activeScreen: { type: String, default: 'setup' }
 })
 
-const emit = defineEmits(['go-home', 'go-gacha', 'go-collection'])
+const emit = defineEmits(['go-home', 'go-gacha', 'go-collection', 'go-leaderboard'])
 
 const ownedCount = computed(
   () => TAROT_CARDS.filter(c => (rewardStore.collection[c.id] || 0) > 0).length
@@ -68,22 +68,22 @@ function toggleSound() {
       </a>
     </div>
 
-    <!-- 3. 手机端独立整行（星星 + 抽卡 + 收藏馆一行排齐）/ 电脑端右侧并排 -->
-    <div class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto flex items-center justify-between sm:justify-end gap-2">
+    <!-- 3. 手机端独立整行（星星 + 抽卡 + 收藏 + 排行一行排齐）/ 电脑端右侧并排 -->
+    <div class="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
       <!-- 星星计数器 -->
       <button
         type="button"
         @click="playTap(); emit('go-gacha')"
         title="点击去抽塔罗牌"
-        class="sb-card-sm inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#fff6d6] cursor-pointer transition shrink-0"
+        class="sb-card-sm inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-full bg-[#fffdf9] hover:bg-[#fff6d6] cursor-pointer transition shrink-0"
       >
         <span class="inline-flex items-center gap-1 text-xs sm:text-sm font-black text-[#3a2d28]">
-          <Star class="w-4 h-4 fill-[#ffd23f] text-[#3a2d28]" />
+          <Star class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-[#ffd23f] text-[#3a2d28]" />
           {{ rewardStore.yellowStars }}
         </span>
         <span class="w-px h-3.5 bg-[#dfd3bd]" aria-hidden="true" />
         <span class="inline-flex items-center gap-1 text-xs sm:text-sm font-black text-[#3a2d28]">
-          <Sparkles class="w-4 h-4 text-[#ff4d8d]" />
+          <Sparkles class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ff4d8d]" />
           {{ rewardStore.rainbowStars }}
         </span>
       </button>
@@ -92,7 +92,7 @@ function toggleSound() {
       <button
         type="button"
         @click="playTap(); emit('go-gacha')"
-        class="sb-btn inline-flex items-center gap-1 text-xs sm:text-sm font-black px-2.5 sm:px-3 py-1.5 rounded-full cursor-pointer shrink-0"
+        class="sb-btn inline-flex items-center gap-1 text-xs sm:text-sm font-black px-2 sm:px-3 py-1.5 rounded-full cursor-pointer shrink-0"
         :class="
           activeScreen === 'gacha'
             ? 'bg-[#ff6b4a] text-[#fffdf9]'
@@ -107,7 +107,7 @@ function toggleSound() {
       <button
         type="button"
         @click="playTap(); emit('go-collection')"
-        class="sb-btn inline-flex items-center gap-1 text-xs sm:text-sm font-black px-2.5 sm:px-3 py-1.5 rounded-full cursor-pointer shrink-0"
+        class="sb-btn inline-flex items-center gap-1 text-xs sm:text-sm font-black px-2 sm:px-3 py-1.5 rounded-full cursor-pointer shrink-0"
         :class="
           activeScreen === 'collection'
             ? 'bg-[#3a2d28] text-[#fffdf9]'
@@ -115,8 +115,23 @@ function toggleSound() {
         "
       >
         <BookHeart class="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-        <span>收藏馆</span>
-        <span class="text-[11px] opacity-80">{{ ownedCount }}/{{ TAROT_CARDS.length }}</span>
+        <span>图鉴</span>
+        <span class="text-[10px] sm:text-[11px] opacity-80">{{ ownedCount }}/{{ TAROT_CARDS.length }}</span>
+      </button>
+
+      <!-- 排行榜入口 -->
+      <button
+        type="button"
+        @click="playTap(); emit('go-leaderboard')"
+        class="sb-btn inline-flex items-center gap-1 text-xs sm:text-sm font-black px-2 sm:px-3 py-1.5 rounded-full cursor-pointer shrink-0"
+        :class="
+          activeScreen === 'leaderboard'
+            ? 'bg-[#4ea8de] text-[#fffdf9]'
+            : 'bg-[#d8eeff] hover:bg-[#bfe3ff] text-[#3a2d28]'
+        "
+      >
+        <Trophy class="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+        <span>排行</span>
       </button>
     </div>
   </header>

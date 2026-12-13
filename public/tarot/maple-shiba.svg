@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE0C2"/>
+      <stop offset="100%" stop-color="#FFF6ED"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="360" rx="26" fill="url(#bg)"/>
+  <rect x="20" y="20" width="260" height="320" rx="18" fill="none" stroke="#3A2D28" stroke-width="3" stroke-dasharray="6 5" opacity="0.45"/>
+
+  <!-- Maple Leaf on Head -->
+  <polygon points="150,74 160,96 180,92 164,110 172,126 150,118 128,126 136,110 120,92 140,96" fill="#E6533C" stroke="#3A2D28" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Shiba Ears -->
+  <polygon points="98,176 112,124 140,156" fill="#E89F52" stroke="#3A2D28" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="202,176 188,124 160,156" fill="#E89F52" stroke="#3A2D28" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Shiba Head -->
+  <ellipse cx="150" cy="204" rx="60" ry="52" fill="#E89F52" stroke="#3A2D28" stroke-width="4"/>
+  <!-- White Cheeks & Muzzle -->
+  <path d="M92 212 Q118 256 150 248 Q182 256 208 212 Q186 200 162 210 Q150 198 138 210 Q114 200 92 212 Z" fill="#FFFDF9" stroke="#3A2D28" stroke-width="3.5"/>
+  <!-- Eyebrow Dots -->
+  <ellipse cx="130" cy="176" rx="7" ry="4.5" fill="#FFFDF9"/>
+  <ellipse cx="170" cy="176" rx="7" ry="4.5" fill="#FFFDF9"/>
+  <!-- Happy Squint Eyes -->
+  <path d="M118 196 Q128 186 138 196" fill="none" stroke="#3A2D28" stroke-width="4" stroke-linecap="round"/>
+  <path d="M162 196 Q172 186 182 196" fill="none" stroke="#3A2D28" stroke-width="4" stroke-linecap="round"/>
+  <!-- Nose & Smile -->
+  <ellipse cx="150" cy="214" rx="7" ry="5" fill="#3A2D28"/>
+  <path d="M138 224 Q150 236 162 224" fill="none" stroke="#3A2D28" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Red Collar -->
+  <rect x="114" y="254" width="72" height="16" rx="8" fill="#FF6B4A" stroke="#3A2D28" stroke-width="3.5"/>
+  <circle cx="150" cy="274" r="9" fill="#FFD166" stroke="#3A2D28" stroke-width="3.5"/>
+</svg>

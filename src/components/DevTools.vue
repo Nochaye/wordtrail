@@ -1,7 +1,9 @@
 <script setup>
 import { ref } from 'vue'
-import { Wrench, Unlock, FastForward, Sparkles, Trash2, X } from 'lucide-vue-next'
+import { Wrench, Unlock, FastForward, Sparkles, Trash2, Trophy, X } from 'lucide-vue-next'
+import { TAROT_CARDS } from '../data/tarot.js'
 import { devUnlockAllTarot, devAddStars, devResetAll } from '../utils/storage.js'
+import { seedLocalDemoEntries, clearLocalEntries } from '../utils/leaderboard.js'
 import { pushToast } from '../utils/toast.js'
 import { playTap, playConfirm } from '../utils/sound.js'
 
@@ -24,7 +26,7 @@ function handleUnlockAll() {
   playConfirm()
   confirmingReset.value = false
   devUnlockAllTarot()
-  pushToast('已解锁全部 14 张塔罗牌！', 'success')
+  pushToast(`已解锁全部 ${TAROT_CARDS.length} 张塔罗牌！`, 'success')
 }
 
 function handleAddStars() {
@@ -42,6 +44,13 @@ function handleSkipPerfect() {
   pushToast('已跳过当前答题并满分结算！', 'info')
 }
 
+function handleSeedRank() {
+  playConfirm()
+  confirmingReset.value = false
+  seedLocalDemoEntries()
+  pushToast('已填充本地排行榜测试数据！', 'success')
+}
+
 function requestReset() {
   playTap()
   confirmingReset.value = true
@@ -50,8 +59,9 @@ function requestReset() {
 function confirmReset() {
   playConfirm()
   devResetAll()
+  clearLocalEntries()
   confirmingReset.value = false
-  pushToast('已清空本地星星与图鉴存档', 'warn')
+  pushToast('已清空本地星星、图鉴与排行榜存档', 'warn')
 }
 
 function cancelReset() {
@@ -109,6 +119,15 @@ function cancelReset() {
         >
           <Sparkles class="w-4 h-4 shrink-0" />
           <span>测试发星（+10黄 / +10彩）</span>
+        </button>
+
+        <button
+          type="button"
+          @click="handleSeedRank"
+          class="sb-btn w-full h-9 inline-flex items-center gap-2 px-3 rounded-xl bg-[#d8eeff] text-xs font-black text-[#3a2d28] cursor-pointer"
+        >
+          <Trophy class="w-4 h-4 shrink-0" />
+          <span>填充本地排行榜测试数据</span>
         </button>
 
         <!-- 清空存档：等高二次确认条，防止误触 -->

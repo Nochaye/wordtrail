@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D7E8FF"/>
+      <stop offset="100%" stop-color="#F4E6FF"/>
+    </linearGradient>
+    <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF70A6"/>
+      <stop offset="33%" stop-color="#FFD166"/>
+      <stop offset="66%" stop-color="#6BCB77"/>
+      <stop offset="100%" stop-color="#4EA8DE"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="360" rx="26" fill="url(#bg)"/>
+  <rect x="20" y="20" width="260" height="320" rx="18" fill="none" stroke="#3A2D28" stroke-width="3" stroke-dasharray="6 5" opacity="0.45"/>
+  <rect x="12" y="12" width="276" height="336" rx="22" fill="none" stroke="url(#foil)" stroke-width="7"/>
+  <circle cx="42" cy="42" r="5" fill="#FFD166" stroke="#3A2D28" stroke-width="2"/>
+  <circle cx="258" cy="42" r="5" fill="#FF70A6" stroke="#3A2D28" stroke-width="2"/>
+  <circle cx="42" cy="318" r="5" fill="#6BCB77" stroke="#3A2D28" stroke-width="2"/>
+  <circle cx="258" cy="318" r="5" fill="#4EA8DE" stroke="#3A2D28" stroke-width="2"/>
+
+  <!-- Aurora Ribbons -->
+  <path d="M44 128 Q112 72 178 112 T256 96" fill="none" stroke="#72EFDD" stroke-width="14" stroke-linecap="round" opacity="0.75"/>
+  <path d="M44 148 Q120 94 186 132 T256 118" fill="none" stroke="#B388FF" stroke-width="10" stroke-linecap="round" opacity="0.65"/>
+  <!-- Wings -->
+  <path d="M134 196 C78 176 62 126 98 118 C116 114 132 146 144 176 Z" fill="#FFFDF9" stroke="#3A2D28" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M166 196 C222 176 238 126 202 118 C184 114 168 146 156 176 Z" fill="#FFFDF9" stroke="#3A2D28" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Pegasus Head & Neck -->
+  <path d="M126 276 Q130 220 132 184 Q150 156 172 184 Q174 220 178 276 Z" fill="#FFFDF9" stroke="#3A2D28" stroke-width="4"/>
+  <ellipse cx="150" cy="186" rx="34" ry="40" fill="#FFFDF9" stroke="#3A2D28" stroke-width="4"/>
+  <!-- Flowing Mane -->
+  <path d="M120 158 Q148 126 180 152 Q194 172 178 190" fill="#72EFDD" stroke="#3A2D28" stroke-width="3.5"/>
+  <circle cx="138" cy="184" r="4.5" fill="#3A2D28"/>
+  <circle cx="162" cy="184" r="4.5" fill="#3A2D28"/>
+  <path d="M142 204 Q150 212 158 204" fill="none" stroke="#3A2D28" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

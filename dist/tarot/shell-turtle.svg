@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C7F9EC"/>
+      <stop offset="100%" stop-color="#EFFDF9"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="360" rx="26" fill="url(#bg)"/>
+  <rect x="20" y="20" width="260" height="320" rx="18" fill="none" stroke="#3A2D28" stroke-width="3" stroke-dasharray="6 5" opacity="0.45"/>
+
+  <!-- Bubbles -->
+  <g fill="#FFFDF9" stroke="#3A2D28" stroke-width="3">
+    <circle cx="84" cy="100" r="10"/><circle cx="106" cy="78" r="6"/><circle cx="220" cy="108" r="8"/>
+  </g>
+  <!-- Flippers -->
+  <ellipse cx="94" cy="218" rx="28" ry="14" transform="rotate(28 94 218)" fill="#7AE582" stroke="#3A2D28" stroke-width="4"/>
+  <ellipse cx="206" cy="218" rx="28" ry="14" transform="rotate(-28 206 218)" fill="#7AE582" stroke="#3A2D28" stroke-width="4"/>
+  <ellipse cx="112" cy="272" rx="18" ry="11" transform="rotate(-25 112 272)" fill="#7AE582" stroke="#3A2D28" stroke-width="4"/>
+  <ellipse cx="188" cy="272" rx="18" ry="11" transform="rotate(25 188 272)" fill="#7AE582" stroke="#3A2D28" stroke-width="4"/>
+  <!-- Shell -->
+  <ellipse cx="150" cy="224" rx="54" ry="50" fill="#43AA8B" stroke="#3A2D28" stroke-width="4"/>
+  <polygon points="150,192 174,210 166,240 134,240 126,210" fill="#FFD166" stroke="#3A2D28" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Head -->
+  <circle cx="150" cy="146" r="34" fill="#7AE582" stroke="#3A2D28" stroke-width="4"/>
+  <circle cx="137" cy="142" r="5" fill="#3A2D28"/>
+  <circle cx="163" cy="142" r="5" fill="#3A2D28"/>
+  <path d="M141 156 Q150 164 159 156" fill="none" stroke="#3A2D28" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

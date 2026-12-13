@@ -1,15 +1,41 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import confetti from 'canvas-confetti'
-import { RotateCcw, Home, Trophy, Star, Sparkles } from 'lucide-vue-next'
+import { RotateCcw, Home, Trophy, Star, Sparkles, CloudUpload, CheckCircle2 } from 'lucide-vue-next'
 import { playFanfare, playConfirm, playTap } from '../utils/sound.js'
+import SubmitScoreModal from './SubmitScoreModal.vue'
 
 const props = defineProps({
   contextLabel: { type: String, required: true },
+  unitShortLabel: { type: String, default: '单词闯关' },
+  difficulty: { type: String, default: 'basic' },
   result: { type: Object, required: true }
 })
 
-const emit = defineEmits(['again', 'home', 'go-gacha'])
+const emit = defineEmits(['again', 'home', 'go-gacha', 'go-leaderboard'])
+
+const submitMode = ref(null) // null | 'local' | 'cloud'
+const localSubmitted = ref(false)
+const cloudSubmitted = ref(false)
+
+function openSubmit(mode) {
+  playTap()
+  if (mode === 'local' && localSubmitted.value) {
+    emit('go-leaderboard', 'local')
+    return
+  }
+  if (mode === 'cloud' && cloudSubmitted.value) {
+    emit('go-leaderboard', 'cloud')
+    return
+  }
+  submitMode.value = mode
+}
+
+function handleSubmitted({ mode }) {
+  if (mode === 'local') localSubmitted.value = true
+  if (mode === 'cloud') cloudSubmitted.value = true
+  submitMode.value = null
+}
 
 const ratio = computed(() =>
   props.result.maxScore ? props.result.score / props.result.maxScore : 0
@@ -101,7 +127,40 @@ onMounted(() => {
       <p v-else class="m-0">太棒了！这一关的单词全部一次答对。</p>
     </div>
 
-    <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+    <!-- 成绩提交到排行榜（本地 / 云端） -->
+    <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <button
+        type="button"
+        @click="openSubmit('local')"
+        class="sb-btn inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm sm:text-base font-black cursor-pointer"
+        :class="
+          localSubmitted
+            ? 'bg-[#c9f2dc] text-[#3a2d28]'
+            : 'bg-[#fff6d6] hover:bg-[#ffe89e] text-[#3a2d28]'
+        "
+      >
+        <CheckCircle2 v-if="localSubmitted" class="w-4 h-4 text-[#2d8a5b]" />
+        <Trophy v-else class="w-4 h-4 text-[#ff6b4a]" />
+        <span>{{ localSubmitted ? '已提交本地 · 查看排行' : '提交成绩到本地排行榜' }}</span>
+      </button>
+
+      <button
+        type="button"
+        @click="openSubmit('cloud')"
+        class="sb-btn inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm sm:text-base font-black cursor-pointer"
+        :class="
+          cloudSubmitted
+            ? 'bg-[#c9f2dc] text-[#3a2d28]'
+            : 'bg-[#d8eeff] hover:bg-[#bfe3ff] text-[#3a2d28]'
+        "
+      >
+        <CheckCircle2 v-if="cloudSubmitted" class="w-4 h-4 text-[#2d8a5b]" />
+        <CloudUpload v-else class="w-4 h-4 text-[#1f5f99]" />
+        <span>{{ cloudSubmitted ? '已上传云端 · 查看排行' : '提交成绩到云端排行榜' }}</span>
+      </button>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
       <button
         type="button"
         @click="playConfirm(); emit('go-gacha')"
@@ -129,5 +188,18 @@ onMounted(() => {
         <span>重新选关</span>
       </button>
     </div>
+
+    <!-- 提交成绩填名选头像弹窗 -->
+    <SubmitScoreModal
+      v-if="submitMode"
+      :mode="submitMode"
+      :unit-label="unitShortLabel"
+      :full-context="contextLabel"
+      :difficulty="difficulty"
+      :score="result.score"
+      :max-score="result.maxScore"
+      @close="submitMode = null"
+      @submitted="handleSubmitted"
+    />
   </section>
 </template>
