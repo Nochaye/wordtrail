@@ -1,0 +1,19 @@
+page {
+  background-color: #fffbf2;
+  color: #3a2d28;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.sb-card {
+  background-color: #fffdf9;
+  border: 5rpx solid #3a2d28;
+  border-radius: 36rpx;
+  box-shadow: 8rpx 8rpx 0 #3a2d28;
+}
+
+.sb-btn {
+  border: 4rpx solid #3a2d28;
+  border-radius: 24rpx;
+  box-shadow: 5rpx 5rpx 0 #3a2d28;
+  font-weight: 900;
+}

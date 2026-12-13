@@ -1,0 +1,18 @@
+{
+  "description": "单词探险队 (Word Trail) 微信小程序跨端同步适配端",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.4.0",
+  "appid": "touristappid",
+  "projectname": "wordtrail-miniprogram",
+  "condition": {}
+}

@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { EffectCoverflow, Keyboard } from 'swiper/modules'
-import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Cloud, Sparkles } from 'lucide-vue-next'
 import { playPageFlip, playTap } from '../utils/sound.js'
 import 'swiper/css'
 import 'swiper/css/effect-coverflow'
@@ -15,7 +15,7 @@ const props = defineProps({
   activeIndex: { type: Number, required: true }
 })
 
-const emit = defineEmits(['update:activeIndex', 'update:seriesId'])
+const emit = defineEmits(['update:activeIndex', 'update:seriesId', 'open-cloud-hub'])
 
 const modules = [EffectCoverflow, Keyboard]
 const swiperRef = ref(null)
@@ -84,6 +84,18 @@ function nextBook() {
       >
         {{ activeIndex + 1 }} / {{ books.length }}
       </span>
+    </div>
+
+    <!-- 早教启蒙与三端同步亮点徽章条 -->
+    <div class="relative z-10 mt-2.5 flex justify-center">
+      <button
+        type="button"
+        @click="playTap(); emit('open-cloud-hub')"
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fffdf9]/90 hover:bg-[#fffdf9] border-[1.5px] border-[#3a2d28] text-[11px] sm:text-xs font-extrabold text-[#5d4c45] cursor-pointer shadow-[2px_2px_0_#3a2d28] transition"
+      >
+        <Cloud class="w-3.5 h-3.5 text-[#ff6b4a] shrink-0" />
+        <span>一二年级早教启蒙 · Web / 安卓 / 小程序三端同步</span>
+      </button>
     </div>
 
     <!-- 教材版本切换胶囊（人教新起点 / 人教 PEP） -->

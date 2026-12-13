@@ -5,8 +5,16 @@ const LOCAL_SEEDED_KEY = 'wordtrail_local_rank_seeded_v1'
 const PROFILE_KEY = 'wordtrail_player_profile_v1'
 const MAX_LOCAL_ENTRIES = 200
 
-/** 阿里云线上服务地址（供安卓离线 APK / 本地跨域兜底使用） */
-const REMOTE_API_ORIGIN = 'http://47.112.21.131:8088'
+/** 云端服务地址（供安卓离线 APK / 本地联调兜底使用） */
+const REMOTE_API_ORIGIN = import.meta.env?.VITE_API_ORIGIN || 'http://127.0.0.1:8088'
+
+/** 检测当前运行端：ANDROID | WEB */
+export function detectRuntimePlatform() {
+  if (typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.()) {
+    return 'ANDROID'
+  }
+  return 'WEB'
+}
 
 /** 第一次上榜即可直接选用的预设可爱头像 */
 export const PRESET_AVATARS = [
@@ -259,7 +267,17 @@ export async function fetchCloudLeaderboard() {
     throw new Error(`云端服务响应异常 (${res.status})`)
   }
   const data = await res.json()
-  const entries = Array.isArray(data.entries) ? data.entries : []
+  const rawList = Array.isArray(data.entries)
+    ? data.entries
+    : Array.isArray(data?.data?.entries)
+      ? data.data.entries
+      : Array.isArray(data?.data)
+        ? data.data
+        : []
+  const entries = rawList.map(item => ({
+    ...item,
+    ...(item.platform ? { platform: String(item.platform).toUpperCase() } : {})
+  }))
   return sortRankEntries(entries)
 }
 
@@ -267,6 +285,8 @@ export async function fetchCloudLeaderboard() {
 export async function submitCloudEntry({ name, avatar, unitLabel, fullContext, difficulty, score, maxScore }) {
   const cleanName = String(name || '').trim().slice(0, 12)
   savePlayerProfile(cleanName, avatar)
+  const platform =
+    typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.() ? 'ANDROID' : 'WEB'
 
   const res = await fetchWithTimeout(getCloudApiUrl(), {
     method: 'POST',
@@ -278,15 +298,22 @@ export async function submitCloudEntry({ name, avatar, unitLabel, fullContext, d
       fullContext: fullContext || '',
       difficulty: difficulty || 'basic',
       score: Number(score) || 0,
-      maxScore: Number(maxScore) || 0
+      maxScore: Number(maxScore) || 0,
+      platform
     })
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    throw new Error(data.error || `提交失败 (${res.status})`)
+    throw new Error(data.error || data.message || `提交失败 (${res.status})`)
   }
+  const payload = data?.data && typeof data.data === 'object' ? data.data : data
+  const rawList = Array.isArray(payload.entries) ? payload.entries : []
+  const normalizedList = rawList.map(item => ({
+    ...item,
+    ...(item.platform ? { platform: String(item.platform).toUpperCase() } : {})
+  }))
   return {
-    entry: data.entry,
-    entries: sortRankEntries(Array.isArray(data.entries) ? data.entries : [])
+    entry: payload.entry ? { ...payload.entry, platform: payload.entry.platform || platform } : null,
+    entries: sortRankEntries(normalizedList)
   }
 }

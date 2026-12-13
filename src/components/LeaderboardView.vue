@@ -290,9 +290,24 @@ onUnmounted(() => {
 
             <!-- 姓名与左下小时间 -->
             <div class="min-w-0 leading-tight">
-              <strong class="block text-sm sm:text-base font-black text-[#3a2d28] truncate">
-                {{ entry.name }}
-              </strong>
+              <div class="flex items-center gap-1.5">
+                <strong class="block text-sm sm:text-base font-black text-[#3a2d28] truncate">
+                  {{ entry.name }}
+                </strong>
+                <span
+                  v-if="entry.platform"
+                  class="shrink-0 px-1.5 py-0.2 rounded-md border border-[#3a2d28] text-[10px] font-black"
+                  :class="
+                    entry.platform === 'ANDROID'
+                      ? 'bg-[#d5f5e3] text-[#1c623d]'
+                      : entry.platform === 'MINIPROGRAM'
+                        ? 'bg-[#d8eeff] text-[#1f5378]'
+                        : 'bg-[#fff6d6] text-[#5d4c45]'
+                  "
+                >
+                  {{ entry.platform === 'ANDROID' ? '安卓' : entry.platform === 'MINIPROGRAM' ? '小程序' : 'Web' }}
+                </span>
+              </div>
               <span class="block text-[11px] font-bold text-[#8a776d] mt-0.5 tabular-nums">
                 {{ formatRankDate(entry.createdAt) }}
               </span>

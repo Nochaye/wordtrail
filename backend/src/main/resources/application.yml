@@ -1,0 +1,60 @@
+server:
+  port: 8088
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: wordtrail-backend
+  datasource:
+    url: jdbc:h2:file:./data/wordtrail_db;MODE=MySQL;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      timeout: 1500ms
+      repositories:
+        enabled: false
+  quartz:
+    job-store-type: memory
+    properties:
+      org.quartz.threadPool.threadCount: 2
+  mail:
+    host: ""
+    port: 587
+    username: ""
+    password: ""
+    default-encoding: UTF-8
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  health:
+    redis:
+      enabled: false
+    mail:
+      enabled: false
+
+wordtrail:
+  jwt:
+    secret: WordTrail-Kids-English-Adventure-Secret-Key-2026
+    expire-seconds: 604800
+  redis:
+    enabled: false
+  mail:
+    report-to: teacher@wordtrail.edu.cn

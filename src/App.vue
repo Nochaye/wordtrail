@@ -3,8 +3,9 @@ import { computed, ref, watch } from 'vue'
 import { ArrowLeft } from 'lucide-vue-next'
 import { BOOK_SERIES, ALL_TOPICS, POINTS_PER_QUESTION } from './data/index.js'
 import { makeRound } from './utils/quiz.js'
-import { grantQuizReward } from './utils/storage.js'
+import { grantQuizReward, rewardStore } from './utils/storage.js'
 import { formatUnitShortLabel } from './utils/leaderboard.js'
+import { authState, pushCloudSync, recordWrongWords } from './utils/cloudApi.js'
 import { playBubble, playTap } from './utils/sound.js'
 import AppHeader from './components/AppHeader.vue'
 import BookShelf from './components/BookShelf.vue'
@@ -15,10 +16,12 @@ import ResultCard from './components/ResultCard.vue'
 import GachaView from './components/GachaView.vue'
 import CollectionView from './components/CollectionView.vue'
 import LeaderboardView from './components/LeaderboardView.vue'
+import WrongBookView from './components/WrongBookView.vue'
+import CloudHubView from './components/CloudHubView.vue'
 import DevTools from './components/DevTools.vue'
 import TopToast from './components/TopToast.vue'
 
-/** 页面状态：'setup' | 'quiz' | 'result' | 'gacha' | 'collection' | 'leaderboard' */
+/** 页面状态：'setup' | 'quiz' | 'result' | 'gacha' | 'collection' | 'leaderboard' | 'wrongbook' | 'cloudhub' */
 const screen = ref('setup')
 
 /** 排行榜默认打开的页签：'local' | 'cloud' */
@@ -106,12 +109,45 @@ function startQuiz() {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
+function startWrongQuiz(virtualUnit) {
+  selectedUnit.value = virtualUnit
+  questions.value = makeRound(virtualUnit)
+  lastResult.value = null
+  screen.value = 'quiz'
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
 function handleFinish(result) {
   const reward = grantQuizReward(result.score, result.maxScore)
+  if (Array.isArray(result.missedWords) && result.missedWords.length > 0) {
+    const unitWords = selectedUnit.value?.words || []
+    const missedEntries = result.missedWords.map(
+      w => unitWords.find(entry => entry.word === w) || w
+    )
+    recordWrongWords(
+      missedEntries,
+      selectedUnit.value?.book || '',
+      selectedUnit.value?.name || ''
+    )
+  }
   lastResult.value = { ...result, ...reward }
   screen.value = 'result'
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
+
+/** 登录状态下，当星星或塔罗图鉴变化时自动静默同步云端 */
+let syncTimer = null
+watch(
+  rewardStore,
+  () => {
+    if (!authState.user || authState.mode === 'offline') return
+    if (syncTimer) clearTimeout(syncTimer)
+    syncTimer = setTimeout(() => {
+      pushCloudSync().catch(() => {})
+    }, 450)
+  },
+  { deep: true }
+)
 
 /** 开发者快捷操作：跳过当前答题直接满分结算 */
 function skipQuizPerfect() {
@@ -137,6 +173,8 @@ function skipQuizPerfect() {
       @go-gacha="screen = 'gacha'"
       @go-collection="screen = 'collection'"
       @go-leaderboard="openLeaderboard('local')"
+      @go-wrong-book="screen = 'wrongbook'"
+      @go-cloud-hub="screen = 'cloudhub'"
     />
 
     <main class="w-full max-w-6xl mx-auto px-3.5 sm:px-7 pt-2 pb-12 flex-1">
@@ -154,6 +192,7 @@ function skipQuizPerfect() {
               :series-prefix="currentSeries.prefix"
               :books="currentBooks"
               v-model:activeIndex="bookIndex"
+              @open-cloud-hub="screen = 'cloudhub'"
             />
 
             <UnitPanel
@@ -249,6 +288,23 @@ function skipQuizPerfect() {
           @home="screen = 'setup'"
           @go-gacha="screen = 'gacha'"
           @go-leaderboard="openLeaderboard"
+          @go-wrong-book="screen = 'wrongbook'"
+        />
+
+        <!-- 智能错词本 -->
+        <WrongBookView
+          v-else-if="screen === 'wrongbook'"
+          key="wrongbook"
+          @back="screen = 'setup'"
+          @start-wrong-quiz="startWrongQuiz"
+        />
+
+        <!-- 三端云同步与 Spring Boot 监控看板 -->
+        <CloudHubView
+          v-else-if="screen === 'cloudhub'"
+          key="cloudhub"
+          @back="screen = 'setup'"
+          @go-wrong-book="screen = 'wrongbook'"
         />
 
         <!-- 抽卡屋 -->

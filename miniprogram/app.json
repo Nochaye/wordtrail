@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#ffe89e",
+    "navigationBarTitleText": "单词探险队 · 小程序端",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#fffbf2"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

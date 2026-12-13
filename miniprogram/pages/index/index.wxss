@@ -1,0 +1,100 @@
+.container {
+  padding: 28rpx;
+}
+.hero {
+  background-color: #ffe89e;
+  padding: 32rpx;
+  margin-bottom: 28rpx;
+}
+.tag {
+  display: inline-block;
+  background-color: #fffdf9;
+  border: 3rpx solid #3a2d28;
+  border-radius: 999rpx;
+  padding: 6rpx 20rpx;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #ff6b4a;
+}
+.title {
+  font-size: 40rpx;
+  font-weight: 900;
+  margin-top: 14rpx;
+}
+.subtitle {
+  font-size: 24rpx;
+  color: #5d4c45;
+  margin-top: 8rpx;
+}
+.stat-row {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 22rpx;
+}
+.stat-pill {
+  flex: 1;
+  background: #fffdf9;
+  border: 3rpx solid #3a2d28;
+  border-radius: 20rpx;
+  padding: 16rpx;
+  text-align: center;
+  font-size: 26rpx;
+  font-weight: 900;
+}
+.btn-row {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 22rpx;
+}
+.btn-primary {
+  flex: 1;
+  background-color: #ff6b4a;
+  color: #fffdf9;
+  font-size: 26rpx;
+  padding: 18rpx 0;
+}
+.btn-secondary {
+  flex: 1;
+  background-color: #fffdf9;
+  color: #3a2d28;
+  font-size: 26rpx;
+  padding: 18rpx 0;
+}
+.section-card {
+  padding: 28rpx;
+  margin-bottom: 28rpx;
+}
+.section-title {
+  font-size: 32rpx;
+  font-weight: 900;
+  margin-bottom: 18rpx;
+}
+.word-item, .rank-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 2rpx dashed #dfd3bd;
+}
+.word-en {
+  font-size: 32rpx;
+  font-weight: 900;
+}
+.word-zh {
+  font-size: 24rpx;
+  color: #ff6b4a;
+  margin-left: 14rpx;
+  font-weight: 800;
+}
+.word-book {
+  font-size: 22rpx;
+  color: #78655c;
+  display: block;
+  margin-top: 4rpx;
+}
+.btn-mini {
+  background-color: #c9f2dc;
+  color: #3a2d28;
+  font-size: 22rpx;
+  padding: 8rpx 20rpx;
+}

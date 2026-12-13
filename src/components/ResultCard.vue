@@ -12,7 +12,7 @@ const props = defineProps({
   result: { type: Object, required: true }
 })
 
-const emit = defineEmits(['again', 'home', 'go-gacha', 'go-leaderboard'])
+const emit = defineEmits(['again', 'home', 'go-gacha', 'go-leaderboard', 'go-wrong-book'])
 
 const submitMode = ref(null) // null | 'local' | 'cloud'
 const localSubmitted = ref(false)
@@ -113,7 +113,7 @@ onMounted(() => {
       :class="result.missedWords.length ? 'bg-[#ffdcd4]' : 'bg-[#fff6d6]'"
     >
       <template v-if="result.missedWords.length">
-        <p class="m-0 mb-2.5">再练一练这些单词：</p>
+        <p class="m-0 mb-2.5">已自动收录进错词本，再练一练这些单词：</p>
         <div class="flex flex-wrap justify-center gap-2" lang="en">
           <span
             v-for="word in result.missedWords"
@@ -122,6 +122,15 @@ onMounted(() => {
           >
             {{ word }}
           </span>
+        </div>
+        <div class="mt-3">
+          <button
+            type="button"
+            @click="playTap(); emit('go-wrong-book')"
+            class="sb-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#fffdf9] hover:bg-[#ffe89e] text-xs font-black text-[#3a2d28] cursor-pointer"
+          >
+            <span>打开绘本错词本 · 看图听音巩固 →</span>
+          </button>
         </div>
       </template>
       <p v-else class="m-0">太棒了！这一关的单词全部一次答对。</p>
