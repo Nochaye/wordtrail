@@ -1,57 +1,81 @@
 # 单词探险队 · Word Trail
 
-面向小学一、二年级课堂的英语看词选图游戏。老师选教材和单元，学生轮流上台，在四张配有中文图注的图片中找出正确答案。电脑端左侧选书、右侧选单元，手机端上下排列，支持手指左右滑动换书。
+> 面向小学 **一～四年级**（重点补齐 **一、二年级英语早教启蒙**）的跨平台看词选图英语学习应用。  
+> 基于 **Vue 3 + Tailwind CSS v4 + Spring Boot 3** 全栈构建，支持 **Web 网页端 / Android 客户端（Capacitor）/ 微信小程序端** 多端账号与学习进度同步。
 
-## 开始使用
+---
 
-- **一键全栈启动（推荐）**　在仓库根目录双击 `start-fullstack.bat`，即可同时启动本地 Spring Boot 3 后端（`:8088`）与 Vue 3 前端热更新页面。
-- **前端独立开发**　在仓库根目录运行 `npm install` 后执行 `npm run dev`，未启动后端时会自动降级使用浏览器本地存储运行。
-- **构建静态版**　运行 `npm run build` 生成纯静态目录 `dist/`，可直接配合本地后端或用 `python -m http.server 8000 --directory dist` 本地预览。
+## 核心特色
 
-## 技术架构与开源组件
+- **补齐小学一、二年级早教空白**：覆盖《人教新起点英语》1～3 年级（6 册 36 单元）与《人教版 PEP》3～4 年级（4 册 24 单元）共 10 册课本词库，外加 6 大主题专项特训，零基础低段学生可直接「看图 + 听音」启蒙认词。
+- **双主题护眼 Star-UI 界面**：支持浅灰白昼与暗夜星光双主题一键切换；首页采用「先全宽选书 → 确认后左滑收起聚焦 3×2 大单元网格」的两段式防分心交互。
+- **看词选图与即时纠错**：单选/多选交替出题、Web Speech API 标准美式发音、基础难度「看提示图」辅助、答错自动收录进「智能绘本错词本」并支持一键特训重考。
+- **星星奖励与 30 张绘本塔罗图鉴**：通关得黄星、满分得彩星，可前往星光塔罗抽卡屋抽取并收藏 30 张原创动物童话塔罗牌。
+- **Spring Boot 3 后端与跨端同步**：内置 Spring Security + JWT 登录/注册、HikariCP 数据库连接池、H2 持久化本地库（可无缝切 MySQL 8）、AOP 操作审计与限流、Quartz 定时学情汇总、全站高频错词榜、多端云排行榜及 CSV 成绩单导出；断网或未启动后端时前端自动离线容灾兜底。
 
-前端基于 **Vue 3 + Vite** 模块化构建，打包后输出纯静态文件，不增加服务器运行负担：
+---
 
-- **Vue 3 + Vite**：组件化拆分界面与逻辑，开发期热更新，上线一键打包 `dist/`。
-- **Tailwind CSS v4**：响应式布局与立体按压交互样式。
-- **Swiper.js**：3D 封面流书架，支持电脑拖拽/箭头与手机触摸滑动切换课本。
-- **Lucide Icons / canvas-confetti**：清晰矢量图标与通关礼花庆祝动效。
-- **Web Speech API**：支持点击喇叭按钮朗读英文单词发音。
+## 界面预览
 
-## 教材与玩法
+| 首页 · 左对齐双版本书架（星夜护眼） | 选书左滑聚焦 · 3×2 单元大视图 |
+| :---: | :---: |
+| ![首页书架](docs/screenshots/shot1_home_desktop.png) | ![聚焦选单元](docs/screenshots/shot_dark_focus.png) |
 
-教材选用人教新起点《英语（一年级起点）》一年级上、下册及二年级上、下册。一年级上册首单元为 *School*。四册共 24 个教学单元，收录 142 个可配图的词和短语。颜色、动物、水果另设专项，餐桌食物与交通工具可在「更多练习」中找到。
+| 看词选图答题与提示图辅助 | 通关三星评价与礼花结算 |
+| :---: | :---: |
+| ![答题画面](docs/screenshots/shot3_quiz_single_hint.png) | ![通关结算](docs/screenshots/shot5_result_settlement.png) |
 
-教材测试会打乱所选单元的全部图题。专项每次最多抽 8 题。单选点图即提交，多选选好后点确认。每题 10 分，多选需要全部选对；答错得 0 分，页面标记正确图片和选项，约 3.5 秒后进入下一题。结束时显示总分和错词。成绩只保存在当前页面，刷新后重新开始。基础难度可查看提示图，挑战难度独立作答。
+| 智能绘本错词本与听音跟读 | 云端账号登录、跨端同步与高频错词榜 |
+| :---: | :---: |
+| ![智能错词本](docs/screenshots/shot7_wrong_book.png) | ![云同步与高频错词榜](docs/screenshots/shot8_springboot_hub.png) |
 
-## 项目结构
+---
 
-| 路径 | 用途 |
-| --- | --- |
-| `src/App.vue` | 顶层页面状态管理（选关 / 答题 / 结算） |
-| `src/components/BookShelf.vue` | Swiper 3D 书架组件（四册教材滑动切换） |
-| `src/components/UnitPanel.vue` | 单元网格、难度选择、词表预览与开考栏 |
-| `src/components/TopicSection.vue` | 颜色/动物/水果专项与「更多练习」入口 |
-| `src/components/QuizBoard.vue` | 看词选图答题板、单词朗读、提示图与判分 |
-| `src/components/ResultCard.vue` | 通关结算、星级评价、礼花动效与错词回顾 |
-| `src/data/` | 四册教材及专项题库数据（ES 模块） |
-| `src/utils/quiz.js` | 组题、判分与语音朗读工具函数 |
-| `public/art/`、`public/covers/` | 离线插画、教材封面与来源署名页 |
-| `dist/` | `npm run build` 生成的纯静态部署产物 |
-| `deploy/` | Linux 静态文件服务及 systemd 配置 |
+## 快速启动
 
-新增词条时填写英文 `word`、当前单元中的中文词义 `zh` 和两张不同的本地 `images`。同一单元至少准备四个可区分的词；需要排除歧义时，为词条设置 `distractors`，列出至少三个同单元干扰词。
+### 1. 一键全栈启动（Windows 推荐）
 
-## 部署与核对版本
+双击仓库根目录的 `start-fullstack.bat`，自动同时拉起：
+- **Spring Boot 3 后端**：`http://127.0.0.1:8088`
+- **Vue 3 前端开发服**：`http://localhost:5173`（已配置 `/api` 代理至 `8088`）
 
-任意静态 Web 服务器均可托管整个 `dist/`。本次 Linux 部署由 `wordtrail.service` 管理，监听 HTTP 8088。每个版本存放在 `/opt/wordtrail/releases/<完整提交号>/`，其中包含 `dist/` 和编译后的 `wordtrail`。服务从 `/opt/wordtrail/current` 启动。
+### 2. 手动分别启动
 
-在目标 Linux 架构上可用 `go build -o wordtrail deploy/serve.go` 编译服务。将程序和 `dist/` 放入新的版本目录后，切换 `current` 软链接并重启服务。首次安装还需将 `deploy/wordtrail.service` 放入 `/etc/systemd/system/`，执行 `systemctl daemon-reload` 和 `systemctl enable --now wordtrail`。
+**启动后端（需 JDK 17+）：**
 
-```sh
-systemctl status wordtrail
-readlink -f /opt/wordtrail/current
-curl -I http://127.0.0.1:8088/
+```bash
+cd backend
+./mvnw spring-boot:run
+# 或直接运行已打包的 JAR
+java -jar target/wordtrail-backend-1.0.0.jar
 ```
 
-双端验收时，手机竖屏滑动换书，电脑用箭头切换，确认两个端都刷新出对应六个单元。各做一道单选和多选，检查中文图注、错误提示及最终分数。
+**启动前端（需 Node.js 18+）：**
+
+```bash
+npm install
+npm run dev      # 开发热更新（默认 http://localhost:5173）
+npm run build    # 打包静态产物至 dist/
+```
+
+> 默认内置演示账号：`xiaoman` / `123456`（学生）、`teacher` / `123456`（教师），也可在「云同步」页面直接输入新用户名注册。
+
+---
+
+## 技术栈与项目结构
+
+| 模块 | 技术选型 | 目录说明 |
+| --- | --- | --- |
+| **Web 前端** | Vue 3.5 + Vite 6 + Tailwind CSS v4 + Lucide | `src/`（组件、词库、双主题、离线兜底与 API 封装） |
+| **Java 后端** | Spring Boot 3.2.5 + Security + JWT + HikariCP + AOP + Quartz | `backend/`（REST API、持久化、限流、审计与导出） |
+| **Android 端** | Capacitor 8 原生封装 | `android/`（内置全量离线 SVG 绘本插画，可打 APK） |
+| **微信小程序端** | 微信原生双线程适配骨架 | `miniprogram/`（复用同一套 Spring Boot REST API） |
+| **部署配置** | Nginx / Linux systemd | `deploy/`（服务端运行脚本与服务配置模板） |
+
+---
+
+## 云端服务器部署说明
+
+1. **后端部署**：在服务器准备 JDK 17，上传 `backend/target/wordtrail-backend-1.0.0.jar` 并以 systemd 常驻运行（默认监听 `8088`，如需切换本地 MySQL 8，通过环境变量或 `application-mysql.yml` 配置即可）。
+2. **前端部署**：执行 `npm run build`，将 `dist/` 托管到 Nginx（静态资源走 `try_files $uri /index.html`，将 `/api/` 反向代理到 `http://127.0.0.1:8088`）。
+3. **跨端连接**：网页同源部署后开箱即用；Android 客户端或独立前端可在「云同步 → 配置云端服务器地址」中填入 `https://你的域名` 或 `http://服务器IP:8088` 并持久化保存。
