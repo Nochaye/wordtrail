@@ -95,14 +95,14 @@ function onThemeChange() {
       </a>
     </div>
 
-    <!-- 3. 手机端独立整行 / 电脑端居中偏右导航胶囊栏 -->
-    <div class="order-3 lg:order-2 w-full lg:w-auto lg:ml-auto flex flex-wrap items-center justify-between lg:justify-end gap-1.5 sm:gap-2">
+    <!-- 3. 手机端整齐 3x2 等宽网格 / 电脑端单行紧凑导航胶囊栏 -->
+    <div class="order-3 lg:order-2 w-full lg:w-auto lg:ml-auto grid grid-cols-3 gap-2 lg:flex lg:flex-nowrap lg:items-center lg:justify-end">
       <!-- 星星计数器 -->
       <button
         type="button"
         @click="playTap(); emit('go-gacha')"
         title="点击去抽塔罗牌"
-        class="star-nav-pill inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm shrink-0"
+        class="star-nav-pill w-full lg:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-2 lg:py-1.5 text-xs sm:text-sm shrink-0 whitespace-nowrap"
       >
         <span class="inline-flex items-center gap-1 font-extrabold tabular-nums">
           <Star class="w-3.5 h-3.5 fill-[#ffd43b] text-[#f59e0b]" />
@@ -119,10 +119,10 @@ function onThemeChange() {
       <button
         type="button"
         @click="playTap(); emit('go-gacha')"
-        class="star-nav-pill inline-flex items-center gap-1 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 shrink-0"
+        class="star-nav-pill w-full lg:w-auto inline-flex items-center justify-center gap-1 text-xs sm:text-sm px-2 sm:px-3 py-2 lg:py-1.5 shrink-0 whitespace-nowrap"
         :class="{ 'is-active': activeScreen === 'gacha' }"
       >
-        <Sparkles class="w-3.5 h-3.5" />
+        <Sparkles class="w-3.5 h-3.5 shrink-0" />
         <span>抽卡</span>
       </button>
 
@@ -130,10 +130,10 @@ function onThemeChange() {
       <button
         type="button"
         @click="playTap(); emit('go-collection')"
-        class="star-nav-pill inline-flex items-center gap-1 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 shrink-0"
+        class="star-nav-pill w-full lg:w-auto inline-flex items-center justify-center gap-1 text-xs sm:text-sm px-2 sm:px-3 py-2 lg:py-1.5 shrink-0 whitespace-nowrap"
         :class="{ 'is-active': activeScreen === 'collection' }"
       >
-        <BookHeart class="w-3.5 h-3.5" />
+        <BookHeart class="w-3.5 h-3.5 shrink-0" />
         <span>图鉴</span>
         <span class="text-[10.5px] opacity-75 tabular-nums">{{ ownedCount }}/{{ TAROT_CARDS.length }}</span>
       </button>
@@ -142,10 +142,10 @@ function onThemeChange() {
       <button
         type="button"
         @click="playTap(); emit('go-wrong-book')"
-        class="star-nav-pill inline-flex items-center gap-1 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 shrink-0"
+        class="star-nav-pill w-full lg:w-auto inline-flex items-center justify-center gap-1 text-xs sm:text-sm px-2 sm:px-3 py-2 lg:py-1.5 shrink-0 whitespace-nowrap"
         :class="{ 'is-active': activeScreen === 'wrongbook' }"
       >
-        <BookMarked class="w-3.5 h-3.5" />
+        <BookMarked class="w-3.5 h-3.5 shrink-0" />
         <span>错词本</span>
         <span
           v-if="wrongCount > 0"
@@ -160,25 +160,25 @@ function onThemeChange() {
       <button
         type="button"
         @click="playTap(); emit('go-leaderboard')"
-        class="star-nav-pill inline-flex items-center gap-1 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 shrink-0"
+        class="star-nav-pill w-full lg:w-auto inline-flex items-center justify-center gap-1 text-xs sm:text-sm px-2 sm:px-3 py-2 lg:py-1.5 shrink-0 whitespace-nowrap"
         :class="{ 'is-active': activeScreen === 'leaderboard' }"
       >
-        <Trophy class="w-3.5 h-3.5" />
+        <Trophy class="w-3.5 h-3.5 shrink-0" />
         <span>排行</span>
       </button>
 
-      <!-- 云同步与后端看板入口 -->
+      <!-- 云同步入口 -->
       <button
         type="button"
         @click="playTap(); emit('go-cloud-hub')"
-        class="star-nav-pill inline-flex items-center gap-1 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 shrink-0"
+        class="star-nav-pill w-full lg:w-auto inline-flex items-center justify-center gap-1 text-xs sm:text-sm px-2 sm:px-3 py-2 lg:py-1.5 shrink-0 whitespace-nowrap"
         :class="{ 'is-active': activeScreen === 'cloudhub' }"
       >
-        <Cloud class="w-3.5 h-3.5" />
+        <Cloud class="w-3.5 h-3.5 shrink-0" />
         <span>云同步</span>
         <span
           v-if="authState.user"
-          class="w-2 h-2 rounded-full bg-[#10B981] shadow-[0_0_6px_#10B981]"
+          class="w-2 h-2 rounded-full bg-[#10B981] shadow-[0_0_6px_#10B981] shrink-0"
           title="已登录云端会话"
         />
       </button>

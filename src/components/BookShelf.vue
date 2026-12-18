@@ -169,14 +169,14 @@ function nextBook() {
         <span class="ver-tag tabular-nums shrink-0">{{ activeIndex + 1 }} / {{ books.length }}</span>
       </div>
 
-      <!-- 教材版本切换胶囊（人教新起点 / 人教 PEP） -->
-      <div class="star-seg shrink-0">
+      <!-- 教材版本切换胶囊（手机端等宽双栏 / 桌面端紧凑右对齐） -->
+      <div class="star-seg w-full sm:w-auto shrink-0">
         <button
           v-for="s in seriesList"
           :key="s.id"
           type="button"
           @click="playTap(); emit('update:seriesId', s.id)"
-          class="star-seg-btn px-3.5 py-1.5 text-xs sm:text-sm whitespace-nowrap"
+          class="star-seg-btn flex-1 sm:flex-none px-3.5 py-1.5 text-xs sm:text-sm whitespace-nowrap text-center"
           :class="{ 'is-active': s.id === seriesId }"
         >
           {{ s.label }}
@@ -262,12 +262,12 @@ function nextBook() {
         </p>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+      <div class="grid grid-cols-[auto_1fr] sm:flex items-center gap-2 shrink-0 w-full sm:w-auto">
         <button
           type="button"
           @click="playTap(); emit('open-cloud-hub')"
-          class="star-btn-ghost inline-flex items-center gap-1.5 px-3 py-2.5 text-xs whitespace-nowrap"
-          title="进入三端云同步与学情看板"
+          class="star-btn-ghost inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs whitespace-nowrap"
+          title="进入云端账号与同步中心"
         >
           <Cloud class="w-3.5 h-3.5 text-[#10B981]" />
           <span>云同步</span>
@@ -276,7 +276,7 @@ function nextBook() {
         <button
           type="button"
           @click="confirmCurrentBook"
-          class="star-btn inline-flex items-center justify-center gap-1.5 px-5 sm:px-6 py-2.5 text-sm sm:text-base whitespace-nowrap"
+          class="star-btn w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 sm:px-6 py-2.5 text-sm sm:text-base whitespace-nowrap"
         >
           <span>选这本 · 挑单元</span>
           <ArrowRight class="w-4 h-4 stroke-[2.5]" />
