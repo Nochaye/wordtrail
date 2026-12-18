@@ -161,8 +161,8 @@ function handleDraw() {
         本池已收集 {{ ownedInPool }} / {{ poolCards.length }} 张
       </p>
 
-      <!-- 展示区：神秘塔罗卡背 / 抽出卡牌 -->
-      <div class="relative z-10 flex flex-col items-center justify-center min-h-[300px]">
+      <!-- 展示区：固定最小高度避免翻牌前后界面上下跳动 -->
+      <div class="relative z-10 flex flex-col items-center justify-center min-h-[368px]">
         <div
           v-if="!lastDraw"
           class="w-52 sm:w-56 aspect-[5/6] rounded-3xl flex flex-col items-center justify-center p-4 transition-transform duration-300 select-none border"
@@ -244,12 +244,14 @@ function handleDraw() {
           </span>
         </button>
 
-        <p v-if="!canDraw" class="text-xs font-bold text-[#ef4444] m-0">
-          {{
-            pool === 'rare'
-              ? '彩色星星不足！满分通关任意关卡即可获得 1 颗彩色星星。'
-              : '黄色星星不足！完成任意一关即可获得黄色星星。'
-          }}
+        <p class="text-xs font-bold text-[#ef4444] m-0 min-h-[18px]">
+          <template v-if="!canDraw">
+            {{
+              pool === 'rare'
+                ? '彩色星星不足！满分通关任意关卡即可获得 1 颗彩色星星。'
+                : '黄色星星不足！完成任意一关即可获得黄色星星。'
+            }}
+          </template>
         </p>
       </div>
     </div>

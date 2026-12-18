@@ -193,10 +193,10 @@ function optionCardClass(option, i) {
         {{ currentQ.multi ? '多选题' : '单选题' }} · {{ POINTS_PER_QUESTION }} 分
       </span>
 
-      <div class="mt-2.5 flex items-center justify-center gap-3 flex-wrap">
+      <div class="mt-2.5 min-h-[52px] sm:min-h-[64px] flex items-center justify-center gap-3">
         <h1
           lang="en"
-          class="text-4xl sm:text-6xl font-extrabold tracking-tight star-text m-0 break-words"
+          class="text-3xl sm:text-5xl font-extrabold tracking-tight star-text m-0 truncate max-w-full"
         >
           {{ currentQ.word }}
         </h1>
@@ -205,7 +205,7 @@ function optionCardClass(option, i) {
           @click="speakWord(currentQ.word)"
           aria-label="朗读单词"
           title="点击听发音"
-          class="icon-btn w-11 h-11 sm:w-12 sm:h-12 rounded-2xl text-[#fec195]"
+          class="icon-btn w-11 h-11 sm:w-12 sm:h-12 rounded-2xl text-[#fec195] shrink-0"
         >
           <Volume2 class="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.3]" />
         </button>
@@ -225,9 +225,8 @@ function optionCardClass(option, i) {
         :disabled="solved"
         :aria-pressed="String(selected.has(i))"
         @click="toggleOption(i)"
-        class="star-opt anim-pop relative p-3 pt-9 sm:p-4 sm:pt-4 h-38 sm:h-44 grid grid-cols-[1.2fr_1fr] items-center gap-2.5 text-left"
+        class="star-opt relative p-3 pt-9 sm:p-4 sm:pt-4 h-38 sm:h-44 grid grid-cols-[1.2fr_1fr] items-center gap-2.5 text-left"
         :class="optionCardClass(option, i)"
-        :style="{ animationDelay: i * 40 + 'ms' }"
       >
         <!-- 左上角 A/B/C/D 徽章 -->
         <span
@@ -263,8 +262,8 @@ function optionCardClass(option, i) {
       </button>
     </div>
 
-    <!-- 底部操作与反馈栏 -->
-    <div class="max-w-3xl mx-auto mt-5 flex flex-wrap items-center justify-between gap-3">
+    <!-- 底部操作与反馈栏（预留最小高度，答题出反馈时界面不跳动） -->
+    <div class="max-w-3xl mx-auto mt-5 min-h-[52px] flex flex-wrap items-center justify-between gap-3">
       <button
         v-if="difficulty === 'basic'"
         type="button"

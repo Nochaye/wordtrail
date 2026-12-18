@@ -49,12 +49,12 @@ function parseUnitTitle(name) {
 <template>
   <section class="star-card min-w-0 p-5 sm:p-6 flex flex-col justify-between">
     <div class="min-w-0">
-      <!-- 顶部标题 + 右侧题目与满分摘要 -->
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h2 class="text-lg sm:text-xl font-extrabold star-text m-0 whitespace-nowrap">
+      <!-- 顶部标题 + 右侧题目与满分摘要（固定单行/换行结构，切单元绝不跳动） -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <h2 class="text-lg sm:text-xl font-extrabold star-text m-0 whitespace-nowrap leading-7">
           {{ isTopicMode ? selectedUnit.name : '选择闯关单元' }}
         </h2>
-        <span class="px-3 py-1 rounded-full star-well text-xs font-bold star-muted tabular-nums whitespace-nowrap">
+        <span class="self-start sm:self-auto px-3 py-1 rounded-full star-well text-xs font-bold star-muted tabular-nums whitespace-nowrap shrink-0 leading-5">
           {{ selectedUnit.words.length }} 词 · {{ isRandomDraw ? '随机 ' : '' }}{{ questionCount }} 题 · 满分 {{ maxScore }} 分
         </span>
       </div>
@@ -72,8 +72,8 @@ function parseUnitTitle(name) {
             type="button"
             :aria-pressed="String(unit.name === selectedUnit.name)"
             @click="playBubble(); emit('select-unit', unit)"
-            class="anim-pop star-opt flex items-center gap-3 p-3 sm:p-4 text-left min-w-0"
-            :class="{ 'is-selected anim-select': unit.name === selectedUnit.name }"
+            class="star-opt flex items-center gap-3 p-3 sm:p-4 text-left min-w-0"
+            :class="{ 'is-selected': unit.name === selectedUnit.name }"
           >
             <span class="star-art-box w-12 h-12 shrink-0 p-1.5 flex items-center justify-center">
               <img
@@ -96,14 +96,14 @@ function parseUnitTitle(name) {
           </button>
         </div>
 
-        <!-- 整册综合随机测 -->
+        <!-- 整册综合随机测（手机端固定双行 / 桌面端固定单行，点击不跳动） -->
         <button
           v-if="fullBookUnit"
           type="button"
           :aria-pressed="String(Boolean(selectedUnit.isFullBook))"
           @click="playBubble(); emit('select-unit', fullBookUnit)"
-          class="star-opt mt-3 w-full flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-left"
-          :class="{ 'is-selected anim-select': selectedUnit.isFullBook }"
+          class="star-opt mt-3 w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2 px-4 py-3 text-left"
+          :class="{ 'is-selected': selectedUnit.isFullBook }"
         >
           <span class="inline-flex items-center gap-2 font-extrabold text-sm whitespace-nowrap shrink-0">
             <Shuffle class="w-4 h-4 shrink-0" :class="selectedUnit.isFullBook ? 'text-[#181818]' : 'text-[#fec195]'" />
@@ -134,15 +134,15 @@ function parseUnitTitle(name) {
         </div>
       </div>
 
-      <!-- 难度切换 + 词表入口 -->
-      <div class="flex flex-wrap items-center justify-between gap-2.5">
-        <div class="star-seg shrink-0" role="radiogroup" aria-label="练习难度">
+      <!-- 难度切换 + 词表入口（固定断点不抖动） -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="star-seg w-full sm:w-auto shrink-0" role="radiogroup" aria-label="练习难度">
           <button
             type="button"
             role="radio"
             :aria-checked="String(difficulty === 'basic')"
             @click="playTap(); emit('update:difficulty', 'basic')"
-            class="star-seg-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm whitespace-nowrap"
+            class="star-seg-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm whitespace-nowrap"
             :class="{ 'is-active': difficulty === 'basic' }"
           >
             <Lightbulb class="w-3.5 h-3.5 shrink-0" />
@@ -154,7 +154,7 @@ function parseUnitTitle(name) {
             role="radio"
             :aria-checked="String(difficulty === 'challenge')"
             @click="playTap(); emit('update:difficulty', 'challenge')"
-            class="star-seg-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm whitespace-nowrap"
+            class="star-seg-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm whitespace-nowrap"
             :class="{ 'is-active': difficulty === 'challenge' }"
           >
             <Flame class="w-3.5 h-3.5 shrink-0" />
@@ -166,7 +166,7 @@ function parseUnitTitle(name) {
           type="button"
           @click="playTap(); showWords = !showWords"
           :aria-expanded="String(showWords)"
-          class="star-btn-ghost shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm whitespace-nowrap"
+          class="star-btn-ghost w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm whitespace-nowrap"
         >
           <BookText class="w-4 h-4 text-[#fec195] shrink-0" />
           <span>{{ showWords ? '收起词表' : '查看全部词表' }}</span>
@@ -194,13 +194,13 @@ function parseUnitTitle(name) {
       </div>
     </div>
 
-    <!-- 底部开始测试按钮 -->
+    <!-- 底部开始测试按钮（固定高度避免单元名变化时跳动） -->
     <div class="mt-5 pt-4 border-t star-divider flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <strong class="block text-base sm:text-lg font-extrabold star-text truncate">
+      <div class="min-w-0 h-[44px] flex flex-col justify-center">
+        <strong class="block text-base sm:text-lg font-extrabold star-text truncate leading-6">
           {{ selectedUnit.name }}
         </strong>
-        <small class="block text-xs font-semibold star-muted mt-0.5 truncate">
+        <small class="block text-xs font-semibold star-muted mt-0.5 truncate leading-4">
           通关得黄星 · 满分额外得彩星
         </small>
       </div>
