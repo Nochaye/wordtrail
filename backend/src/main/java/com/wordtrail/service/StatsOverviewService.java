@@ -77,7 +77,7 @@ public class StatsOverviewService {
 
         Map<String, Object> overview = new LinkedHashMap<>();
         overview.put("serverStatus", "UP");
-        overview.put("framework", "Spring Boot 3 + Druid + Security + AOP + Quartz");
+        overview.put("framework", "Spring Boot 3 + HikariCP + Security + AOP + Quartz");
         overview.put("totalUsers", totalUsers);
         overview.put("totalRankEntries", totalRankEntries);
         overview.put("totalWrongWords", totalWrongWords);

@@ -367,7 +367,7 @@ onMounted(() => {
         </span>
         <span class="sb-card-sm inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fff6d6] text-xs font-black text-[#3a2d28]">
           <Database class="w-3.5 h-3.5 text-[#d97706]" />
-          Druid 连接池
+          HikariCP 连接池
         </span>
         <span class="sb-card-sm inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#d8eeff] text-xs font-black text-[#3a2d28]">
           Spring Security + JWT

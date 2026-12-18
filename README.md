@@ -4,9 +4,9 @@
 
 ## 开始使用
 
-- **线上课堂**　用手机或电脑浏览器打开 [课堂游戏](http://47.112.21.131:8088/)。
-- **本地开发**　在仓库根目录运行 `npm install` 后执行 `npm run dev`，即可热更新预览。
-- **构建静态版**　运行 `npm run build` 生成纯静态目录 `dist/`，可直接部署到任意静态 Web 服务器，或用 `python -m http.server 8000 --directory dist` 本地预览。
+- **一键全栈启动（推荐）**　在仓库根目录双击 `start-fullstack.bat`，即可同时启动本地 Spring Boot 3 后端（`:8088`）与 Vue 3 前端热更新页面。
+- **前端独立开发**　在仓库根目录运行 `npm install` 后执行 `npm run dev`，未启动后端时会自动降级使用浏览器本地存储运行。
+- **构建静态版**　运行 `npm run build` 生成纯静态目录 `dist/`，可直接配合本地后端或用 `python -m http.server 8000 --directory dist` 本地预览。
 
 ## 技术架构与开源组件
 

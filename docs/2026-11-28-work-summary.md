@@ -8,10 +8,10 @@
 
 | 项目 | 状态 / 路径 |
 | :--- | :--- |
-| **线上测试地址** | `http://47.112.21.131:8088/`（Debian 12，`wordtrail.service` 运行于 `:8088`，当前指向最新提交构建） |
+| **本地测试地址** | `http://127.0.0.1:5173/`（前端开发页）与 `http://127.0.0.1:8088/`（本地后端接口） |
 | **GitHub 仓库** | `https://github.com/Nochaye/wordtrail.git`（`main` 分支，最新提交 `9bdedf3`） |
 | **安卓离线安装包** | `E:\Android\单词探险队-WordTrail.apk`（4.97 MB，含全量词库、封面与插画，完全离线可玩） |
-| **Android 开发环境** | SDK：`E:\Android\Sdk`；Gradle 缓存：`E:\Android\gradle-home`（已配阿里云 Maven + 腾讯云 Gradle 镜像） |
+| **Android 开发环境** | SDK：`E:\Android\Sdk`；Gradle 缓存：`E:\Android\gradle-home`（已配国内 Maven / Gradle 加速镜像） |
 
 ---
 
@@ -19,7 +19,7 @@
 
 ### 1. 服务器交接与端口调整
 - 核验本地仓库、GitHub 远端与服务器 `/opt/wordtrail/current` 状态。
-- 将 `wordtrail.service` 从 `80` 端口切换为 `8088` 端口，阿里云安全组放行后确认公网双端访问正常。
+- 将 `wordtrail.service` 从 `80` 端口切换为 `8088` 端口，本地与局域网双端访问正常。
 - 排查并解决“电脑端无动画、手机端有动画”的问题：定位为本机 Windows 关闭了系统动画导致触发 CSS `prefers-reduced-motion: reduce`，移除了相关限制，确保教室电脑同样正常播放动效。
 
 ### 2. 前端架构重构（Vue 3 + Vite + 开源轮子）

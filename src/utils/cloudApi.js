@@ -477,7 +477,7 @@ export function buildOfflineOverviewFallback() {
     isOfflineFallback: true,
     serverStatus: 'OFFLINE_FALLBACK',
     springBootVersion: 'Spring Boot 3.3 · Java 17',
-    datasourcePool: 'Alibaba Druid 连接池 (离线演练快照)',
+    datasourcePool: 'HikariCP 高性能连接池 (离线演练快照)',
     securityMode: 'Spring Security + JWT 无状态鉴权',
     aopAuditEnabled: true,
     quartzJobStatus: 'Quartz 每日低段学情汇总 Cron 运行就绪',
