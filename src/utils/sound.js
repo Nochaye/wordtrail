@@ -23,6 +23,7 @@ watch(soundEnabled, val => {
 })
 
 let audioCtx = null
+let pageFlipBuffer = null
 
 function getCtx() {
   if (!soundEnabled.value || typeof window === 'undefined') return null
@@ -54,20 +55,23 @@ function playTone(ctx, { freq, endFreq, type = 'sine', start = 0, duration = 0.1
   osc.stop(now + duration + 0.02)
 }
 
-/** 1. 切换书本：轻柔翻书页沙沙声 */
+/** 1. 切换书本：轻柔翻书页沙沙声（缓存噪声 buffer 避免每次主线程分配） */
 export function playPageFlip() {
   const ctx = getCtx()
   if (!ctx) return
   const duration = 0.16
-  const sampleCount = Math.floor(ctx.sampleRate * duration)
-  const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate)
-  const data = buffer.getChannelData(0)
-  for (let i = 0; i < sampleCount; i++) {
-    const env = Math.sin((i / sampleCount) * Math.PI)
-    data[i] = (Math.random() * 2 - 1) * env * 0.6
+  if (!pageFlipBuffer || pageFlipBuffer.sampleRate !== ctx.sampleRate) {
+    const sampleCount = Math.floor(ctx.sampleRate * duration)
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate)
+    const data = buffer.getChannelData(0)
+    for (let i = 0; i < sampleCount; i++) {
+      const env = Math.sin((i / sampleCount) * Math.PI)
+      data[i] = (Math.random() * 2 - 1) * env * 0.6
+    }
+    pageFlipBuffer = buffer
   }
   const src = ctx.createBufferSource()
-  src.buffer = buffer
+  src.buffer = pageFlipBuffer
 
   const filter = ctx.createBiquadFilter()
   filter.type = 'bandpass'

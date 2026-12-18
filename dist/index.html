@@ -3,11 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>单词探险队 · Word Trail</title>
-    <script type="module" crossorigin src="./assets/index-DWSOVjTf.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-1FDl-23W.css">
+    <title>单词探险队 · 星斗篷伴学版</title>
+    <script type="module" crossorigin src="./assets/index-CwfU6e7Y.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-AiDrLItM.css">
   </head>
-  <body>
+  <body class="dark">
+    <script>
+      try {
+        const saved = localStorage.getItem('wordtrail_star_theme')
+        if (saved === 'light') document.body.classList.remove('dark')
+        else document.body.classList.add('dark')
+      } catch (_) {}
+    </script>
     <div id="app"></div>
   </body>
 </html>

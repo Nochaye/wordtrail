@@ -3,9 +3,42 @@ import { BOOK_SERIES, ALL_TOPICS } from '../data/index.js'
 import { rewardStore } from './storage.js'
 
 const AUTH_KEY = 'wordtrail_auth_v1'
+const SERVER_ORIGIN_KEY = 'wordtrail_server_origin_v1'
 const WRONG_WORDS_KEY = 'wordtrail_wrong_words_v1'
 const WRONG_SEEDED_KEY = 'wordtrail_wrong_words_seeded_v1'
 const REMOTE_API_ORIGIN = import.meta.env?.VITE_API_ORIGIN || 'http://127.0.0.1:8088'
+
+function loadCustomServerOrigin() {
+  try {
+    return (localStorage.getItem(SERVER_ORIGIN_KEY) || '').trim().replace(/\/+$/, '')
+  } catch {
+    return ''
+  }
+}
+
+export const serverConfig = reactive({
+  customOrigin: loadCustomServerOrigin()
+})
+
+export function setServerOrigin(origin) {
+  const clean = String(origin || '').trim().replace(/\/+$/, '')
+  serverConfig.customOrigin = clean
+  try {
+    if (clean) localStorage.setItem(SERVER_ORIGIN_KEY, clean)
+    else localStorage.removeItem(SERVER_ORIGIN_KEY)
+  } catch {
+    // 忽略异常
+  }
+  return clean
+}
+
+export function getActiveServerDisplay() {
+  if (serverConfig.customOrigin) return serverConfig.customOrigin
+  const isNative =
+    typeof window !== 'undefined' &&
+    (window.Capacitor?.isNativePlatform?.() || window.location.protocol === 'file:')
+  return isNative ? REMOTE_API_ORIGIN : '当前站点同源 (/api)'
+}
 
 /** 检测当前客户端平台标识：WEB | ANDROID | MINIPROGRAM */
 export function detectCurrentPlatform() {
@@ -17,6 +50,9 @@ export function detectCurrentPlatform() {
 }
 
 export function buildApiUrl(path) {
+  if (serverConfig.customOrigin) {
+    return `${serverConfig.customOrigin}${path}`
+  }
   const isNative =
     typeof window !== 'undefined' &&
     (window.Capacitor?.isNativePlatform?.() || window.location.protocol === 'file:')
@@ -166,21 +202,26 @@ function persistAuth() {
   }
 }
 
-/** 登录 Spring Boot 云端账号（若后端离线则自动无缝降级为本地演示会话） */
+/** 登录或注册 Spring Boot 云端账号（自动持久化会话；后端未连上时自动降级本地登录） */
 export async function loginCloud({ username, password, nickname, gradeLabel }) {
-  const cleanUser = String(username || '').trim() || 'xiaoman'
+  const cleanUser = String(username || '').trim()
+  if (!cleanUser) {
+    throw new Error('请输入登录账号')
+  }
+  const cleanPwd = String(password || '').trim()
+  if (!cleanPwd) {
+    throw new Error('请输入登录密码')
+  }
   const platform = detectCurrentPlatform()
-  const fallbackNickname =
-    nickname || (cleanUser === 'teacher' ? '林老师（低段教研）' : '小满同学')
-  const fallbackGrade =
-    gradeLabel || (cleanUser === 'teacher' ? '一、二年级英语组' : '一年级（2）班')
+  const fallbackNickname = String(nickname || '').trim() || cleanUser
+  const fallbackGrade = String(gradeLabel || '').trim() || '一年级（2）班'
 
   try {
     const payload = await apiFetch('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({
         username: cleanUser,
-        password: password || '123456',
+        password: cleanPwd,
         nickname: fallbackNickname,
         gradeLabel: fallbackGrade,
         platform
@@ -190,7 +231,7 @@ export async function loginCloud({ username, password, nickname, gradeLabel }) {
     const user = payload?.user || {
       username: payload?.username || cleanUser,
       nickname: payload?.nickname || fallbackNickname,
-      role: payload?.role || (cleanUser === 'teacher' ? 'TEACHER' : 'STUDENT'),
+      role: payload?.role || 'STUDENT',
       gradeLabel: payload?.gradeLabel || fallbackGrade
     }
     authState.token = token
@@ -202,10 +243,10 @@ export async function loginCloud({ username, password, nickname, gradeLabel }) {
     pullCloudWrongWords().catch(() => {})
     return { token, user, offline: false }
   } catch (err) {
-    if (err && (err.status === 401 || err.status === 403)) {
+    if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
       throw err
     }
-    const token = `offline-demo-${cleanUser}`
+    const token = `offline-local-${cleanUser}`
     const user = {
       username: cleanUser,
       nickname: fallbackNickname,

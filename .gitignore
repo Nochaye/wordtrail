@@ -9,3 +9,4 @@ android/local.properties
 backend/target/
 backend/data/
 backend/*.log
+.idea/

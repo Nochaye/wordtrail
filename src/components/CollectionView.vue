@@ -35,15 +35,15 @@ function openCard(card) {
       <button
         type="button"
         @click="emit('back')"
-        class="sb-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#fffdf9] hover:bg-[#fff3c4] text-sm font-black text-[#3a2d28] cursor-pointer"
+        class="star-btn-ghost inline-flex items-center gap-1.5 px-4 py-2 text-sm"
       >
-        <ArrowLeft class="w-4 h-4 stroke-[2.5]" />
+        <ArrowLeft class="w-4 h-4 stroke-[2.4]" />
         <span>返回选关</span>
       </button>
 
       <div class="text-center">
-        <h1 class="text-2xl sm:text-3xl font-black text-[#3a2d28] m-0">塔罗牌收藏馆</h1>
-        <p class="text-xs font-bold text-[#78655c] mt-0.5 mb-0">
+        <h1 class="text-2xl sm:text-3xl font-extrabold star-text m-0 tracking-tight">塔罗牌收藏馆</h1>
+        <p class="text-xs font-semibold star-muted mt-0.5 mb-0 tabular-nums">
           已点亮 {{ ownedTotal }} / {{ TAROT_CARDS.length }} 张
         </p>
       </div>
@@ -51,7 +51,7 @@ function openCard(card) {
       <button
         type="button"
         @click="emit('go-gacha')"
-        class="sb-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#ff6b4a] hover:bg-[#ff7d60] text-sm font-black text-[#fffdf9] cursor-pointer"
+        class="star-btn inline-flex items-center gap-1.5 px-4 py-2 text-sm"
       >
         <Sparkles class="w-4 h-4" />
         <span>去抽卡</span>
@@ -59,28 +59,26 @@ function openCard(card) {
     </div>
 
     <!-- 筛选标签 -->
-    <div class="flex items-center justify-center gap-2 mb-6">
-      <button
-        v-for="tab in [
-          { id: 'all', label: '全部图鉴' },
-          { id: 'normal', label: '普通 · 星光' },
-          { id: 'rare', label: '珍贵 · 彩虹' }
-        ]"
-        :key="tab.id"
-        type="button"
-        @click="playTap(); filter = tab.id"
-        class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer border-2 transition-all"
-        :class="
-          filter === tab.id
-            ? 'bg-[#ffe89e] border-[#3a2d28] shadow-[2px_2px_0_#3a2d28] text-[#3a2d28]'
-            : 'bg-[#fffdf9] border-[#dfd3bd] text-[#78655c] hover:border-[#3a2d28]'
-        "
-      >
-        {{ tab.label }}
-      </button>
+    <div class="flex items-center justify-center mb-6">
+      <div class="star-seg">
+        <button
+          v-for="tab in [
+            { id: 'all', label: '全部图鉴' },
+            { id: 'normal', label: '普通 · 星光' },
+            { id: 'rare', label: '珍贵 · 彩虹' }
+          ]"
+          :key="tab.id"
+          type="button"
+          @click="playTap(); filter = tab.id"
+          class="star-seg-btn px-4 py-1.5 text-xs sm:text-sm"
+          :class="filter === tab.id ? 'is-active' : ''"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
     </div>
 
-    <!-- 图鉴网格：严格按照草图「外面」样式（大照片 + 下方独立名字框） -->
+    <!-- 图鉴网格：大照片 + 下方独立名字框 -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
       <div
         v-for="card in filteredCards"
@@ -92,53 +90,54 @@ function openCard(card) {
           type="button"
           @click="openCard(card)"
           :disabled="!(rewardStore.collection[card.id] > 0)"
-          class="relative w-full aspect-[5/6] rounded-2xl p-2 border-[2.5px] border-[#3a2d28] transition-all flex items-center justify-center overflow-hidden"
+          class="relative w-full aspect-[5/6] p-2.5 transition-all flex items-center justify-center overflow-hidden"
           :class="
             rewardStore.collection[card.id] > 0
-              ? 'bg-[#fffdf9] shadow-[4px_4px_0_#3a2d28] hover:-translate-y-1 cursor-pointer'
-              : 'bg-[#efe6d5] opacity-75 cursor-default shadow-[2px_2px_0_#3a2d28]'
+              ? 'star-card hover:-translate-y-1 cursor-pointer'
+              : 'star-surface-2 opacity-70 cursor-default'
           "
         >
-          <!-- 已拥有：显示高清插画 -->
+          <!-- 已拥有：柔白底台显示高清插画 -->
           <template v-if="rewardStore.collection[card.id] > 0">
-            <img
-              :src="card.image"
-              :alt="card.name"
-              class="w-full h-full object-contain rounded-xl"
-            />
-            <!-- 珍贵角标 / 数量 -->
+            <div class="star-art-box w-full h-full p-1.5 flex items-center justify-center overflow-hidden">
+              <img
+                :src="card.image"
+                :alt="card.name"
+                class="w-full h-full object-contain rounded-lg"
+              />
+            </div>
             <span
               v-if="card.rarity === 'rare'"
-              class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#ff70a6] to-[#ffd166] border border-[#3a2d28] text-[10px] font-black text-[#3a2d28]"
+              class="ver-tag absolute top-3 left-3 !text-[10px] !py-0.5 !px-2 shadow-sm"
             >
               珍贵
             </span>
             <span
               v-if="rewardStore.collection[card.id] > 1"
-              class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#3a2d28] text-[10px] font-black text-[#fffdf9]"
+              class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-[#181818]/85 text-[10px] font-extrabold text-[#fec195] tabular-nums"
             >
               ×{{ rewardStore.collection[card.id] }}
             </span>
           </template>
 
           <!-- 未拥有：神秘锁定态 -->
-          <div v-else class="flex flex-col items-center justify-center gap-2 text-[#8a776d]">
-            <Lock class="w-8 h-8" />
-            <span class="text-xs font-extrabold">
+          <div v-else class="flex flex-col items-center justify-center gap-2 star-muted">
+            <Lock class="w-7 h-7 opacity-75" />
+            <span class="text-xs font-bold">
               {{ card.rarity === 'rare' ? '彩星池解锁' : '黄星池解锁' }}
             </span>
           </div>
         </button>
 
-        <!-- 下方：名字框（按草图独立在照片下方） -->
+        <!-- 下方：独立名字框 -->
         <div
-          class="mt-2 rounded-xl border-2 border-[#3a2d28] px-3 py-1.5 text-center text-sm font-black shadow-[2px_2px_0_#3a2d28]"
-          :class="
+          class="mt-2 rounded-xl px-3 py-1.5 text-center text-sm font-extrabold border transition-colors"
+          :style="
             rewardStore.collection[card.id] > 0
               ? card.rarity === 'rare'
-                ? 'bg-gradient-to-r from-[#ffd6e8] via-[#ffe89e] to-[#c8e7ff] text-[#3a2d28]'
-                : 'bg-[#fffdf9] text-[#3a2d28]'
-              : 'bg-[#f4ebd9] text-[#8a776d]'
+                ? 'background: var(--star-peach-soft); border-color: rgba(254, 193, 149, 0.45); color: var(--star-text);'
+                : 'background: var(--star-surface); border-color: var(--star-border); color: var(--star-text);'
+              : 'background: var(--star-well); border-color: var(--star-border); color: var(--star-muted);'
           "
         >
           {{ rewardStore.collection[card.id] > 0 ? card.name : '？？？' }}

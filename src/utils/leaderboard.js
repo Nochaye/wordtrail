@@ -1,4 +1,5 @@
 import { reactive, ref, watch } from 'vue'
+import { buildApiUrl } from './cloudApi.js'
 
 const LOCAL_RANK_KEY = 'wordtrail_local_rank_v1'
 const LOCAL_SEEDED_KEY = 'wordtrail_local_rank_seeded_v1'
@@ -243,11 +244,7 @@ export function clearLocalEntries() {
 // ==================== 云端排行榜 API ====================
 
 function getCloudApiUrl() {
-  const isNative =
-    typeof window !== 'undefined' &&
-    (window.Capacitor?.isNativePlatform?.() || window.location.protocol === 'file:')
-  const base = isNative ? REMOTE_API_ORIGIN : ''
-  return `${base}/api/leaderboard`
+  return buildApiUrl('/api/leaderboard')
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {

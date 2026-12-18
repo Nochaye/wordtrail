@@ -72,23 +72,23 @@ function cancelReset() {
 
 <template>
   <div class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
-    <!-- 展开的开发者面板（固定高度布局，绝不因日志抖动） -->
+    <!-- 展开的开发者面板 -->
     <div
       v-if="open"
-      class="anim-pop sb-card w-64 rounded-2xl bg-[#fffdf9] p-3.5 text-left"
+      class="anim-pop star-sheet w-64 p-3.5 text-left"
     >
-      <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-dashed border-[#dfd3bd]">
-        <span class="inline-flex items-center gap-1.5 text-xs font-black text-[#3a2d28]">
-          <Wrench class="w-3.5 h-3.5 text-[#ff6b4a]" />
+      <div class="flex items-center justify-between mb-2.5 pb-2 border-b star-divider">
+        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold star-text">
+          <Wrench class="w-3.5 h-3.5 text-[#fec195]" />
           开发者测试工具
         </span>
         <button
           type="button"
           @click="togglePanel"
           aria-label="收起开发者面板"
-          class="bg-transparent border-0 p-0.5 text-[#78655c] hover:text-[#3a2d28] cursor-pointer"
+          class="icon-btn small"
         >
-          <X class="w-4 h-4" />
+          <X class="w-3.5 h-3.5" />
         </button>
       </div>
 
@@ -97,45 +97,44 @@ function cancelReset() {
           type="button"
           :disabled="!inQuiz"
           @click="handleSkipPerfect"
-          class="sb-btn w-full h-9 inline-flex items-center gap-2 px-3 rounded-xl bg-[#c9f2dc] text-xs font-black text-[#3a2d28] cursor-pointer"
+          class="star-opt w-full h-9 inline-flex items-center gap-2 px-3 text-xs font-bold disabled:opacity-45 disabled:cursor-not-allowed"
         >
-          <FastForward class="w-4 h-4 shrink-0" />
+          <FastForward class="w-4 h-4 shrink-0 text-[#10B981]" />
           <span>{{ inQuiz ? '跳过当前答题 · 直接满分' : '进入答题后可一键满分' }}</span>
         </button>
 
         <button
           type="button"
           @click="handleUnlockAll"
-          class="sb-btn w-full h-9 inline-flex items-center gap-2 px-3 rounded-xl bg-[#ffe89e] text-xs font-black text-[#3a2d28] cursor-pointer"
+          class="star-opt w-full h-9 inline-flex items-center gap-2 px-3 text-xs font-bold"
         >
-          <Unlock class="w-4 h-4 shrink-0" />
+          <Unlock class="w-4 h-4 shrink-0 text-[#fec195]" />
           <span>一键解锁全部塔罗牌</span>
         </button>
 
         <button
           type="button"
           @click="handleAddStars"
-          class="sb-btn w-full h-9 inline-flex items-center gap-2 px-3 rounded-xl bg-[#ffd6e8] text-xs font-black text-[#3a2d28] cursor-pointer"
+          class="star-opt w-full h-9 inline-flex items-center gap-2 px-3 text-xs font-bold"
         >
-          <Sparkles class="w-4 h-4 shrink-0" />
+          <Sparkles class="w-4 h-4 shrink-0 text-[#6366F1]" />
           <span>测试发星（+10黄 / +10彩）</span>
         </button>
 
         <button
           type="button"
           @click="handleSeedRank"
-          class="sb-btn w-full h-9 inline-flex items-center gap-2 px-3 rounded-xl bg-[#d8eeff] text-xs font-black text-[#3a2d28] cursor-pointer"
+          class="star-opt w-full h-9 inline-flex items-center gap-2 px-3 text-xs font-bold"
         >
-          <Trophy class="w-4 h-4 shrink-0" />
+          <Trophy class="w-4 h-4 shrink-0 text-[#10B981]" />
           <span>填充本地排行榜测试数据</span>
         </button>
 
-        <!-- 清空存档：等高二次确认条，防止误触 -->
         <button
           v-if="!confirmingReset"
           type="button"
           @click="requestReset"
-          class="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-transparent hover:bg-[#ffe5df] border border-dashed border-[#c9b7a6] text-xs font-bold text-[#8a776d] hover:text-[#b8503c] cursor-pointer transition"
+          class="star-btn-danger w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 text-xs"
         >
           <Trash2 class="w-3.5 h-3.5" />
           <span>清空本地存档</span>
@@ -145,14 +144,14 @@ function cancelReset() {
           <button
             type="button"
             @click="confirmReset"
-            class="sb-btn h-full rounded-xl bg-[#ff5a45] text-[#fffdf9] text-xs font-black cursor-pointer"
+            class="h-full rounded-xl bg-[#ef4444] text-white border-0 text-xs font-extrabold cursor-pointer"
           >
             确认清空
           </button>
           <button
             type="button"
             @click="cancelReset"
-            class="sb-btn h-full rounded-xl bg-[#fffbf2] text-[#3a2d28] text-xs font-black cursor-pointer"
+            class="star-btn-ghost h-full text-xs"
           >
             取消
           </button>
@@ -164,10 +163,10 @@ function cancelReset() {
     <button
       type="button"
       @click="togglePanel"
-      class="sb-card-sm inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#fffdf9]/90 hover:bg-[#ffe89e] text-xs font-black text-[#6b5951] hover:text-[#3a2d28] cursor-pointer transition"
+      class="star-nav-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
       title="开发者测试选项"
     >
-      <Wrench class="w-3.5 h-3.5 text-[#ff6b4a]" />
+      <Wrench class="w-3.5 h-3.5 text-[#fec195]" />
       <span>开发者</span>
     </button>
   </div>

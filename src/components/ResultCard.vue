@@ -14,7 +14,7 @@ const props = defineProps({
 
 const emit = defineEmits(['again', 'home', 'go-gacha', 'go-leaderboard', 'go-wrong-book'])
 
-const submitMode = ref(null) // null | 'local' | 'cloud'
+const submitMode = ref(null)
 const localSubmitted = ref(false)
 const cloudSubmitted = ref(false)
 
@@ -41,6 +41,8 @@ const ratio = computed(() =>
   props.result.maxScore ? props.result.score / props.result.maxScore : 0
 )
 
+const accuracyPct = computed(() => Math.round(ratio.value * 100))
+
 const starCount = computed(() => {
   if (ratio.value === 1) return 3
   if (ratio.value >= 0.7) return 2
@@ -63,54 +65,80 @@ onMounted(() => {
 </script>
 
 <template>
-  <section
-    class="anim-pop sb-card max-w-2xl mx-auto rounded-3xl bg-[#fffdf9] p-6 sm:p-10 text-center"
-  >
-    <div class="sb-card-sm inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-[#ffe89e] text-[#3a2d28] mb-3 -rotate-3">
-      <Trophy class="w-10 h-10 text-[#ff6b4a] stroke-[2.4]" />
+  <section class="anim-pop star-card max-w-2xl mx-auto p-6 sm:p-9 text-center">
+    <div class="inline-flex items-center justify-center w-18 h-18 rounded-2xl bg-[#fec195]/20 border border-[#fec195]/40 mb-3">
+      <Trophy class="w-9 h-9 text-[#fec195] stroke-[2.2]" />
     </div>
 
-    <p class="text-sm font-extrabold text-[#6b5951] m-0">{{ contextLabel }}</p>
-    <h1 class="text-3xl sm:text-5xl font-black text-[#3a2d28] mt-1 mb-3">本关完成！</h1>
+    <p class="text-xs sm:text-sm font-bold star-muted m-0">{{ contextLabel }}</p>
+    <h1 class="text-3xl sm:text-4xl font-extrabold star-text mt-1 mb-3">本关完成！</h1>
 
     <!-- 星星评定 -->
-    <div class="flex items-center justify-center gap-2.5 mb-4" aria-hidden="true">
+    <div class="flex items-center justify-center gap-2.5 mb-5" aria-hidden="true">
       <Star
         v-for="n in 3"
         :key="n"
-        class="w-10 h-10 transition-transform"
+        class="w-9 h-9 transition-transform"
         :class="
           n <= starCount
-            ? 'text-[#3a2d28] fill-[#ffd23f] scale-110'
-            : 'text-[#d4c8b4] fill-[#f4ebd9]'
+            ? 'text-[#f59e0b] fill-[#ffd43b] scale-110 drop-shadow-[0_0_8px_rgba(255,212,59,0.45)]'
+            : 'star-muted opacity-25'
         "
       />
     </div>
 
-    <p class="inline-block px-6 py-2 rounded-2xl bg-[#c9f2dc] border-2 border-[#3a2d28] shadow-[3px_3px_0_#3a2d28] text-2xl sm:text-4xl font-black text-[#3a2d28] my-2">
-      总分 {{ result.score }} / {{ result.maxScore }} 分
-    </p>
+    <!-- Uiverse tiny-emu-37 得分与奖励双卡 -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left mb-5">
+      <div class="uiverse-stat-card">
+        <div class="uiverse-stat-title">
+          <span class="uiverse-stat-badge">
+            <Trophy class="w-3.5 h-3.5" />
+          </span>
+          <p class="uiverse-stat-title-text">本局闯关得分</p>
+          <p class="uiverse-stat-percent">
+            <span>正确率 {{ accuracyPct }}%</span>
+          </p>
+        </div>
+        <div class="uiverse-stat-data">
+          <p class="uiverse-stat-value">{{ result.score }} / {{ result.maxScore }} 分</p>
+          <div class="uiverse-stat-range">
+            <div class="uiverse-stat-fill" :style="{ transform: `scaleX(${ratio})` }"></div>
+          </div>
+        </div>
+      </div>
 
-    <!-- 本关获得的星星奖励 -->
-    <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
-      <span class="sb-card-sm inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#ffe89e] text-sm font-black text-[#3a2d28]">
-        <Star class="w-4 h-4 fill-[#ffd23f] text-[#3a2d28]" />
-        获得 +{{ result.yellowEarned }} 颗黄星
-      </span>
-
-      <span
-        v-if="result.rainbowEarned > 0"
-        class="sb-card-sm inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#ffd6e8] via-[#ffe89e] to-[#c8e7ff] text-sm font-black text-[#3a2d28]"
-      >
-        <Sparkles class="w-4 h-4 text-[#ff4d8d]" />
-        满分奖励 +{{ result.rainbowEarned }} 颗彩星！
-      </span>
+      <div class="uiverse-stat-card is-upload">
+        <div class="uiverse-stat-title">
+          <span class="uiverse-stat-badge">
+            <Sparkles class="w-3.5 h-3.5" />
+          </span>
+          <p class="uiverse-stat-title-text">通关星光奖励</p>
+          <p class="uiverse-stat-percent">
+            <span>{{ result.rainbowEarned > 0 ? `+${result.rainbowEarned} 彩星` : '星光入账' }}</span>
+          </p>
+        </div>
+        <div class="uiverse-stat-data">
+          <p class="uiverse-stat-value">
+            +{{ result.yellowEarned }} 黄星<template v-if="result.rainbowEarned > 0"> · +{{ result.rainbowEarned }} 彩星</template>
+          </p>
+          <div class="uiverse-stat-range">
+            <div
+              class="uiverse-stat-fill"
+              :style="{ transform: `scaleX(${result.rainbowEarned > 0 ? 1 : Math.max(0.35, ratio)})` }"
+            ></div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- 错词回顾或满分表扬 -->
     <div
-      class="mt-5 p-4 rounded-2xl border-2 border-[#3a2d28] text-sm sm:text-base font-extrabold text-[#3a2d28]"
-      :class="result.missedWords.length ? 'bg-[#ffdcd4]' : 'bg-[#fff6d6]'"
+      class="p-4 rounded-2xl border text-sm font-bold"
+      :style="
+        result.missedWords.length
+          ? 'background: var(--star-danger-soft); border-color: rgba(239, 68, 68, 0.3); color: var(--star-text);'
+          : 'background: var(--star-emerald-soft); border-color: rgba(16, 185, 129, 0.3); color: var(--star-emerald-text);'
+      "
     >
       <template v-if="result.missedWords.length">
         <p class="m-0 mb-2.5">已自动收录进错词本，再练一练这些单词：</p>
@@ -118,7 +146,7 @@ onMounted(() => {
           <span
             v-for="word in result.missedWords"
             :key="word"
-            class="px-3 py-1 rounded-full bg-[#fffdf9] border-2 border-[#3a2d28] text-[#3a2d28] font-black shadow-[2px_2px_0_#3a2d28]"
+            class="px-3 py-1 rounded-full star-surface-2 star-text font-extrabold text-xs sm:text-sm"
           >
             {{ word }}
           </span>
@@ -127,13 +155,13 @@ onMounted(() => {
           <button
             type="button"
             @click="playTap(); emit('go-wrong-book')"
-            class="sb-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#fffdf9] hover:bg-[#ffe89e] text-xs font-black text-[#3a2d28] cursor-pointer"
+            class="star-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
           >
-            <span>打开绘本错词本 · 看图听音巩固 →</span>
+            <span>打开错词本 · 看图听音巩固 →</span>
           </button>
         </div>
       </template>
-      <p v-else class="m-0">太棒了！这一关的单词全部一次答对。</p>
+      <p v-else class="m-0">太棒了！这一关的单词全部一次答对 ✨</p>
     </div>
 
     <!-- 成绩提交到排行榜（本地 / 云端） -->
@@ -141,30 +169,22 @@ onMounted(() => {
       <button
         type="button"
         @click="openSubmit('local')"
-        class="sb-btn inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm sm:text-base font-black cursor-pointer"
-        :class="
-          localSubmitted
-            ? 'bg-[#c9f2dc] text-[#3a2d28]'
-            : 'bg-[#fff6d6] hover:bg-[#ffe89e] text-[#3a2d28]'
-        "
+        class="star-btn-ghost inline-flex items-center justify-center gap-2 px-4 py-3 text-sm"
+        :class="localSubmitted ? 'border-[#10B981]/50 text-[#10B981]' : ''"
       >
-        <CheckCircle2 v-if="localSubmitted" class="w-4 h-4 text-[#2d8a5b]" />
-        <Trophy v-else class="w-4 h-4 text-[#ff6b4a]" />
+        <CheckCircle2 v-if="localSubmitted" class="w-4 h-4 text-[#10B981]" />
+        <Trophy v-else class="w-4 h-4 text-[#fec195]" />
         <span>{{ localSubmitted ? '已提交本地 · 查看排行' : '提交成绩到本地排行榜' }}</span>
       </button>
 
       <button
         type="button"
         @click="openSubmit('cloud')"
-        class="sb-btn inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm sm:text-base font-black cursor-pointer"
-        :class="
-          cloudSubmitted
-            ? 'bg-[#c9f2dc] text-[#3a2d28]'
-            : 'bg-[#d8eeff] hover:bg-[#bfe3ff] text-[#3a2d28]'
-        "
+        class="star-btn-ghost inline-flex items-center justify-center gap-2 px-4 py-3 text-sm"
+        :class="cloudSubmitted ? 'border-[#10B981]/50 text-[#10B981]' : ''"
       >
-        <CheckCircle2 v-if="cloudSubmitted" class="w-4 h-4 text-[#2d8a5b]" />
-        <CloudUpload v-else class="w-4 h-4 text-[#1f5f99]" />
+        <CheckCircle2 v-if="cloudSubmitted" class="w-4 h-4 text-[#10B981]" />
+        <CloudUpload v-else class="w-4 h-4 text-[#6366F1]" />
         <span>{{ cloudSubmitted ? '已上传云端 · 查看排行' : '提交成绩到云端排行榜' }}</span>
       </button>
     </div>
@@ -172,33 +192,32 @@ onMounted(() => {
     <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
       <button
         type="button"
-        @click="playConfirm(); emit('go-gacha')"
-        class="sb-btn inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#ffe89e] hover:bg-[#ffdf7a] text-[#3a2d28] font-black text-base cursor-pointer"
-      >
-        <Sparkles class="w-5 h-5 text-[#ff6b4a]" />
-        <span>去抽塔罗牌</span>
-      </button>
-
-      <button
-        type="button"
         @click="playConfirm(); emit('again')"
-        class="sb-btn inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#ff6b4a] hover:bg-[#ff7d60] text-[#fffdf9] font-black text-base cursor-pointer"
+        class="star-btn inline-flex items-center gap-2 px-6 py-3.5 text-base"
       >
-        <RotateCcw class="w-5 h-5 stroke-[2.5]" />
+        <RotateCcw class="w-4 h-4 stroke-[2.5]" />
         <span>再玩一关</span>
       </button>
 
       <button
         type="button"
-        @click="playTap(); emit('home')"
-        class="sb-btn inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#fffbf2] hover:bg-[#fff3c4] text-[#3a2d28] font-black text-base cursor-pointer"
+        @click="playConfirm(); emit('go-gacha')"
+        class="star-btn-indigo inline-flex items-center gap-2 px-6 py-3.5 text-base"
       >
-        <Home class="w-5 h-5 stroke-[2.5]" />
+        <Sparkles class="w-4 h-4" />
+        <span>去抽塔罗牌</span>
+      </button>
+
+      <button
+        type="button"
+        @click="playTap(); emit('home')"
+        class="star-btn-ghost inline-flex items-center gap-2 px-6 py-3.5 text-base"
+      >
+        <Home class="w-4 h-4 stroke-[2.3]" />
         <span>重新选关</span>
       </button>
     </div>
 
-    <!-- 提交成绩填名选头像弹窗 -->
     <SubmitScoreModal
       v-if="submitMode"
       :mode="submitMode"

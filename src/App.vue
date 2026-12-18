@@ -33,6 +33,9 @@ const seriesId = ref('sl')
 /** 当前书架选中的课本索引 */
 const bookIndex = ref(0)
 
+/** 是否已确认选定某本课本（false：书架占满上方；true：书架左滑收起，右侧选单元放大聚焦） */
+const bookConfirmed = ref(false)
+
 const currentSeries = computed(
   () => BOOK_SERIES.find(s => s.id === seriesId.value) || BOOK_SERIES[0]
 )
@@ -98,7 +101,14 @@ function openTopic(topic) {
 
 function backToBooks() {
   activeTopic.value = null
+  bookConfirmed.value = false
   selectedUnit.value = currentBook.value.units[0]
+  screen.value = 'setup'
+}
+
+function goHomeReset() {
+  activeTopic.value = null
+  bookConfirmed.value = false
   screen.value = 'setup'
 }
 
@@ -169,7 +179,7 @@ function skipQuizPerfect() {
 
     <AppHeader
       :active-screen="screen"
-      @go-home="screen = 'setup'"
+      @go-home="goHomeReset"
       @go-gacha="screen = 'gacha'"
       @go-collection="screen = 'collection'"
       @go-leaderboard="openLeaderboard('local')"
@@ -181,46 +191,68 @@ function skipQuizPerfect() {
       <Transition name="view-fade" mode="out-in">
         <!-- 首页：课本选关 / 专项选关 -->
         <div v-if="screen === 'setup'" key="setup">
-          <!-- 课本模式：左侧书架 + 右侧单元 -->
-          <div
-            v-if="!activeTopic"
-            class="grid gap-5 grid-cols-1 lg:grid-cols-[1.02fr_1fr] items-stretch"
-          >
-            <BookShelf
-              :series-list="BOOK_SERIES"
-              v-model:seriesId="seriesId"
-              :series-prefix="currentSeries.prefix"
-              :books="currentBooks"
-              v-model:activeIndex="bookIndex"
-              @open-cloud-hub="screen = 'cloudhub'"
-            />
+          <!-- 课本模式：纯 GPU 左滑聚焦切屏（展开选书 / 左侧窄条 + 右侧放大选单元） -->
+          <Transition v-if="!activeTopic" name="shelf-stage" mode="out-in">
+            <div v-if="!bookConfirmed" key="shelf-full" class="w-full">
+              <BookShelf
+                :series-list="BOOK_SERIES"
+                v-model:seriesId="seriesId"
+                :series-prefix="currentSeries.prefix"
+                :books="currentBooks"
+                v-model:activeIndex="bookIndex"
+                :collapsed="false"
+                @confirm="bookConfirmed = true"
+                @open-cloud-hub="screen = 'cloudhub'"
+              />
+            </div>
 
-            <UnitPanel
-              :units="currentBook.units"
-              :full-book-unit="currentBook.fullBookUnit"
-              :selected-unit="selectedUnit"
-              :is-topic-mode="false"
-              v-model:difficulty="difficulty"
-              @select-unit="selectedUnit = $event"
-              @start="startQuiz"
-            />
-          </div>
+            <div
+              v-else
+              key="shelf-focused"
+              class="flex flex-col lg:flex-row gap-5 items-stretch"
+            >
+              <div class="w-full lg:w-[216px] shrink-0 min-w-0">
+                <BookShelf
+                  :series-list="BOOK_SERIES"
+                  v-model:seriesId="seriesId"
+                  :series-prefix="currentSeries.prefix"
+                  :books="currentBooks"
+                  v-model:activeIndex="bookIndex"
+                  :collapsed="true"
+                  @expand="bookConfirmed = false"
+                  @open-cloud-hub="screen = 'cloudhub'"
+                />
+              </div>
+
+              <div class="flex-1 min-w-0">
+                <UnitPanel
+                  :units="currentBook.units"
+                  :full-book-unit="currentBook.fullBookUnit"
+                  :selected-unit="selectedUnit"
+                  :is-topic-mode="false"
+                  v-model:difficulty="difficulty"
+                  @select-unit="selectedUnit = $event"
+                  @start="startQuiz"
+                />
+              </div>
+            </div>
+          </Transition>
 
           <!-- 专项模式：左侧窄列表 + 右侧宽敞主舞台 -->
           <div
             v-else
-            class="grid gap-5 grid-cols-1 lg:grid-cols-[220px_1fr] items-start"
+            class="grid gap-5 grid-cols-1 lg:grid-cols-[232px_minmax(0,1fr)] items-start"
           >
             <aside
-              class="sb-card rounded-3xl bg-[#ffe89e] p-3.5"
+              class="star-card p-3.5"
               aria-label="专项列表"
             >
               <button
                 type="button"
                 @click="playTap(); backToBooks()"
-                class="sb-btn w-full mb-3 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#fffdf9] hover:bg-[#fff3c4] text-xs font-black text-[#3a2d28] cursor-pointer"
+                class="star-btn-ghost w-full mb-3 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs"
               >
-                <ArrowLeft class="w-3.5 h-3.5 stroke-[2.5]" />
+                <ArrowLeft class="w-3.5 h-3.5 stroke-[2.4]" />
                 <span>返回课本</span>
               </button>
 
@@ -231,19 +263,17 @@ function skipQuizPerfect() {
                   type="button"
                   :aria-pressed="String(topic.name === activeTopic.name)"
                   @click="playBubble(); openTopic(topic)"
-                  class="shrink-0 lg:w-full flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-left cursor-pointer transition-all border-2"
-                  :class="
-                    topic.name === activeTopic.name
-                      ? 'bg-[#fffdf9] border-[#3a2d28] shadow-[3px_3px_0_#3a2d28] font-black text-[#3a2d28]'
-                      : 'bg-transparent border-transparent hover:bg-[#fffdf9]/60 font-bold text-[#5d4c45]'
-                  "
+                  class="star-opt shrink-0 lg:w-full flex items-center gap-2.5 px-3 py-2 text-left"
+                  :class="topic.name === activeTopic.name ? 'is-selected font-extrabold' : 'font-semibold'"
                 >
-                  <img
-                    :src="topicCover(topic)"
-                    alt=""
-                    class="w-7 h-7 object-contain shrink-0"
-                  />
-                  <span class="text-sm sm:text-base whitespace-nowrap">{{ topic.name }}</span>
+                  <span class="star-art-box w-8 h-8 flex items-center justify-center shrink-0 p-1">
+                    <img
+                      :src="topicCover(topic)"
+                      alt=""
+                      class="w-full h-full object-contain"
+                    />
+                  </span>
+                  <span class="text-sm whitespace-nowrap">{{ topic.name }}</span>
                 </button>
               </nav>
             </aside>
@@ -257,9 +287,9 @@ function skipQuizPerfect() {
             />
           </div>
 
-          <!-- 底部统一 5 大专项入口（仅课本模式展示） -->
+          <!-- 底部统一 6 大专项入口（仅展开书架时展示，进入选单元后自动隐藏避免分心） -->
           <TopicSection
-            v-if="!activeTopic"
+            v-if="!activeTopic && !bookConfirmed"
             :topics="ALL_TOPICS"
             @select-topic="openTopic"
           />

@@ -13,18 +13,11 @@ import { toastState } from '../utils/toast.js'
       <div
         v-for="item in toastState.items"
         :key="item.id"
-        class="pointer-events-auto sb-card-sm inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-xs sm:text-sm font-black text-[#3a2d28] max-w-full"
-        :class="
-          item.type === 'success'
-            ? 'bg-[#c9f2dc]'
-            : item.type === 'warn'
-              ? 'bg-[#ffdcd4]'
-              : 'bg-[#ffe89e]'
-        "
+        class="pointer-events-auto star-toast inline-flex items-center gap-2 max-w-full"
       >
-        <CheckCircle2 v-if="item.type === 'success'" class="w-4 h-4 shrink-0 text-[#217a4d]" />
-        <AlertTriangle v-else-if="item.type === 'warn'" class="w-4 h-4 shrink-0 text-[#d94832]" />
-        <Info v-else class="w-4 h-4 shrink-0 text-[#b45309]" />
+        <CheckCircle2 v-if="item.type === 'success'" class="w-4 h-4 shrink-0 text-[#34D399]" />
+        <AlertTriangle v-else-if="item.type === 'warn'" class="w-4 h-4 shrink-0 text-[#f87171]" />
+        <Info v-else class="w-4 h-4 shrink-0 text-[#fec195]" />
         <span class="truncate">{{ item.message }}</span>
       </div>
     </TransitionGroup>

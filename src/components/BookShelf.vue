@@ -1,42 +1,51 @@
 <script setup>
-import { ref, watch } from 'vue'
-import { Swiper, SwiperSlide } from 'swiper/vue'
-import { EffectCoverflow, Keyboard } from 'swiper/modules'
-import { ChevronLeft, ChevronRight, Cloud, Sparkles } from 'lucide-vue-next'
-import { playPageFlip, playTap } from '../utils/sound.js'
-import 'swiper/css'
-import 'swiper/css/effect-coverflow'
+import { computed, nextTick, ref, watch } from 'vue'
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Cloud, PanelLeftOpen } from 'lucide-vue-next'
+import { playConfirm, playPageFlip, playTap } from '../utils/sound.js'
 
 const props = defineProps({
   seriesList: { type: Array, required: true },
   seriesId: { type: String, required: true },
   seriesPrefix: { type: String, default: '' },
   books: { type: Array, required: true },
-  activeIndex: { type: Number, required: true }
+  activeIndex: { type: Number, required: true },
+  collapsed: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['update:activeIndex', 'update:seriesId', 'open-cloud-hub'])
+const emit = defineEmits(['update:activeIndex', 'update:seriesId', 'open-cloud-hub', 'confirm', 'expand'])
 
-const modules = [EffectCoverflow, Keyboard]
-const swiperRef = ref(null)
+const trackRef = ref(null)
+const cardRefs = ref([])
 
-function onSwiper(swiper) {
-  swiperRef.value = swiper
-}
+const currentBookWordCount = computed(() => {
+  const b = props.books[props.activeIndex]
+  return b?.fullBookUnit?.words?.length || b?.units?.reduce((n, u) => n + u.words.length, 0) || 0
+})
 
-function onSlideChange(swiper) {
-  if (swiper.activeIndex !== props.activeIndex) {
-    playPageFlip()
-    emit('update:activeIndex', swiper.activeIndex)
+const currentSeriesLabel = computed(
+  () => props.seriesList.find(s => s.id === props.seriesId)?.label || '教材'
+)
+
+function scrollBookIntoView(idx) {
+  const el = cardRefs.value[idx]
+  if (el && trackRef.value) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
   }
 }
 
 watch(
+  () => props.seriesId,
+  async () => {
+    await nextTick()
+    if (trackRef.value) trackRef.value.scrollLeft = 0
+  }
+)
+
+watch(
   () => props.activeIndex,
-  idx => {
-    if (swiperRef.value && swiperRef.value.activeIndex !== idx) {
-      swiperRef.value.slideTo(idx)
-    }
+  async idx => {
+    await nextTick()
+    scrollBookIntoView(idx)
   }
 )
 
@@ -44,7 +53,19 @@ function selectBook(idx) {
   if (idx !== props.activeIndex) {
     playPageFlip()
     emit('update:activeIndex', idx)
+  } else {
+    confirmCurrentBook()
   }
+}
+
+function confirmCurrentBook() {
+  playConfirm()
+  emit('confirm')
+}
+
+function expandShelf() {
+  playTap()
+  emit('expand')
 }
 
 function prevBook() {
@@ -59,124 +80,164 @@ function nextBook() {
 </script>
 
 <template>
-  <section
-    class="sb-card relative overflow-hidden rounded-3xl bg-[#ffe89e] p-5 sm:p-7 flex flex-col justify-between"
-    aria-label="选择教材"
+  <!-- 收起态（确认选书后左滑停靠在最左侧，只留一点点让注意力聚焦右侧选单元） -->
+  <aside
+    v-if="collapsed"
+    class="star-card min-w-0 p-3.5 sm:p-4 flex flex-row lg:flex-col items-center lg:items-stretch justify-between gap-3.5 h-full"
+    aria-label="当前已选教材"
   >
-    <!-- 顶部手账装饰条纹 -->
-    <div
-      class="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-[#ffd56b]/70 border-2 border-dashed border-[#3a2d28]/15"
-      aria-hidden="true"
-    />
-
-    <!-- 顶栏标题与计数 -->
-    <div class="relative z-10 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="w-8 h-8 rounded-xl bg-[#fffdf9] border-2 border-[#3a2d28] flex items-center justify-center">
-          <Sparkles class="w-4 h-4 text-[#ff6b4a]" />
-        </span>
-        <h1 class="text-xl sm:text-2xl font-black text-[#3a2d28] tracking-tight m-0">
-          我的英语书架
-        </h1>
-      </div>
-      <span
-        class="sb-card-sm px-3 py-1 rounded-full bg-[#fffdf9] text-xs sm:text-sm font-black text-[#3a2d28]"
-      >
-        {{ activeIndex + 1 }} / {{ books.length }}
-      </span>
-    </div>
-
-    <!-- 早教启蒙与三端同步亮点徽章条 -->
-    <div class="relative z-10 mt-2.5 flex justify-center">
+    <div class="flex lg:flex-col items-center gap-3 min-w-0 flex-1 lg:flex-initial">
+      <!-- 已选课本小封面（点击可展开书架换书） -->
       <button
         type="button"
-        @click="playTap(); emit('open-cloud-hub')"
-        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fffdf9]/90 hover:bg-[#fffdf9] border-[1.5px] border-[#3a2d28] text-[11px] sm:text-xs font-extrabold text-[#5d4c45] cursor-pointer shadow-[2px_2px_0_#3a2d28] transition"
+        @click="expandShelf"
+        title="点击展开完整书架更换课本"
+        class="group relative w-14 sm:w-16 lg:w-full lg:max-w-[138px] aspect-[0.72] p-1.5 rounded-2xl bg-[#f8fafc] ring-2 ring-[#fec195] shadow-md cursor-pointer transition-transform hover:scale-[1.03] active:scale-95 shrink-0"
       >
-        <Cloud class="w-3.5 h-3.5 text-[#ff6b4a] shrink-0" />
-        <span>一二年级早教启蒙 · Web / 安卓 / 小程序三端同步</span>
+        <img
+          :src="books[activeIndex].cover"
+          :alt="books[activeIndex].title + '英语教材封面'"
+          draggable="false"
+          class="w-full h-full object-contain rounded-xl select-none"
+        />
       </button>
+
+      <div class="min-w-0 text-left lg:text-center lg:w-full">
+        <span class="ver-tag !text-[10.5px] !py-0.5 !px-2 mb-1">
+          {{ currentSeriesLabel }}
+        </span>
+        <p class="text-sm sm:text-base font-extrabold star-text m-0 truncate">
+          {{ books[activeIndex].title }}
+        </p>
+        <p class="text-[11px] font-semibold star-muted mt-0.5 mb-0 tabular-nums">
+          共 {{ currentBookWordCount }} 词 · {{ activeIndex + 1 }} / {{ books.length }}
+        </p>
+      </div>
     </div>
 
-    <!-- 教材版本切换胶囊（人教新起点 / 人教 PEP） -->
-    <div class="relative z-10 mt-3 flex justify-center">
-      <div class="inline-flex p-1 rounded-2xl bg-[#fffdf9]/85 border-2 border-[#3a2d28] shadow-[2px_2px_0_#3a2d28]">
+    <!-- 快捷上下切书 + 展开完整书架按钮 -->
+    <div class="flex lg:flex-col items-center gap-2 shrink-0 lg:w-full">
+      <div class="hidden sm:flex items-center justify-center gap-1.5 lg:w-full">
+        <button
+          type="button"
+          @click="prevBook"
+          :disabled="activeIndex === 0"
+          aria-label="上一本"
+          title="上一本课本"
+          class="icon-btn small lg:flex-1"
+        >
+          <ChevronLeft class="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          @click="nextBook"
+          :disabled="activeIndex === books.length - 1"
+          aria-label="下一本"
+          title="下一本课本"
+          class="icon-btn small lg:flex-1"
+        >
+          <ChevronRight class="w-4 h-4" />
+        </button>
+      </div>
+
+      <button
+        type="button"
+        @click="expandShelf"
+        class="star-btn-ghost lg:w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap"
+      >
+        <PanelLeftOpen class="w-3.5 h-3.5 text-[#fec195] shrink-0" />
+        <span>换一本书</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 展开态（初始占满整个上方舞台，专注挑课本） -->
+  <section
+    v-else
+    class="star-card min-w-0 p-5 sm:p-7 flex flex-col justify-between gap-5"
+    aria-label="选择教材"
+  >
+    <!-- 顶栏：书架标题 + 教材版本切换 -->
+    <div class="flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-8 h-8 rounded-xl bg-[#fec195]/20 border border-[#fec195]/40 flex items-center justify-center shrink-0">
+          <BookOpen class="w-4 h-4 text-[#fec195]" />
+        </span>
+        <h1 class="text-lg sm:text-xl font-extrabold star-text tracking-tight m-0 whitespace-nowrap">
+          我的英语书架
+        </h1>
+        <span class="ver-tag tabular-nums shrink-0">{{ activeIndex + 1 }} / {{ books.length }}</span>
+      </div>
+
+      <!-- 教材版本切换胶囊（人教新起点 / 人教 PEP） -->
+      <div class="star-seg shrink-0">
         <button
           v-for="s in seriesList"
           :key="s.id"
           type="button"
           @click="playTap(); emit('update:seriesId', s.id)"
-          class="px-3.5 py-1 rounded-xl text-xs sm:text-sm font-black cursor-pointer border-0 transition-all"
-          :class="
-            s.id === seriesId
-              ? 'bg-[#ff6b4a] text-[#fffdf9] shadow-[2px_2px_0_#3a2d28]'
-              : 'bg-transparent text-[#6b5951] hover:text-[#3a2d28]'
-          "
+          class="star-seg-btn px-3.5 py-1.5 text-xs sm:text-sm whitespace-nowrap"
+          :class="{ 'is-active': s.id === seriesId }"
         >
           {{ s.label }}
         </button>
       </div>
     </div>
 
-    <!-- 中间 3D 滑动书架（Swiper Coverflow） -->
-    <div class="relative z-10 my-3 sm:my-5 flex items-center gap-2 sm:gap-3">
+    <!-- 中间左对齐零卡顿书架（两个版本第一本均稳稳停靠最左侧，点选即切换、再点确认） -->
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
       <button
         type="button"
         @click="prevBook"
         :disabled="activeIndex === 0"
         aria-label="上一本"
-        class="sb-btn shrink-0 w-11 h-11 rounded-full bg-[#fffdf9] text-[#3a2d28] flex items-center justify-center cursor-pointer"
+        class="icon-btn shrink-0"
       >
-        <ChevronLeft class="w-6 h-6 stroke-[2.5]" />
+        <ChevronLeft class="w-5 h-5" />
       </button>
 
-      <div class="min-w-0 flex-1 overflow-hidden">
-        <Swiper
-          :key="seriesId"
-          :modules="modules"
-          effect="coverflow"
-          :grab-cursor="true"
-          :centered-slides="true"
-          slides-per-view="auto"
-          :initial-slide="activeIndex"
-          :keyboard="{ enabled: true }"
-          :coverflow-effect="{
-            rotate: 12,
-            stretch: 0,
-            depth: 100,
-            modifier: 1.2,
-            slideShadows: false
-          }"
-          class="book-swiper py-4!"
-          @swiper="onSwiper"
-          @slide-change="onSlideChange"
+      <div
+        ref="trackRef"
+        class="no-scrollbar min-w-0 flex-1 flex items-end justify-start gap-3.5 sm:gap-4 overflow-x-auto py-3 px-1.5"
+      >
+        <button
+          v-for="(book, i) in books"
+          :key="seriesId + '-' + book.title"
+          :ref="el => { cardRefs[i] = el }"
+          type="button"
+          :aria-label="i === activeIndex ? `确认选择 ${book.title}` : book.title"
+          :aria-pressed="String(i === activeIndex)"
+          @click="selectBook(i)"
+          class="group shrink-0 w-[124px] sm:w-[144px] flex flex-col items-center gap-2 bg-transparent border-0 p-0 cursor-pointer transition-transform duration-200"
+          :class="i === activeIndex ? '-translate-y-1.5' : 'opacity-80 hover:opacity-100 hover:-translate-y-0.5'"
         >
-          <SwiperSlide
-            v-for="(book, i) in books"
-            :key="book.title"
-            class="w-[126px]! sm:w-[154px]!"
+          <div
+            class="w-full aspect-[0.72] p-1.5 rounded-2xl bg-[#f8fafc] transition-transform duration-200"
+            :class="
+              i === activeIndex
+                ? 'ring-2 ring-[#fec195] shadow-[0_12px_22px_rgba(0,0,0,0.2)]'
+                : 'border border-black/10 shadow-sm'
+            "
           >
-            <button
-              type="button"
-              :aria-label="book.title"
-              :aria-pressed="String(i === activeIndex)"
-              @click="selectBook(i)"
-              class="w-full aspect-[0.72] p-1 bg-[#fffdf9] rounded-2xl cursor-pointer transition-all duration-300 border-[2.5px] border-[#3a2d28]"
-              :class="
-                i === activeIndex
-                  ? 'scale-100 opacity-100 -rotate-2 shadow-[5px_5px_0_#3a2d28]'
-                  : 'scale-90 opacity-75 hover:opacity-95 rotate-2 shadow-[2px_2px_0_#3a2d28]'
-              "
-            >
-              <img
-                :src="book.cover"
-                :alt="book.title + '英语教材封面'"
-                draggable="false"
-                class="w-full h-full object-contain rounded-xl select-none pointer-events-none"
-              />
-            </button>
-          </SwiperSlide>
-        </Swiper>
+            <img
+              :src="book.cover"
+              :alt="book.title + '英语教材封面'"
+              draggable="false"
+              decoding="async"
+              class="w-full h-full object-contain rounded-xl select-none pointer-events-none"
+            />
+          </div>
+          <span
+            class="text-xs font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap"
+            :style="
+              i === activeIndex
+                ? 'background: #fec195; color: #181818;'
+                : 'color: var(--star-muted);'
+            "
+          >
+            {{ book.title }}
+          </span>
+        </button>
       </div>
 
       <button
@@ -184,20 +245,43 @@ function nextBook() {
         @click="nextBook"
         :disabled="activeIndex === books.length - 1"
         aria-label="下一本"
-        class="sb-btn shrink-0 w-11 h-11 rounded-full bg-[#fffdf9] text-[#3a2d28] flex items-center justify-center cursor-pointer"
+        class="icon-btn shrink-0"
       >
-        <ChevronRight class="w-6 h-6 stroke-[2.5]" />
+        <ChevronRight class="w-5 h-5" />
       </button>
     </div>
 
-    <!-- 底部当前教材名 + 书架木条视觉 -->
-    <div class="relative z-10 text-center bg-[#fffdf9] border-2 border-[#3a2d28] rounded-2xl px-4 py-2.5 shadow-[3px_3px_0_#3a2d28]">
-      <p class="text-base sm:text-lg font-black text-[#3a2d28] m-0" aria-live="polite">
-        {{ seriesPrefix }}{{ books[activeIndex].title }}
-      </p>
-      <p class="text-xs font-bold text-[#78655c] mt-0.5 mb-0">
-        左右滑动封面或点击箭头切换课本
-      </p>
+    <!-- 底部节点条：当前教材信息 + 确认选书主按钮 -->
+    <div class="node-bar flex-wrap sm:flex-nowrap">
+      <div class="min-w-0 flex-1">
+        <p class="text-base sm:text-lg font-extrabold star-text m-0 truncate" aria-live="polite">
+          {{ seriesPrefix }}{{ books[activeIndex].title }}
+        </p>
+        <p class="text-xs font-semibold star-muted mt-0.5 mb-0 truncate">
+          本册共 {{ currentBookWordCount }} 词 · 点击已选中封面或右侧按钮进入选单元
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+        <button
+          type="button"
+          @click="playTap(); emit('open-cloud-hub')"
+          class="star-btn-ghost inline-flex items-center gap-1.5 px-3 py-2.5 text-xs whitespace-nowrap"
+          title="进入三端云同步与学情看板"
+        >
+          <Cloud class="w-3.5 h-3.5 text-[#10B981]" />
+          <span>云同步</span>
+        </button>
+
+        <button
+          type="button"
+          @click="confirmCurrentBook"
+          class="star-btn inline-flex items-center justify-center gap-1.5 px-5 sm:px-6 py-2.5 text-sm sm:text-base whitespace-nowrap"
+        >
+          <span>选这本 · 挑单元</span>
+          <ArrowRight class="w-4 h-4 stroke-[2.5]" />
+        </button>
+      </div>
     </div>
   </section>
 </template>

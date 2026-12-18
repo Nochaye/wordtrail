@@ -1,24 +1,30 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import {
-  Activity,
   ArrowLeft,
   Cloud,
-  Database,
   Download,
+  Eye,
+  EyeOff,
+  Flame,
   Laptop,
+  LogIn,
   LogOut,
   MessageCircle,
   RefreshCw,
-  ShieldCheck,
+  Server,
   Smartphone,
   Sparkles,
   Star,
   UserCheck,
-  Volume2
+  Volume2,
+  X
 } from 'lucide-vue-next'
 import {
   authState,
+  serverConfig,
+  setServerOrigin,
+  getActiveServerDisplay,
   detectCurrentPlatform,
   loginCloud,
   logoutCloud,
@@ -35,6 +41,7 @@ import { localRankEntries } from '../utils/leaderboard.js'
 import { speakWord } from '../utils/quiz.js'
 import { playTap, playConfirm } from '../utils/sound.js'
 import { pushToast } from '../utils/toast.js'
+import StarMascotCat from './StarMascotCat.vue'
 
 const emit = defineEmits(['back', 'go-wrong-book'])
 
@@ -42,50 +49,127 @@ const currentPlatform = detectCurrentPlatform()
 const overview = ref(buildOfflineOverviewFallback())
 const loadingOverview = ref(false)
 const syncingAll = ref(false)
-const loggingInRole = ref('')
 const exporting = ref(false)
+
+/** 账号登录 / 注册与云服务器配置弹窗 */
+const showAuthModal = ref(false)
+const authMode = ref('login') // 'login' | 'register'
+const showPassword = ref(false)
+const submittingAuth = ref(false)
+const formUsername = ref('')
+const formPassword = ref('')
+const formNickname = ref('')
+const formGrade = ref('一年级（2）班')
+const formServerOrigin = ref(serverConfig.customOrigin)
+const showServerField = ref(false)
 
 const ownedTarotCount = computed(
   () => TAROT_CARDS.filter(c => (rewardStore.collection[c.id] || 0) > 0).length
 )
+
+const activeServerLabel = computed(() => getActiveServerDisplay())
 
 const maxWrongBar = computed(() => {
   const list = overview.value?.topWrongWords || []
   return Math.max(1, ...list.map(i => Number(i.wrongCount) || 1))
 })
 
-const platformCards = computed(() => [
-  {
+const PLATFORM_MAP = {
+  WEB: {
     key: 'WEB',
-    title: 'Web 网页大屏端',
-    badge: currentPlatform === 'WEB' ? '当前在线' : '跨端互通',
-    active: currentPlatform === 'WEB',
-    tech: 'Vue 3 + Vite 6 + Tailwind v4',
-    desc: '教室智慧黑板与家庭电脑大屏互动，支持美式发音合成与教师教研看板。',
-    bg: 'bg-[#fff6d6]',
+    title: 'Web 网页端',
+    badge: '当前设备在线',
+    tech: 'Vue 3 + Vite 6 + Tailwind CSS · Spring Boot 3 API',
+    desc: '电脑浏览器与教室大屏直接访问，支持标准美式发音、实时云端同步、成绩排行与教研数据导出。',
+    iconColor: '#fec195',
+    iconBg: 'var(--star-peach-soft)',
     icon: Laptop
   },
-  {
+  ANDROID: {
     key: 'ANDROID',
-    title: 'Android 平板/手机端',
-    badge: currentPlatform === 'ANDROID' ? '当前在线' : 'Capacitor 原生 APK',
-    active: currentPlatform === 'ANDROID',
-    tech: 'Capacitor 8 原生封装 · 离线可用',
-    desc: '儿童护眼学习平板与家长手机原生安装，内置全量 SVG 绘本插画零流量秒开。',
-    bg: 'bg-[#d5f5e3]',
+    title: 'Android 客户端',
+    badge: '当前设备在线',
+    tech: 'Capacitor 原生封装 · 离线绘本词库 + 云端同步',
+    desc: '平板与手机原生流畅运行，全量 SVG 绘本插画内置本地零流量秒开，联网后自动同步进度至云端服务器。',
+    iconColor: '#10B981',
+    iconBg: 'var(--star-emerald-soft)',
     icon: Smartphone
   },
-  {
+  MINIPROGRAM: {
     key: 'MINIPROGRAM',
     title: '微信小程序端',
-    badge: '跨端共享 API 与轻量适配包',
-    active: currentPlatform === 'MINIPROGRAM',
-    tech: 'miniprogram/ 微信原生双线程架构',
-    desc: '家长微信即点即用，免安装同步查看孩子星星进度、排行榜与一二年级错词本。',
-    bg: 'bg-[#d8eeff]',
+    badge: '当前设备在线',
+    tech: '微信原生轻量端 · 共享 Spring Boot REST API',
+    desc: '微信内即点即用，与网页端、安卓端共用同一账号体系，实时同步星星、塔罗图鉴与错词本。',
+    iconColor: '#6366F1',
+    iconBg: 'var(--star-indigo-soft)',
     icon: MessageCircle
   }
-])
+}
+
+const activePlatformCard = computed(
+  () => PLATFORM_MAP[currentPlatform] || PLATFORM_MAP.WEB
+)
+
+const lastSyncText = computed(() => {
+  if (!authState.lastSyncAt) return '尚未同步'
+  const d = new Date(authState.lastSyncAt)
+  return Number.isNaN(d.getTime()) ? '刚刚' : d.toLocaleTimeString('zh-CN', { hour12: false })
+})
+
+function openAuthModal(mode = 'login', openServer = false) {
+  playTap()
+  authMode.value = mode
+  showServerField.value = openServer || Boolean(serverConfig.customOrigin)
+  formUsername.value = authState.user?.username || ''
+  formPassword.value = ''
+  formNickname.value = authState.user?.nickname || ''
+  formGrade.value = authState.user?.gradeLabel || '一年级（2）班'
+  formServerOrigin.value = serverConfig.customOrigin
+  showAuthModal.value = true
+}
+
+async function handleAuthSubmit() {
+  if (submittingAuth.value) return
+  if (!formUsername.value.trim()) {
+    pushToast('请输入登录账号', 'warn')
+    return
+  }
+  if (!formPassword.value.trim()) {
+    pushToast('请输入密码', 'warn')
+    return
+  }
+  playConfirm()
+  submittingAuth.value = true
+  try {
+    setServerOrigin(formServerOrigin.value)
+    const res = await loginCloud({
+      username: formUsername.value,
+      password: formPassword.value,
+      nickname: authMode.value === 'register' ? formNickname.value : '',
+      gradeLabel: authMode.value === 'register' ? formGrade.value : ''
+    })
+    showAuthModal.value = false
+    await refreshOverview(true)
+    pushToast(
+      res.offline
+        ? `已保存本地账号「${res.user.nickname}」，云端服务器上线后自动同步`
+        : `登录成功！欢迎回来，${res.user.nickname}`,
+      'success'
+    )
+  } catch (err) {
+    pushToast(err?.message || '登录失败，请检查账号或密码', 'warn')
+  } finally {
+    submittingAuth.value = false
+  }
+}
+
+function handleSaveServerOnly() {
+  playConfirm()
+  setServerOrigin(formServerOrigin.value)
+  showAuthModal.value = false
+  refreshOverview(false)
+}
 
 async function refreshOverview(silent = false) {
   loadingOverview.value = true
@@ -103,34 +187,10 @@ async function refreshOverview(silent = false) {
     loadingOverview.value = false
   }
 }
-async function quickLogin(type) {
-  if (loggingInRole.value) return
-  playConfirm()
-  loggingInRole.value = type
-  try {
-    const payload =
-      type === 'teacher'
-        ? { username: 'teacher', password: '123456', nickname: '林老师（低段教研）', gradeLabel: '一、二年级英语教研组' }
-        : { username: 'xiaoman', password: '123456', nickname: '小满同学', gradeLabel: '一年级（2）班' }
-    const res = await loginCloud(payload)
-    await refreshOverview(true)
-    pushToast(
-      res.offline
-        ? `已进入「${res.user.nickname}」离线体验会话（后端启动后自动转云端 JWT）`
-        : `JWT 登录成功！欢迎「${res.user.nickname}」`,
-      'success'
-    )
-  } catch (err) {
-    pushToast(err?.message || '登录失败', 'warn')
-  } finally {
-    loggingInRole.value = ''
-  }
-}
-
 function handleLogout() {
   playTap()
   logoutCloud()
-  pushToast('已退出当前云端会话', 'info')
+  pushToast('已退出登录并清除本地会话', 'info')
 }
 
 async function handleSyncNow() {
@@ -179,20 +239,24 @@ onMounted(() => {
       <button
         type="button"
         @click="playTap(); emit('back')"
-        class="sb-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#fffdf9] hover:bg-[#fff3c4] text-xs sm:text-sm font-black text-[#3a2d28] cursor-pointer"
+        class="star-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm"
       >
-        <ArrowLeft class="w-4 h-4 stroke-[2.5]" />
+        <ArrowLeft class="w-4 h-4 stroke-[2.4]" />
         <span>返回选关</span>
       </button>
 
       <div class="flex items-center gap-2">
         <span
-          class="sb-card-sm inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black"
-          :class="overview.isOfflineFallback ? 'bg-[#ffe89e] text-[#3a2d28]' : 'bg-[#c9f2dc] text-[#1c623d]'"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold border star-divider"
+          :style="
+            overview.isOfflineFallback
+              ? 'background: var(--star-peach-soft); color: var(--star-text);'
+              : 'background: var(--star-emerald-soft); color: var(--star-emerald-text);'
+          "
         >
           <span
             class="w-2 h-2 rounded-full"
-            :class="overview.isOfflineFallback ? 'bg-[#ff9f1c]' : 'bg-[#1ea861] animate-pulse'"
+            :class="overview.isOfflineFallback ? 'bg-[#f59e0b]' : 'bg-[#10B981] animate-pulse'"
           />
           {{ overview.isOfflineFallback ? '离线容灾模式 · 本地可用' : 'Spring Boot 3 实时在线' }}
         </span>
@@ -201,7 +265,7 @@ onMounted(() => {
           type="button"
           @click="playTap(); refreshOverview(false)"
           :disabled="loadingOverview"
-          class="sb-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#fffdf9] hover:bg-[#fff6d6] text-xs font-black text-[#3a2d28] cursor-pointer"
+          class="star-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
         >
           <RefreshCw class="w-3.5 h-3.5" :class="loadingOverview ? 'animate-spin' : ''" />
           <span>刷新看板</span>
@@ -209,285 +273,412 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- 上半区：三端跨平台同步中心 -->
-    <div class="sb-card rounded-3xl bg-[#ffe89e] p-5 sm:p-7">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
-        <div>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fffdf9] border-2 border-[#3a2d28] text-xs font-black text-[#ff6b4a] shadow-[2px_2px_0_#3a2d28]">
-            <Cloud class="w-3.5 h-3.5" />
-            Web 网页 + Android APK + 微信小程序 · 三端云同步中心
-          </span>
-          <h1 class="text-2xl sm:text-3xl font-black text-[#3a2d28] mt-2.5 mb-1">
-            多端统一账号与学习资产同步
-          </h1>
-          <p class="text-xs sm:text-sm font-bold text-[#5d4c45] m-0">
-            同一套 Spring Boot 3 RESTful 接口驱动三端：黄星、彩星、塔罗图鉴与一二年级错词本实时漫游。
-          </p>
+    <!-- 上半区：当前终端同步卡片 + 真实账号登录区 -->
+    <div class="star-card p-5 sm:p-7 relative overflow-hidden">
+      <div
+        class="pointer-events-none absolute -right-14 -top-14 w-48 h-48 rounded-full opacity-35"
+        style="background: radial-gradient(circle, rgba(99, 102, 241, 0.38), transparent 70%);"
+        aria-hidden="true"
+      />
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+        <div class="flex items-center gap-4">
+          <StarMascotCat variant="avatar" :awake-override="!overview.isOfflineFallback" />
+          <div>
+            <span class="ver-tag">
+              <Cloud class="w-3.5 h-3.5" />
+              云端同步中心 · {{ activePlatformCard.title }}
+            </span>
+            <h1 class="text-xl sm:text-3xl font-extrabold star-text mt-2 mb-1 tracking-tight">
+              账号登录与学习资产云同步
+            </h1>
+            <p class="text-xs sm:text-sm font-medium star-muted m-0">
+              登录后自动保存 JWT 会话，黄星、彩星、塔罗图鉴与错词本实时同步至后端服务器。
+            </p>
+          </div>
         </div>
 
-        <!-- 一键同步主按钮 -->
         <button
           type="button"
           @click="handleSyncNow"
           :disabled="syncingAll"
-          class="sb-btn shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#ff6b4a] hover:bg-[#ff7d60] text-[#fffdf9] text-sm sm:text-base font-black cursor-pointer"
+          class="star-btn shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm sm:text-base whitespace-nowrap"
         >
-          <RefreshCw class="w-4 h-4 stroke-[2.6]" :class="syncingAll ? 'animate-spin' : ''" />
-          <span>立即云端同步星星与图鉴</span>
+          <RefreshCw class="w-4 h-4 stroke-[2.5]" :class="syncingAll ? 'animate-spin' : ''" />
+          <span>立即云端同步</span>
         </button>
       </div>
 
-      <!-- 三端视觉卡片 -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mb-5">
-        <div
-          v-for="p in platformCards"
-          :key="p.key"
-          class="sb-card-sm rounded-2xl p-4 flex flex-col justify-between"
-          :class="p.bg"
-        >
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="w-9 h-9 rounded-xl bg-[#fffdf9] border-2 border-[#3a2d28] flex items-center justify-center">
-                <component :is="p.icon" class="w-5 h-5 text-[#3a2d28]" />
-              </span>
-              <span
-                class="px-2.5 py-0.5 rounded-full border-[1.5px] border-[#3a2d28] text-[11px] font-black"
-                :class="p.active ? 'bg-[#ff6b4a] text-[#fffdf9]' : 'bg-[#fffdf9] text-[#3a2d28]'"
-              >
-                {{ p.badge }}
-              </span>
+      <!-- 单张大卡片：只突出展示当前正在使用的客户端 -->
+      <div class="star-surface-2 p-5 sm:p-6 mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start gap-4 min-w-0">
+          <span
+            class="w-14 h-14 rounded-2xl flex items-center justify-center border star-divider shrink-0"
+            :style="{ background: activePlatformCard.iconBg, color: activePlatformCard.iconColor }"
+          >
+            <component :is="activePlatformCard.icon" class="w-7 h-7" />
+          </span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <h2 class="text-lg sm:text-xl font-extrabold star-text m-0">
+                {{ activePlatformCard.title }}
+              </h2>
+              <span class="ver-tag">{{ activePlatformCard.badge }}</span>
             </div>
-            <h2 class="text-base sm:text-lg font-black text-[#3a2d28] m-0">
-              {{ p.title }}
-            </h2>
-            <p class="text-[11px] font-extrabold text-[#78655c] mt-0.5 mb-2">
-              {{ p.tech }}
+            <p class="text-xs font-semibold star-muted mt-0 mb-1.5">
+              {{ activePlatformCard.tech }}
             </p>
-            <p class="text-xs font-bold text-[#5d4c45] m-0 leading-relaxed">
-              {{ p.desc }}
+            <p class="text-xs sm:text-sm font-medium star-text-2 m-0 leading-relaxed max-w-2xl">
+              {{ activePlatformCard.desc }}
             </p>
           </div>
+        </div>
+
+        <!-- 当前连接的后端服务器地址（部署云服务器后一键可改） -->
+        <div class="shrink-0 flex flex-col sm:items-end gap-1.5">
+          <span class="star-well inline-flex items-center gap-1.5 px-3 py-1.5 !rounded-xl text-xs font-bold star-text-2">
+            <Server class="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+            <span class="max-w-[220px] truncate">{{ activeServerLabel }}</span>
+          </span>
+          <button
+            type="button"
+            @click="openAuthModal('login', true)"
+            class="text-xs font-bold hover:underline bg-transparent border-0 p-0 cursor-pointer"
+            style="color: var(--star-indigo-text);"
+          >
+            配置云端服务器地址 →
+          </button>
         </div>
       </div>
 
-      <!-- 学生 / 教师快捷登录与当前资产条 -->
-      <div class="sb-card-sm rounded-2xl bg-[#fffdf9] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-[#ffe89e] border-2 border-[#3a2d28] flex items-center justify-center shrink-0">
-            <UserCheck class="w-5 h-5 text-[#3a2d28]" />
+      <!-- 账号会话栏：已登录显示个人档案，未登录弹出正规登录/注册窗口 -->
+      <div class="star-well p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+        <div class="flex items-center gap-3 min-w-0">
+          <div
+            class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0"
+            :style="
+              authState.user
+                ? 'background: var(--star-emerald-soft); color: var(--star-emerald-text);'
+                : 'background: var(--star-peach-soft); color: #fec195;'
+            "
+          >
+            <UserCheck class="w-5 h-5" />
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <strong class="text-sm sm:text-base font-black text-[#3a2d28]">
-                {{ authState.user ? authState.user.nickname : '未登录云端账号（当前为本地访客）' }}
+              <strong class="text-sm sm:text-base font-extrabold star-text truncate">
+                {{ authState.user ? `${authState.user.nickname}（@${authState.user.username}）` : '当前为本地访客模式' }}
               </strong>
               <span
                 v-if="authState.user"
-                class="px-2 py-0.5 rounded-full border border-[#3a2d28] text-[11px] font-black"
-                :class="authState.user.role === 'TEACHER' ? 'bg-[#d8eeff] text-[#1f5378]' : 'bg-[#c9f2dc] text-[#1c623d]'"
+                class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"
+                :style="
+                  authState.user.role === 'TEACHER'
+                    ? 'background: var(--star-indigo-soft); color: var(--star-indigo-text);'
+                    : 'background: var(--star-emerald-soft); color: var(--star-emerald-text);'
+                "
               >
-                {{ authState.user.role === 'TEACHER' ? '教师教研视角' : '学生闯关视角' }} · {{ authState.user.gradeLabel }}
+                {{ authState.user.role === 'TEACHER' ? '教师' : '学生' }} · {{ authState.user.gradeLabel }}
               </span>
             </div>
-            <p class="text-xs font-bold text-[#78655c] mt-0.5 mb-0 flex flex-wrap items-center gap-2.5">
+            <p class="text-xs font-semibold star-muted mt-1 mb-0 flex flex-wrap items-center gap-3 tabular-nums">
               <span class="inline-flex items-center gap-1">
-                <Star class="w-3.5 h-3.5 fill-[#ffd23f] text-[#3a2d28]" />
+                <Star class="w-3.5 h-3.5 fill-[#fec195] text-[#fec195]" />
                 黄星 {{ rewardStore.yellowStars }}
               </span>
               <span class="inline-flex items-center gap-1">
-                <Sparkles class="w-3.5 h-3.5 text-[#ff4d8d]" />
+                <Sparkles class="w-3.5 h-3.5 text-[#6366F1]" />
                 彩星 {{ rewardStore.rainbowStars }}
               </span>
-              <span>塔罗图鉴 {{ ownedTarotCount }}/{{ TAROT_CARDS.length }}</span>
+              <span>图鉴 {{ ownedTarotCount }}/{{ TAROT_CARDS.length }}</span>
+              <span>上次同步：{{ lastSyncText }}</span>
             </p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           <button
+            v-if="!authState.user"
             type="button"
-            @click="quickLogin('student')"
-            :disabled="Boolean(loggingInRole)"
-            class="sb-btn px-3.5 py-2 rounded-xl bg-[#c9f2dc] hover:bg-[#b5ebc9] text-xs font-black text-[#3a2d28] cursor-pointer"
+            @click="openAuthModal('login', false)"
+            class="star-btn-indigo inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap"
           >
-            xiaoman / 123456 一键体验学生登录
+            <LogIn class="w-4 h-4" />
+            <span>登录 / 注册云账号</span>
           </button>
-          <button
-            type="button"
-            @click="quickLogin('teacher')"
-            :disabled="Boolean(loggingInRole)"
-            class="sb-btn px-3.5 py-2 rounded-xl bg-[#d8eeff] hover:bg-[#bfe3ff] text-xs font-black text-[#3a2d28] cursor-pointer"
-          >
-            teacher / 123456 一键切换教师视角
-          </button>
-          <button
-            v-if="authState.user"
-            type="button"
-            @click="handleLogout"
-            class="sb-btn inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#fff6d6] hover:bg-[#ffe89e] text-xs font-black text-[#3a2d28] cursor-pointer"
-          >
-            <LogOut class="w-3.5 h-3.5" />
-            <span>退出</span>
-          </button>
+          <template v-else>
+            <button
+              type="button"
+              @click="openAuthModal('login', false)"
+              class="star-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap"
+            >
+              <LogIn class="w-3.5 h-3.5" />
+              <span>切换账号</span>
+            </button>
+            <button
+              type="button"
+              @click="handleLogout"
+              class="star-btn-danger inline-flex items-center gap-1 px-3 py-2 text-xs whitespace-nowrap"
+            >
+              <LogOut class="w-3.5 h-3.5" />
+              <span>退出</span>
+            </button>
+          </template>
         </div>
       </div>
     </div>
 
-    <!-- 下半区：Spring Boot 高性能后端实时监控与教研看板 -->
-    <div class="sb-card rounded-3xl bg-[#fffdf9] p-5 sm:p-7">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
-        <div>
-          <div class="flex items-center gap-2">
-            <Activity class="w-5 h-5 text-[#ff6b4a]" />
-            <h2 class="text-xl sm:text-2xl font-black text-[#3a2d28] m-0">
-              Spring Boot 高性能后端实时监控与教研看板
+    <!-- 下半区：高频错词榜 -->
+    <div class="star-card p-5 sm:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-2.5">
+          <span
+            class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+            style="background: var(--star-peach-soft); color: #fec195;"
+          >
+            <Flame class="w-5 h-5" />
+          </span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold star-text m-0 tracking-tight">
+              高频错词榜
             </h2>
+            <p class="text-xs font-medium star-muted mt-0.5 mb-0">
+              点击任意单词可听标准发音，集中攻克易错词
+            </p>
           </div>
-          <p class="text-xs font-bold text-[#78655c] mt-1 mb-0">
-            实时聚合 <code class="px-1.5 py-0.5 rounded bg-[#f4ebd9] text-[#3a2d28]">/api/stats/overview</code> 多端上报指标与一、二年级英语启蒙薄弱词分析
-          </p>
         </div>
 
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            @click="handleExportCsv"
+            :disabled="exporting"
+            class="star-btn-ghost inline-flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap"
+          >
+            <Download class="w-3.5 h-3.5" />
+            <span>导出成绩单</span>
+          </button>
+          <button
+            type="button"
+            @click="playTap(); emit('go-wrong-book')"
+            class="star-btn inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm whitespace-nowrap"
+          >
+            <span>进入错词本特训 →</span>
+          </button>
+        </div>
+      </div>
+
+      <div v-if="overview.topWrongWords?.length" class="space-y-3">
+        <div
+          v-for="(w, idx) in overview.topWrongWords.slice(0, 8)"
+          :key="w.word"
+          class="star-surface-2 px-4 py-3 flex items-center gap-3"
+        >
+          <span
+            class="w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums"
+            :style="
+              idx === 0
+                ? 'background: #fec195; color: #181818;'
+                : idx === 1
+                  ? 'background: #cbd5e1; color: #181818;'
+                  : idx === 2
+                    ? 'background: #f59e0b; color: #181818;'
+                    : 'background: var(--star-well); color: var(--star-muted);'
+            "
+          >
+            {{ idx + 1 }}
+          </span>
+
+          <button
+            type="button"
+            @click="playTap(); speakWord(w.word)"
+            class="inline-flex items-center gap-2 min-w-[130px] sm:min-w-[170px] text-left bg-transparent border-0 p-0 cursor-pointer shrink-0"
+            title="点击朗读单词"
+          >
+            <strong lang="en" class="text-sm sm:text-base font-extrabold star-text">{{ w.word }}</strong>
+            <span class="text-xs sm:text-sm font-medium star-muted">{{ w.zh }}</span>
+            <Volume2 class="w-4 h-4 text-[#6366F1] shrink-0" />
+          </button>
+
+          <span
+            v-if="w.book"
+            class="hidden md:inline-block star-well px-2.5 py-0.5 !rounded-full text-[11px] font-semibold star-muted shrink-0 max-w-[190px] truncate"
+          >
+            {{ w.book }}
+          </span>
+
+          <div
+            class="flex-1 h-2.5 rounded-full overflow-hidden min-w-[60px]"
+            style="background: var(--star-well);"
+          >
+            <div
+              class="h-full rounded-full transition-all duration-500"
+              style="background: linear-gradient(90deg, #fec195, #f59e0b);"
+              :style="{ width: Math.max(12, Math.round((w.wrongCount / maxWrongBar) * 100)) + '%' }"
+            />
+          </div>
+
+          <span class="text-xs sm:text-sm font-extrabold text-[#ef4444] w-16 text-right shrink-0 tabular-nums">
+            错 {{ w.wrongCount }} 次
+          </span>
+        </div>
+      </div>
+
+      <p v-else class="text-center text-sm font-semibold star-muted py-8 m-0">
+        暂无错词统计数据，去闯关练习后会自动更新。
+      </p>
+    </div>
+
+    <!-- 正规账号登录 / 注册 & 云端服务器地址配置弹窗 -->
+    <div
+      v-if="showAuthModal"
+      class="star-overlay"
+      @click.self="showAuthModal = false"
+    >
+      <div
+        class="anim-pop star-sheet w-full max-w-md p-5 sm:p-6 relative"
+        role="dialog"
+        aria-modal="true"
+        aria-label="云端账号登录与注册"
+      >
         <button
           type="button"
-          @click="handleExportCsv"
-          :disabled="exporting"
-          class="sb-btn shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#ffe89e] hover:bg-[#ffdf7a] text-xs sm:text-sm font-black text-[#3a2d28] cursor-pointer"
+          @click="playTap(); showAuthModal = false"
+          aria-label="关闭"
+          class="icon-btn small absolute top-3.5 right-3.5"
         >
-          <Download class="w-4 h-4 stroke-[2.5]" />
-          <span>导出成绩单 CSV (/api/stats/export)</span>
+          <X class="w-4 h-4" />
         </button>
-      </div>
 
-      <!-- 5 大后端核心技术栈状态徽章 -->
-      <div class="flex flex-wrap gap-2 mb-5">
-        <span class="sb-card-sm inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#c9f2dc] text-xs font-black text-[#3a2d28]">
-          <ShieldCheck class="w-3.5 h-3.5 text-[#1c7c4c]" />
-          Spring Boot 3 运行正常
-        </span>
-        <span class="sb-card-sm inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fff6d6] text-xs font-black text-[#3a2d28]">
-          <Database class="w-3.5 h-3.5 text-[#d97706]" />
-          HikariCP 连接池
-        </span>
-        <span class="sb-card-sm inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#d8eeff] text-xs font-black text-[#3a2d28]">
-          Spring Security + JWT
-        </span>
-        <span class="sb-card-sm inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffe3ec] text-xs font-black text-[#3a2d28]">
-          AOP 审计切面 (@OperLog)
-        </span>
-        <span class="sb-card-sm inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ede9fe] text-xs font-black text-[#3a2d28]">
-          Quartz 定时学情任务
-        </span>
-      </div>
-
-      <!-- 中部双栏：左三端活跃占比 + 右一二年级高频错词条形榜 -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
-        <!-- 三端访问与同步占比 -->
-        <div class="sb-card-sm rounded-2xl bg-[#fffbf2] p-4">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm sm:text-base font-black text-[#3a2d28] m-0">三端请求与闯关活跃分布</h3>
-            <span class="text-xs font-extrabold text-[#78655c]">
-              累计 {{ overview.summary?.totalQuizRecords || 326 }} 场闯关
-            </span>
-          </div>
-          <div class="space-y-3">
-            <div v-for="stat in overview.platformStats" :key="stat.platform">
-              <div class="flex items-center justify-between text-xs font-black text-[#3a2d28] mb-1">
-                <span>{{ stat.label }} ({{ stat.platform }})</span>
-                <span>{{ stat.count }} 次 · {{ stat.percent }}%</span>
-              </div>
-              <div class="h-3.5 rounded-full bg-[#f4ebd9] border-[1.5px] border-[#3a2d28] overflow-hidden p-0.5">
-                <div
-                  class="h-full rounded-full transition-all duration-500"
-                  :class="stat.platform === 'WEB' ? 'bg-[#ff6b4a]' : stat.platform === 'ANDROID' ? 'bg-[#2eb872]' : 'bg-[#4ea8de]'"
-                  :style="{ width: Math.max(8, stat.percent) + '%' }"
-                />
-              </div>
-            </div>
+        <div class="flex items-center gap-3 mb-4">
+          <StarMascotCat variant="mini" :awake-override="true" />
+          <div>
+            <h2 class="text-lg font-extrabold star-text m-0">
+              {{ authMode === 'register' ? '注册新学习账号' : '登录云端账号' }}
+            </h2>
+            <p class="text-xs font-medium star-muted mt-0.5 mb-0">
+              登录信息将保存在本机，连接后端后自动跨端同步
+            </p>
           </div>
         </div>
 
-        <!-- 一、二年级高频错词 TOP 榜 -->
-        <div class="sb-card-sm rounded-2xl bg-[#fffbf2] p-4">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm sm:text-base font-black text-[#3a2d28] m-0">一、二年级高频错词 TOP 榜</h3>
-            <button
-              type="button"
-              @click="playTap(); emit('go-wrong-book')"
-              class="text-xs font-black text-[#ff6b4a] hover:underline bg-transparent border-0 p-0 cursor-pointer"
-            >
-              进入错词本特训 →
-            </button>
+        <!-- 登录 / 注册切换 -->
+        <div class="star-seg grid grid-cols-2 w-full mb-4">
+          <button
+            type="button"
+            @click="playTap(); authMode = 'login'"
+            class="star-seg-btn py-1.5 text-xs sm:text-sm"
+            :class="authMode === 'login' ? 'is-active' : ''"
+          >
+            账号登录
+          </button>
+          <button
+            type="button"
+            @click="playTap(); authMode = 'register'"
+            class="star-seg-btn py-1.5 text-xs sm:text-sm"
+            :class="authMode === 'register' ? 'is-active' : ''"
+          >
+            新账号注册
+          </button>
+        </div>
+
+        <form class="space-y-3" @submit.prevent="handleAuthSubmit">
+          <div>
+            <label class="block text-xs font-bold star-text-2 mb-1">学习账号</label>
+            <input
+              v-model="formUsername"
+              type="text"
+              autocomplete="username"
+              placeholder="输入用户名（如 xiaoman 或自定义账号）"
+              class="star-input text-sm"
+            />
           </div>
-          <div class="space-y-2.5">
-            <div
-              v-for="(w, idx) in overview.topWrongWords.slice(0, 5)"
-              :key="w.word"
-              class="flex items-center gap-2.5"
-            >
-              <span class="w-5 h-5 rounded-full bg-[#ffe89e] border border-[#3a2d28] text-[11px] font-black flex items-center justify-center shrink-0">
-                {{ idx + 1 }}
-              </span>
+
+          <div>
+            <label class="block text-xs font-bold star-text-2 mb-1">密码</label>
+            <div class="relative">
+              <input
+                v-model="formPassword"
+                :type="showPassword ? 'text' : 'password'"
+                autocomplete="current-password"
+                placeholder="输入密码（内置账号默认 123456）"
+                class="star-input text-sm pr-10"
+              />
               <button
                 type="button"
-                @click="playTap(); speakWord(w.word)"
-                class="inline-flex items-center gap-1 min-w-[105px] text-left bg-transparent border-0 p-0 cursor-pointer"
-                title="点击朗读"
+                @click="showPassword = !showPassword"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 bg-transparent border-0 p-1 star-muted cursor-pointer"
+                :aria-label="showPassword ? '隐藏密码' : '显示密码'"
               >
-                <strong lang="en" class="text-sm font-black text-[#3a2d28]">{{ w.word }}</strong>
-                <span class="text-xs font-bold text-[#78655c]">{{ w.zh }}</span>
-                <Volume2 class="w-3 h-3 text-[#4ea8de] shrink-0" />
+                <EyeOff v-if="showPassword" class="w-4 h-4" />
+                <Eye v-else class="w-4 h-4" />
               </button>
-              <div class="flex-1 h-3 rounded-full bg-[#f4ebd9] border border-[#3a2d28] overflow-hidden">
-                <div
-                  class="h-full bg-[#ff6b4a] rounded-full"
-                  :style="{ width: Math.max(12, Math.round((w.wrongCount / maxWrongBar) * 100)) + '%' }"
-                />
-              </div>
-              <span class="text-xs font-black text-[#9f2d1b] w-14 text-right shrink-0">
-                错 {{ w.wrongCount }} 次
-              </span>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- 底部：Spring AOP @OperLog 实时审计日志表 -->
-      <div class="sb-card-sm rounded-2xl bg-[#fffbf2] overflow-hidden">
-        <div class="px-4 py-2.5 bg-[#ffe89e] border-b-2 border-[#3a2d28] flex items-center justify-between">
-          <strong class="text-xs sm:text-sm font-black text-[#3a2d28]">
-            Spring AOP @OperLog 接口操作审计流水
-          </strong>
-          <span class="text-[11px] font-extrabold text-[#5d4c45]">自动记录跨端请求耗时与终端来源</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-[#fff6d6] text-[#5d4c45] border-b border-[#dfd3bd]">
-                <th class="py-2 px-3 font-black">业务模块</th>
-                <th class="py-2 px-3 font-black">切面拦截动作</th>
-                <th class="py-2 px-3 font-black">账号</th>
-                <th class="py-2 px-3 font-black">来源终端</th>
-                <th class="py-2 px-3 font-black">耗时</th>
-                <th class="py-2 px-3 font-black">状态 / 时间</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-[#ece2ce] font-bold text-[#3a2d28]">
-              <tr v-for="log in overview.auditLogs" :key="log.id" class="hover:bg-[#fffdf9]">
-                <td class="py-2 px-3 font-black">{{ log.module }}</td>
-                <td class="py-2 px-3 font-mono text-[11px]">{{ log.action }}</td>
-                <td class="py-2 px-3">{{ log.operator }}</td>
-                <td class="py-2 px-3">
-                  <span class="px-2 py-0.5 rounded-md border border-[#3a2d28] text-[10px] font-black bg-[#fffdf9]">
-                    {{ log.platform }}
-                  </span>
-                </td>
-                <td class="py-2 px-3 text-[#1c7c4c] font-black">{{ log.costMs }}ms</td>
-                <td class="py-2 px-3 text-[#78655c]">{{ log.status }} · {{ log.createdAt }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+          <template v-if="authMode === 'register'">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold star-text-2 mb-1">昵称</label>
+                <input
+                  v-model="formNickname"
+                  type="text"
+                  placeholder="如：乐乐同学"
+                  class="star-input text-sm"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold star-text-2 mb-1">年级 / 班级</label>
+                <input
+                  v-model="formGrade"
+                  type="text"
+                  placeholder="如：一年级（2）班"
+                  class="star-input text-sm"
+                />
+              </div>
+            </div>
+          </template>
+
+          <!-- 可展开：云端服务器地址配置 -->
+          <div class="pt-1">
+            <button
+              type="button"
+              @click="playTap(); showServerField = !showServerField"
+              class="inline-flex items-center gap-1 text-xs font-bold bg-transparent border-0 p-0 cursor-pointer"
+              style="color: var(--star-indigo-text);"
+            >
+              <Server class="w-3.5 h-3.5" />
+              <span>{{ showServerField ? '收起云端服务器地址' : '配置云端服务器地址（部署后填写）' }}</span>
+            </button>
+
+            <div v-if="showServerField" class="mt-2 space-y-1.5">
+              <input
+                v-model="formServerOrigin"
+                type="url"
+                placeholder="例如 https://api.yourdomain.com（留空使用当前同源）"
+                class="star-input text-xs font-mono"
+              />
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] star-muted">不填则默认走当前网页同源 / 本地代理</span>
+                <button
+                  type="button"
+                  @click="handleSaveServerOnly"
+                  class="text-[11px] font-bold bg-transparent border-0 p-0 cursor-pointer"
+                  style="color: var(--star-emerald-text);"
+                >
+                  仅保存地址
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            :disabled="submittingAuth"
+            class="star-btn w-full py-3 text-sm sm:text-base mt-2"
+          >
+            {{ submittingAuth ? '正在验证并保存会话...' : authMode === 'register' ? '注册并登录' : '立即登录并保存' }}
+          </button>
+        </form>
       </div>
     </div>
   </section>

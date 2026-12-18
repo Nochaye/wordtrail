@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import confetti from 'canvas-confetti'
 import { ArrowLeft, Sparkles, Star, BookHeart } from 'lucide-vue-next'
-import { NORMAL_CARDS, RARE_CARDS } from '../data/tarot.js'
+import { NORMAL_CARDS, RARE_CARDS, TAROT_CARDS } from '../data/tarot.js'
 import { rewardStore, drawTarotCard } from '../utils/storage.js'
 import { playBling, playPageFlip, playTap } from '../utils/sound.js'
 import TarotCardModal from './TarotCardModal.vue'
@@ -21,6 +21,16 @@ const ownedInPool = computed(
 
 const canDraw = computed(() =>
   pool.value === 'normal' ? rewardStore.yellowStars >= 1 : rewardStore.rainbowStars >= 1
+)
+
+const totalStars = computed(() => rewardStore.yellowStars + rewardStore.rainbowStars)
+const starGoalRatio = computed(() => Math.min(1, totalStars.value / 30))
+
+const ownedTarotCount = computed(
+  () => TAROT_CARDS.filter(c => (rewardStore.collection[c.id] || 0) > 0).length
+)
+const tarotPct = computed(() =>
+  TAROT_CARDS.length ? Math.round((ownedTarotCount.value / TAROT_CARDS.length) * 100) : 0
 )
 
 function switchPool(next) {
@@ -59,43 +69,46 @@ function handleDraw() {
       <button
         type="button"
         @click="emit('back')"
-        class="sb-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#fffdf9] hover:bg-[#fff3c4] text-sm font-black text-[#3a2d28] cursor-pointer"
+        class="star-btn-ghost inline-flex items-center gap-1.5 px-4 py-2 text-sm"
       >
-        <ArrowLeft class="w-4 h-4 stroke-[2.5]" />
+        <ArrowLeft class="w-4 h-4 stroke-[2.4]" />
         <span>返回选关</span>
       </button>
 
-      <h1 class="text-2xl sm:text-3xl font-black text-[#3a2d28] m-0">星光塔罗抽卡屋</h1>
+      <h1 class="text-2xl sm:text-3xl font-extrabold star-text m-0 tracking-tight">星光塔罗抽卡屋</h1>
 
       <button
         type="button"
         @click="emit('go-collection')"
-        class="sb-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#d5f5e3] hover:bg-[#c0efd5] text-sm font-black text-[#3a2d28] cursor-pointer"
+        class="star-btn-emerald inline-flex items-center gap-1.5 px-4 py-2 text-sm"
       >
         <BookHeart class="w-4 h-4" />
         <span>进入收藏馆</span>
       </button>
     </div>
 
-    <!-- 双卡池切换（手机端上下排布，绝不被星星徽章挤成竖排） -->
+    <!-- 双卡池切换 -->
     <div class="grid grid-cols-2 gap-3 mb-6">
       <button
         type="button"
         @click="switchPool('normal')"
-        class="sb-btn rounded-2xl p-3.5 sm:p-4 text-left cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
-        :class="pool === 'normal' ? 'bg-[#ffe89e] ring-2 ring-[#3a2d28]' : 'bg-[#fffdf9] opacity-80'"
+        class="star-opt p-3.5 sm:p-4 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        :class="pool === 'normal' ? 'is-selected' : ''"
       >
         <div class="min-w-0">
-          <strong class="block text-sm sm:text-lg font-black text-[#3a2d28] leading-snug">
+          <strong class="block text-sm sm:text-lg font-extrabold leading-snug">
             普通卡池
             <span class="hidden sm:inline"> · 星光绘本</span>
           </strong>
-          <span class="block text-[11px] sm:text-xs font-bold text-[#6b5951] mt-0.5">
+          <span class="star-opt-sub block text-[11px] sm:text-xs font-semibold star-muted mt-0.5">
             1 黄星 / 抽 · 共 {{ NORMAL_CARDS.length }} 张
           </span>
         </div>
-        <span class="sb-card-sm self-start sm:self-center shrink-0 inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-[#fffdf9] text-xs sm:text-sm font-black text-[#3a2d28]">
-          <Star class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-[#ffd23f] text-[#3a2d28]" />
+        <span
+          class="self-start sm:self-center shrink-0 inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold tabular-nums"
+          :style="pool === 'normal' ? 'background: rgba(24,24,24,0.14); color: #181818;' : 'background: var(--star-surface); color: var(--star-text);'"
+        >
+          <Star class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" />
           {{ rewardStore.yellowStars }}
         </span>
       </button>
@@ -103,74 +116,83 @@ function handleDraw() {
       <button
         type="button"
         @click="switchPool('rare')"
-        class="sb-btn rounded-2xl p-3.5 sm:p-4 text-left cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
-        :class="
+        class="star-opt p-3.5 sm:p-4 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        :style="
           pool === 'rare'
-            ? 'bg-gradient-to-r from-[#ffd6e8] via-[#ffe89e] to-[#c8e7ff] ring-2 ring-[#3a2d28]'
-            : 'bg-[#fffdf9] opacity-80'
+            ? 'background: #6366F1; border-color: #6366F1; color: #ffffff; box-shadow: 0 6px 16px rgba(99, 102, 241, 0.3);'
+            : ''
         "
       >
         <div class="min-w-0">
-          <strong class="block text-sm sm:text-lg font-black text-[#3a2d28] leading-snug">
+          <strong class="block text-sm sm:text-lg font-extrabold leading-snug">
             珍贵卡池
             <span class="hidden sm:inline"> · 彩虹秘境</span>
           </strong>
-          <span class="block text-[11px] sm:text-xs font-bold text-[#6b5951] mt-0.5">
+          <span
+            class="block text-[11px] sm:text-xs font-semibold mt-0.5"
+            :style="pool === 'rare' ? 'color: rgba(255,255,255,0.82);' : 'color: var(--star-muted);'"
+          >
             1 彩星 / 抽 · 共 {{ RARE_CARDS.length }} 张
           </span>
         </div>
-        <span class="sb-card-sm self-start sm:self-center shrink-0 inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-[#fffdf9] text-xs sm:text-sm font-black text-[#3a2d28]">
-          <Sparkles class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ff4d8d]" />
+        <span
+          class="self-start sm:self-center shrink-0 inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold tabular-nums"
+          :style="pool === 'rare' ? 'background: rgba(255,255,255,0.2); color: #ffffff;' : 'background: var(--star-surface); color: var(--star-text);'"
+        >
+          <Sparkles class="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           {{ rewardStore.rainbowStars }}
         </span>
       </button>
     </div>
 
     <!-- 中央抽卡舞台 -->
-    <div
-      class="sb-card rounded-3xl p-6 sm:p-10 text-center"
-      :class="
-        pool === 'rare'
-          ? 'bg-gradient-to-b from-[#fff2f8] via-[#fffdf9] to-[#eef6ff]'
-          : 'bg-[#fffdf9]'
-      "
-    >
-      <p class="text-xs font-extrabold text-[#78655c] mt-0 mb-5">
+    <div class="star-card p-6 sm:p-10 text-center relative overflow-hidden">
+      <div
+        class="pointer-events-none absolute inset-x-0 -top-20 h-56 opacity-45"
+        :style="
+          pool === 'rare'
+            ? 'background: radial-gradient(circle at 50% 30%, rgba(99, 102, 241, 0.38), transparent 68%);'
+            : 'background: radial-gradient(circle at 50% 30%, rgba(254, 193, 149, 0.35), transparent 68%);'
+        "
+        aria-hidden="true"
+      />
+
+      <p class="relative z-10 text-xs font-bold star-muted mt-0 mb-5 tabular-nums">
         本池已收集 {{ ownedInPool }} / {{ poolCards.length }} 张
       </p>
 
-      <!-- 展示区：未抽时是神秘塔罗卡背，抽出后显示卡牌（点击看故事） -->
-      <div class="flex flex-col items-center justify-center min-h-[300px]">
+      <!-- 展示区：神秘塔罗卡背 / 抽出卡牌 -->
+      <div class="relative z-10 flex flex-col items-center justify-center min-h-[300px]">
         <div
           v-if="!lastDraw"
-          class="w-52 sm:w-56 aspect-[5/6] rounded-3xl border-[3px] border-[#3a2d28] shadow-[6px_6px_0_#3a2d28] flex flex-col items-center justify-center p-5 transition-transform duration-300 select-none"
-          :class="[
+          class="w-52 sm:w-56 aspect-[5/6] rounded-3xl flex flex-col items-center justify-center p-4 transition-transform duration-300 select-none border"
+          :style="
             pool === 'rare'
-              ? 'bg-gradient-to-br from-[#ff8fab] via-[#ffd166] to-[#72c8ff]'
-              : 'bg-[#ffe89e]',
-            drawing ? 'scale-95 rotate-6 animate-pulse' : 'hover:-rotate-2'
-          ]"
+              ? 'background: linear-gradient(145deg, #4f46e5, #6366f1 55%, #ec4899); border-color: rgba(255,255,255,0.24); box-shadow: 0 14px 32px rgba(99,102,241,0.34);'
+              : 'background: linear-gradient(145deg, #2d2b3e, #4e5d94); border-color: rgba(254,193,149,0.45); box-shadow: 0 14px 32px rgba(0,0,0,0.28);'
+          "
+          :class="drawing ? 'scale-95 rotate-6 animate-pulse' : 'hover:-rotate-2'"
         >
-          <div class="w-full h-full rounded-2xl border-2 border-dashed border-[#3a2d28]/50 flex flex-col items-center justify-center gap-3 bg-[#fffdf9]/30">
-            <Sparkles class="w-12 h-12 text-[#3a2d28]" />
-            <span class="text-sm font-black text-[#3a2d28] tracking-widest">
+          <div class="w-full h-full rounded-2xl border border-dashed border-[#fec195]/55 flex flex-col items-center justify-center gap-3 bg-black/15">
+            <Sparkles class="w-11 h-11 text-[#fec195]" />
+            <span class="text-sm font-extrabold text-[#f8fafc] tracking-widest">
               {{ drawing ? '星光召唤中...' : pool === 'rare' ? '珍贵秘境卡背' : '星光绘本卡背' }}
             </span>
           </div>
         </div>
 
-        <!-- 抽出的卡牌：严格按草图「外面」样式（大照片 + 底部名字），点击打开详卡 -->
+        <!-- 抽出的卡牌 -->
         <div v-else class="anim-pop flex flex-col items-center">
-          <div class="mb-2 flex items-center gap-2">
+          <div class="mb-2.5 flex items-center gap-2">
             <span
               v-if="lastDraw.isNew"
-              class="px-2.5 py-0.5 rounded-full bg-[#ff6b4a] border-2 border-[#3a2d28] text-xs font-black text-white"
+              class="px-3 py-0.5 rounded-full bg-[#10B981] text-xs font-extrabold text-white"
             >
               NEW! 新收录
             </span>
             <span
               v-else
-              class="px-2.5 py-0.5 rounded-full bg-[#ffe89e] border-2 border-[#3a2d28] text-xs font-black text-[#3a2d28]"
+              class="ver-tag"
             >
               已收录 ×{{ rewardStore.collection[lastDraw.card.id] }}
             </span>
@@ -181,36 +203,34 @@ function handleDraw() {
             @click="playTap(); inspectedCard = lastDraw.card"
             class="group cursor-pointer bg-transparent border-0 p-0 text-center"
           >
-            <div class="sb-card w-52 sm:w-56 rounded-2xl bg-[#fffdf9] p-2 transition-transform group-hover:-translate-y-1">
-              <img
-                :src="lastDraw.card.image"
-                :alt="lastDraw.card.name"
-                class="w-full aspect-[5/6] object-contain rounded-xl"
-              />
+            <div class="star-card w-52 sm:w-56 p-2.5 transition-transform group-hover:-translate-y-1">
+              <div class="star-art-box p-1.5">
+                <img
+                  :src="lastDraw.card.image"
+                  :alt="lastDraw.card.name"
+                  class="w-full aspect-[5/6] object-contain rounded-lg"
+                />
+              </div>
             </div>
-            <div class="sb-card-sm mt-2.5 px-4 py-1.5 rounded-xl bg-[#fffdf9] font-black text-base text-[#3a2d28]">
+            <div class="star-surface-2 mt-2.5 px-4 py-1.5 font-extrabold text-base star-text">
               {{ lastDraw.card.name }}
             </div>
           </button>
 
-          <p class="text-xs font-bold text-[#78655c] mt-2 mb-0">
+          <p class="text-xs font-semibold star-muted mt-2 mb-0">
             点击卡片查看形容与童话故事
           </p>
         </div>
       </div>
 
       <!-- 抽卡按钮 -->
-      <div class="mt-7 flex flex-col items-center gap-2">
+      <div class="relative z-10 mt-7 flex flex-col items-center gap-2">
         <button
           type="button"
           :disabled="!canDraw || drawing"
           @click="handleDraw"
-          class="sb-btn inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl text-base sm:text-lg font-black cursor-pointer"
-          :class="
-            pool === 'rare'
-              ? 'bg-gradient-to-r from-[#ff6b9d] to-[#ff924c] text-white'
-              : 'bg-[#ff6b4a] hover:bg-[#ff7d60] text-[#fffdf9]'
-          "
+          class="inline-flex items-center gap-2 px-8 py-3.5 text-base sm:text-lg"
+          :class="pool === 'rare' ? 'star-btn-indigo' : 'star-btn'"
         >
           <Sparkles class="w-5 h-5" />
           <span>
@@ -224,13 +244,52 @@ function handleDraw() {
           </span>
         </button>
 
-        <p v-if="!canDraw" class="text-xs font-bold text-[#b8503c] m-0">
+        <p v-if="!canDraw" class="text-xs font-bold text-[#ef4444] m-0">
           {{
             pool === 'rare'
               ? '彩色星星不足！满分通关任意关卡即可获得 1 颗彩色星星。'
               : '黄色星星不足！完成任意一关即可获得黄色星星。'
           }}
         </p>
+      </div>
+    </div>
+
+    <!-- 底部：星光资产与塔罗图鉴总进度双卡 -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+      <div class="uiverse-stat-card is-upload min-w-0">
+        <div class="uiverse-stat-title">
+          <span class="uiverse-stat-badge">
+            <Star class="w-3.5 h-3.5" />
+          </span>
+          <p class="uiverse-stat-title-text whitespace-nowrap">星光资产</p>
+          <p class="uiverse-stat-percent whitespace-nowrap">
+            <span>彩星 {{ rewardStore.rainbowStars }}</span>
+          </p>
+        </div>
+        <div class="uiverse-stat-data">
+          <p class="uiverse-stat-value">{{ rewardStore.yellowStars }} 黄星</p>
+          <div class="uiverse-stat-range">
+            <div class="uiverse-stat-fill" :style="{ transform: `scaleX(${starGoalRatio})` }"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="uiverse-stat-card min-w-0">
+        <div class="uiverse-stat-title">
+          <span class="uiverse-stat-badge">
+            <Sparkles class="w-3.5 h-3.5" />
+          </span>
+          <p class="uiverse-stat-title-text whitespace-nowrap">塔罗图鉴</p>
+          <p class="uiverse-stat-percent whitespace-nowrap">
+            <span>{{ tarotPct }}%</span>
+          </p>
+        </div>
+        <div class="uiverse-stat-data">
+          <p class="uiverse-stat-value">{{ ownedTarotCount }} / {{ TAROT_CARDS.length }} 张</p>
+          <div class="uiverse-stat-range">
+            <div class="uiverse-stat-fill" :style="{ transform: `scaleX(${tarotPct / 100})` }"></div>
+          </div>
+        </div>
       </div>
     </div>
 

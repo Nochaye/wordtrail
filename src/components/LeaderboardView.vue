@@ -120,11 +120,11 @@ async function handleRefresh() {
   refreshing.value = false
 }
 
-function rankBadgeClass(index) {
-  if (index === 0) return 'bg-[#ffd23f] text-[#3a2d28]'
-  if (index === 1) return 'bg-[#e2e8f0] text-[#3a2d28]'
-  if (index === 2) return 'bg-[#f4b37a] text-[#3a2d28]'
-  return 'bg-[#f4ebd9] text-[#78655c]'
+function rankBadgeStyle(index) {
+  if (index === 0) return 'background: #fec195; color: #181818;'
+  if (index === 1) return 'background: #cbd5e1; color: #181818;'
+  if (index === 2) return 'background: #f59e0b; color: #181818;'
+  return 'background: var(--star-surface-2); color: var(--star-muted); border: 1px solid var(--star-border-strong);'
 }
 
 onMounted(() => {
@@ -145,13 +145,13 @@ onUnmounted(() => {
       <button
         type="button"
         @click="playTap(); emit('back')"
-        class="sb-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#fffdf9] hover:bg-[#fff3c4] text-sm font-black text-[#3a2d28] cursor-pointer"
+        class="star-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-sm"
       >
-        <ArrowLeft class="w-4 h-4 stroke-[2.5]" />
+        <ArrowLeft class="w-4 h-4 stroke-[2.4]" />
         <span>返回</span>
       </button>
 
-      <h1 class="text-xl sm:text-2xl font-black text-[#3a2d28] m-0">
+      <h1 class="text-xl sm:text-2xl font-extrabold star-text m-0 tracking-tight">
         {{ activeTab === 'local' ? '本地排行榜' : '云端排行榜' }}
       </h1>
 
@@ -159,7 +159,7 @@ onUnmounted(() => {
         type="button"
         :disabled="refreshing || loadingCloud"
         @click="handleRefresh"
-        class="sb-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#ffe89e] hover:bg-[#ffdf7a] text-sm font-black text-[#3a2d28] cursor-pointer"
+        class="star-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-sm"
         title="刷新排行榜"
       >
         <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': refreshing || loadingCloud }" />
@@ -167,43 +167,35 @@ onUnmounted(() => {
       </button>
     </div>
 
-    <!-- 本地榜 / 云端榜 切换 -->
-    <div class="grid grid-cols-2 gap-3 mb-4">
+    <!-- 本地榜 / 云端榜 分段切换 -->
+    <div class="star-seg grid grid-cols-2 w-full mb-4">
       <button
         type="button"
         @click="switchTab('local')"
-        class="sb-btn rounded-2xl py-2.5 px-3 text-sm sm:text-base font-black cursor-pointer inline-flex items-center justify-center gap-1.5"
-        :class="
-          activeTab === 'local'
-            ? 'bg-[#ffe89e] text-[#3a2d28] ring-2 ring-[#3a2d28]'
-            : 'bg-[#fffdf9] text-[#78655c]'
-        "
+        class="star-seg-btn py-2.5 px-3 text-sm sm:text-base inline-flex items-center justify-center gap-1.5"
+        :class="activeTab === 'local' ? 'is-active' : ''"
       >
-        <Trophy class="w-4 h-4 text-[#ff6b4a]" />
+        <Trophy class="w-4 h-4" />
         <span>本地榜 ({{ localRankEntries.length }})</span>
       </button>
 
       <button
         type="button"
         @click="switchTab('cloud')"
-        class="sb-btn rounded-2xl py-2.5 px-3 text-sm sm:text-base font-black cursor-pointer inline-flex items-center justify-center gap-1.5"
-        :class="
-          activeTab === 'cloud'
-            ? 'bg-[#cbe8ff] text-[#3a2d28] ring-2 ring-[#3a2d28]'
-            : 'bg-[#fffdf9] text-[#78655c]'
-        "
+        class="star-seg-btn py-2.5 px-3 text-sm sm:text-base inline-flex items-center justify-center gap-1.5"
+        :class="activeTab === 'cloud' ? 'is-active' : ''"
       >
-        <Cloud class="w-4 h-4 text-[#1f5f99]" />
+        <Cloud class="w-4 h-4" />
         <span>云端榜</span>
       </button>
     </div>
 
-    <!-- 主排行榜卡片（按草图紧凑一列排布） -->
-    <div class="sb-card rounded-3xl bg-[#fffdf9] overflow-hidden">
+    <!-- 主排行榜卡片 -->
+    <div class="star-card overflow-hidden">
       <!-- 卡片顶栏提示 -->
       <div
-        class="px-4 py-2.5 border-b-2 border-[#3a2d28] flex items-center justify-between gap-2 text-xs font-extrabold"
-        :class="activeTab === 'local' ? 'bg-[#fff6d6] text-[#6b5951]' : 'bg-[#e6f3ff] text-[#3a5a78]'"
+        class="px-4 py-2.5 border-b star-divider flex items-center justify-between gap-2 text-xs font-bold star-muted"
+        style="background: var(--star-surface-2);"
       >
         <span>
           {{
@@ -212,15 +204,15 @@ onUnmounted(() => {
               : '全服探险家成绩 · 按原始分排序'
           }}
         </span>
-        <span class="shrink-0">共 {{ currentEntries.length }} 条</span>
+        <span class="shrink-0 tabular-nums">共 {{ currentEntries.length }} 条</span>
       </div>
 
       <!-- 云端加载态 -->
       <div
         v-if="activeTab === 'cloud' && loadingCloud && !cloudEntries.length"
-        class="py-12 px-4 text-center text-sm font-bold text-[#78655c]"
+        class="py-12 px-4 text-center text-sm font-semibold star-muted"
       >
-        <RefreshCw class="w-6 h-6 mx-auto mb-2 animate-spin text-[#4ea8de]" />
+        <RefreshCw class="w-6 h-6 mx-auto mb-2 animate-spin text-[#6366F1]" />
         正在连接云端排行榜...
       </div>
 
@@ -229,11 +221,11 @@ onUnmounted(() => {
         v-else-if="activeTab === 'cloud' && cloudError && !cloudEntries.length"
         class="py-10 px-5 text-center"
       >
-        <p class="text-sm font-black text-[#b8503c] m-0 mb-3">{{ cloudError }}</p>
+        <p class="text-sm font-bold text-[#ef4444] m-0 mb-3">{{ cloudError }}</p>
         <button
           type="button"
           @click="handleRefresh"
-          class="sb-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#cbe8ff] text-xs font-black text-[#3a2d28] cursor-pointer"
+          class="star-btn-ghost inline-flex items-center gap-1.5 px-4 py-2 text-xs"
         >
           <RefreshCw class="w-3.5 h-3.5" />
           <span>重新加载</span>
@@ -243,15 +235,15 @@ onUnmounted(() => {
       <!-- 空状态 -->
       <div
         v-else-if="!currentEntries.length"
-        class="py-12 px-5 text-center text-[#78655c]"
+        class="py-12 px-5 text-center star-muted"
       >
-        <Sparkles class="w-8 h-8 mx-auto mb-2 text-[#ff9f43]" />
-        <p class="text-sm font-black text-[#3a2d28] m-0">暂时还没有上榜成绩</p>
-        <p class="text-xs font-bold mt-1 mb-0">完成任意一关后，就能把你的名字写上排行榜啦！</p>
+        <Sparkles class="w-8 h-8 mx-auto mb-2 text-[#fec195]" />
+        <p class="text-sm font-extrabold star-text m-0">暂时还没有上榜成绩</p>
+        <p class="text-xs font-medium mt-1 mb-0">完成任意一关后，就能把你的名字写上排行榜啦！</p>
       </div>
 
-      <!-- 列表行：左圆头像 + 姓名/左下小日期，右单元缩写 + 原始分 -->
-      <ul v-else class="list-none m-0 p-0 divide-y-2 divide-[#ece2ce]">
+      <!-- 列表行 -->
+      <ul v-else class="list-none m-0 p-0 divide-y star-divider">
         <li
           v-for="(entry, idx) in currentEntries"
           :key="entry.id"
@@ -264,16 +256,13 @@ onUnmounted(() => {
           @mouseleave="clearPressTimer"
           @contextmenu.prevent="activeTab === 'local' && (pendingDelete = entry)"
           class="flex items-center justify-between gap-2.5 px-3.5 sm:px-5 py-3 select-none transition-colors"
-          :class="[
-            pressingId === entry.id ? 'bg-[#ffe5df] scale-[0.99]' : 'hover:bg-[#fffaf0]',
-            activeTab === 'local' ? 'cursor-pointer' : ''
-          ]"
+          :style="pressingId === entry.id ? 'background: var(--star-danger-soft);' : ''"
+          :class="activeTab === 'local' ? 'cursor-pointer hover:bg-[var(--star-well)]' : 'hover:bg-[var(--star-well)]'"
         >
-          <!-- 左侧：头像 + 左下小日期 + 姓名 -->
+          <!-- 左侧：头像 + 排名角标 + 姓名时间 -->
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <!-- 圆形头像 + 排名角标 -->
             <div class="relative shrink-0">
-              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#fff6d6] border-2 border-[#3a2d28] overflow-hidden flex items-center justify-center p-0.5">
+              <div class="star-art-box w-11 h-11 sm:w-12 sm:h-12 !rounded-full overflow-hidden flex items-center justify-center p-1">
                 <img
                   :src="entry.avatar"
                   :alt="entry.name"
@@ -281,34 +270,33 @@ onUnmounted(() => {
                 />
               </div>
               <span
-                class="absolute -top-1 -left-1 min-w-[20px] h-5 px-1 rounded-full border-2 border-[#3a2d28] text-[10px] font-black flex items-center justify-center leading-none"
-                :class="rankBadgeClass(idx)"
+                class="absolute -top-1 -left-1 min-w-[20px] h-5 px-1 rounded-full text-[10px] font-extrabold flex items-center justify-center leading-none shadow-sm"
+                :style="rankBadgeStyle(idx)"
               >
                 {{ idx + 1 }}
               </span>
             </div>
 
-            <!-- 姓名与左下小时间 -->
             <div class="min-w-0 leading-tight">
               <div class="flex items-center gap-1.5">
-                <strong class="block text-sm sm:text-base font-black text-[#3a2d28] truncate">
+                <strong class="block text-sm sm:text-base font-extrabold star-text truncate">
                   {{ entry.name }}
                 </strong>
                 <span
                   v-if="entry.platform"
-                  class="shrink-0 px-1.5 py-0.2 rounded-md border border-[#3a2d28] text-[10px] font-black"
-                  :class="
+                  class="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold"
+                  :style="
                     entry.platform === 'ANDROID'
-                      ? 'bg-[#d5f5e3] text-[#1c623d]'
+                      ? 'background: var(--star-emerald-soft); color: var(--star-emerald-text);'
                       : entry.platform === 'MINIPROGRAM'
-                        ? 'bg-[#d8eeff] text-[#1f5378]'
-                        : 'bg-[#fff6d6] text-[#5d4c45]'
+                        ? 'background: var(--star-indigo-soft); color: var(--star-indigo-text);'
+                        : 'background: var(--star-peach-soft); color: var(--star-text);'
                   "
                 >
                   {{ entry.platform === 'ANDROID' ? '安卓' : entry.platform === 'MINIPROGRAM' ? '小程序' : 'Web' }}
                 </span>
               </div>
-              <span class="block text-[11px] font-bold text-[#8a776d] mt-0.5 tabular-nums">
+              <span class="block text-[11px] font-semibold star-muted mt-0.5 tabular-nums">
                 {{ formatRankDate(entry.createdAt) }}
               </span>
             </div>
@@ -317,13 +305,16 @@ onUnmounted(() => {
           <!-- 右侧：单元短信息 + 原始分数 -->
           <div class="flex items-center gap-2 sm:gap-3 shrink-0 text-right">
             <span
-              class="px-2 py-0.5 rounded-lg bg-[#f6efe2] border border-[#d9ccb4] text-[11px] sm:text-xs font-extrabold text-[#5d4c45] whitespace-nowrap"
+              class="star-well px-2.5 py-0.5 !rounded-lg text-[11px] sm:text-xs font-bold star-text-2 whitespace-nowrap"
               :title="entry.fullContext || entry.unitLabel"
             >
               {{ entry.unitLabel }}
             </span>
 
-            <strong class="min-w-[54px] sm:min-w-[64px] text-base sm:text-lg font-black text-[#ff6b4a] tabular-nums">
+            <strong
+              class="min-w-[54px] sm:min-w-[64px] text-base sm:text-lg font-extrabold tabular-nums"
+              style="color: var(--star-emerald-text);"
+            >
               {{ entry.score }}分
             </strong>
           </div>
@@ -331,13 +322,13 @@ onUnmounted(() => {
       </ul>
     </div>
 
-    <!-- 底部上拉刷新按钮 -->
+    <!-- 底部刷新按钮 -->
     <div class="mt-4 flex justify-center">
       <button
         type="button"
         :disabled="refreshing || loadingCloud"
         @click="handleRefresh"
-        class="sb-btn inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-[#fffdf9] hover:bg-[#fff3c4] text-xs sm:text-sm font-black text-[#3a2d28] cursor-pointer"
+        class="star-btn-ghost inline-flex items-center gap-2 px-6 py-2.5 text-xs sm:text-sm"
       >
         <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': refreshing || loadingCloud }" />
         <span>{{ refreshing || loadingCloud ? '正在刷新中...' : '上拉 / 点击刷新最新排行' }}</span>
@@ -347,29 +338,32 @@ onUnmounted(() => {
     <!-- 本地长按删除确认弹窗 -->
     <div
       v-if="pendingDelete"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#3a2d28]/50 backdrop-blur-[2px]"
+      class="star-overlay"
       @click.self="pendingDelete = null"
     >
-      <div class="anim-pop sb-card w-full max-w-xs rounded-3xl bg-[#fffdf9] p-5 text-center">
-        <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#ffdcd4] border-2 border-[#3a2d28] flex items-center justify-center text-[#c93c2b]">
+      <div class="anim-pop star-sheet w-full max-w-xs p-5 text-center">
+        <div
+          class="w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center text-[#ef4444]"
+          style="background: var(--star-danger-soft);"
+        >
           <Trash2 class="w-6 h-6" />
         </div>
-        <h3 class="text-base font-black text-[#3a2d28] m-0">删除这条本地记录？</h3>
-        <p class="text-xs font-bold text-[#6b5951] mt-2 mb-4">
+        <h3 class="text-base font-extrabold star-text m-0">删除这条本地记录？</h3>
+        <p class="text-xs font-semibold star-muted mt-2 mb-4">
           {{ pendingDelete.name }} · {{ pendingDelete.unitLabel }} · {{ pendingDelete.score }}分
         </p>
         <div class="grid grid-cols-2 gap-2.5">
           <button
             type="button"
             @click="playTap(); pendingDelete = null"
-            class="sb-btn py-2 rounded-xl bg-[#fffbf2] text-sm font-black text-[#3a2d28] cursor-pointer"
+            class="star-btn-ghost py-2 text-sm"
           >
             取消
           </button>
           <button
             type="button"
             @click="confirmDelete"
-            class="sb-btn py-2 rounded-xl bg-[#ff5a45] text-sm font-black text-[#fffdf9] cursor-pointer"
+            class="py-2 rounded-xl bg-[#ef4444] text-white border-0 text-sm font-extrabold cursor-pointer"
           >
             确认删除
           </button>
