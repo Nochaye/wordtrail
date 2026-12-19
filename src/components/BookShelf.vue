@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Cloud, PanelLeftOpen } from 'lucide-vue-next'
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, PanelLeftOpen } from 'lucide-vue-next'
 import { playConfirm, playPageFlip, playTap } from '../utils/sound.js'
 
 const props = defineProps({
@@ -269,21 +269,11 @@ function nextBook() {
         </p>
       </div>
 
-      <div class="grid grid-cols-[auto_1fr] sm:flex items-center gap-2 shrink-0 w-full sm:w-auto">
-        <button
-          type="button"
-          @click="playTap(); emit('open-cloud-hub')"
-          class="star-btn-ghost inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2.5 text-xs whitespace-nowrap"
-          title="进入云端账号与同步中心"
-        >
-          <Cloud class="w-3.5 h-3.5 text-[#10B981] shrink-0" />
-          <span>云同步</span>
-        </button>
-
+      <div class="shrink-0 w-full sm:w-auto">
         <button
           type="button"
           @click="confirmCurrentBook"
-          class="star-btn w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-6 py-2.5 text-xs sm:text-base whitespace-nowrap"
+          class="star-btn w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 sm:px-6 py-2.5 text-sm sm:text-base whitespace-nowrap"
         >
           <span>选这本 · 挑单元</span>
           <ArrowRight class="w-4 h-4 stroke-[2.5] shrink-0" />
