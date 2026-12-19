@@ -17,7 +17,7 @@
 
 ## 界面预览
 
-| 首页 · 左对齐双版本书架（星夜护眼） | 选书左滑聚焦 · 3×2 单元大视图 |
+| 首页 · 左对齐双版本书架（白昼清爽） | 选书左滑聚焦 · 3×2 单元大视图（星夜护眼） |
 | :---: | :---: |
 | ![首页书架](docs/screenshots/shot1_home_desktop.png) | ![聚焦选单元](docs/screenshots/shot_dark_focus.png) |
 
@@ -25,9 +25,9 @@
 | :---: | :---: |
 | ![答题画面](docs/screenshots/shot3_quiz_single_hint.png) | ![通关结算](docs/screenshots/shot5_result_settlement.png) |
 
-| 智能绘本错词本与听音跟读 | 云端账号登录、跨端同步与高频错词榜 |
+| 错词本与听音巩固 | 云端同步与错词榜 |
 | :---: | :---: |
-| ![智能错词本](docs/screenshots/shot7_wrong_book.png) | ![云同步与高频错词榜](docs/screenshots/shot8_springboot_hub.png) |
+| ![错词本](docs/screenshots/shot7_wrong_book.png) | ![云同步与错词榜](docs/screenshots/shot8_springboot_hub.png) |
 
 ---
 

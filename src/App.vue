@@ -107,6 +107,9 @@ function backToBooks() {
 }
 
 function goHomeReset() {
+  if (activeTopic.value || !selectedUnit.value?.book) {
+    selectedUnit.value = currentBook.value.units[0]
+  }
   activeTopic.value = null
   bookConfirmed.value = false
   screen.value = 'setup'
