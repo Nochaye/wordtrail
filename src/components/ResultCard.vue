@@ -67,7 +67,7 @@ onMounted(() => {
 <template>
   <section class="anim-pop star-card max-w-2xl mx-auto p-6 sm:p-9 text-center">
     <div class="inline-flex items-center justify-center w-18 h-18 rounded-2xl bg-[#fec195]/20 border border-[#fec195]/40 mb-3">
-      <Trophy class="w-9 h-9 text-[#fec195] stroke-[2.2]" />
+      <Trophy class="w-9 h-9 text-[var(--star-peach-text)] stroke-[2.2]" />
     </div>
 
     <p class="text-xs sm:text-sm font-bold star-muted m-0">{{ contextLabel }}</p>
@@ -173,7 +173,7 @@ onMounted(() => {
         :class="localSubmitted ? 'border-[#10B981]/50 text-[#10B981]' : ''"
       >
         <CheckCircle2 v-if="localSubmitted" class="w-4 h-4 text-[#10B981]" />
-        <Trophy v-else class="w-4 h-4 text-[#fec195]" />
+        <Trophy v-else class="w-4 h-4 text-[var(--star-peach-text)]" />
         <span>{{ localSubmitted ? '已提交本地 · 查看排行' : '提交成绩到本地排行榜' }}</span>
       </button>
 
@@ -189,11 +189,11 @@ onMounted(() => {
       </button>
     </div>
 
-    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+    <div class="mt-6 grid grid-cols-1 sm:flex sm:flex-wrap sm:items-center sm:justify-center gap-2.5 sm:gap-3">
       <button
         type="button"
         @click="playConfirm(); emit('again')"
-        class="star-btn inline-flex items-center gap-2 px-6 py-3.5 text-base"
+        class="star-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 text-sm sm:text-base"
       >
         <RotateCcw class="w-4 h-4 stroke-[2.5]" />
         <span>再玩一关</span>
@@ -202,7 +202,7 @@ onMounted(() => {
       <button
         type="button"
         @click="playConfirm(); emit('go-gacha')"
-        class="star-btn-indigo inline-flex items-center gap-2 px-6 py-3.5 text-base"
+        class="star-btn-indigo w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 text-sm sm:text-base"
       >
         <Sparkles class="w-4 h-4" />
         <span>去抽塔罗牌</span>
@@ -211,7 +211,7 @@ onMounted(() => {
       <button
         type="button"
         @click="playTap(); emit('home')"
-        class="star-btn-ghost inline-flex items-center gap-2 px-6 py-3.5 text-base"
+        class="star-btn-ghost w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 text-sm sm:text-base"
       >
         <Home class="w-4 h-4 stroke-[2.3]" />
         <span>重新选关</span>

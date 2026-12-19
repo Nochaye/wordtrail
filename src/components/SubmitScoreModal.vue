@@ -81,3 +81,171 @@ async function handleSubmit() {
   }
 }
 </script>
+
+<template>
+  <div
+    class="star-overlay"
+    @click.self="emit('close')"
+  >
+    <div
+      class="anim-pop star-sheet w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 sm:p-6 relative"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="isCloud ? '提交成绩到云端排行榜' : '提交成绩到本地排行榜'"
+    >
+      <button
+        type="button"
+        @click="playTap(); emit('close')"
+        aria-label="关闭"
+        class="icon-btn small absolute top-3.5 right-3.5"
+      >
+        <X class="w-4 h-4" />
+      </button>
+
+      <!-- 标题区 -->
+      <div class="flex items-center gap-3 pr-9 mb-4">
+        <span
+          class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+          :style="
+            isCloud
+              ? 'background: var(--star-indigo-soft); color: var(--star-indigo-text);'
+              : 'background: var(--star-peach-soft); color: var(--star-peach-text);'
+          "
+        >
+          <CloudUpload v-if="isCloud" class="w-5 h-5" />
+          <Trophy v-else class="w-5 h-5" />
+        </span>
+        <div class="min-w-0">
+          <h2 class="text-base sm:text-lg font-extrabold star-text m-0 truncate">
+            {{ isCloud ? '上传成绩到云端榜' : '记录到本地排行榜' }}
+          </h2>
+          <p class="text-xs font-semibold star-muted mt-0.5 mb-0 truncate">
+            {{ unitLabel }} · {{ score }} / {{ maxScore }} 分
+          </p>
+        </div>
+      </div>
+
+      <form class="space-y-4" @submit.prevent="handleSubmit">
+        <!-- 名字输入 -->
+        <div>
+          <label class="block text-xs font-bold star-text-2 mb-1.5">小探险家名字</label>
+          <input
+            v-model="name"
+            type="text"
+            maxlength="16"
+            placeholder="输入你的名字或昵称（最多 16 字）"
+            class="star-input text-sm"
+          />
+        </div>
+
+        <!-- 头像选择 -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <label class="text-xs font-bold star-text-2">选择专属头像</label>
+            <div v-if="unlockedTarots.length" class="star-seg">
+              <button
+                type="button"
+                @click="playTap(); avatarTab = 'preset'"
+                class="star-seg-btn px-2.5 py-1 text-[11px]"
+                :class="avatarTab === 'preset' ? 'is-active' : ''"
+              >
+                绘本头像
+              </button>
+              <button
+                type="button"
+                @click="playTap(); avatarTab = 'tarot'"
+                class="star-seg-btn px-2.5 py-1 text-[11px] inline-flex items-center gap-1"
+                :class="avatarTab === 'tarot' ? 'is-active' : ''"
+              >
+                <Sparkles class="w-3 h-3" />
+                <span>塔罗 ({{ unlockedTarots.length }})</span>
+              </button>
+            </div>
+          </div>
+
+          <div
+            v-if="avatarTab === 'preset' || !unlockedTarots.length"
+            class="grid grid-cols-5 gap-2"
+          >
+            <button
+              v-for="av in PRESET_AVATARS"
+              :key="av.image"
+              type="button"
+              @click="pickAvatar(av.image)"
+              :title="av.label"
+              class="star-opt relative aspect-square p-1.5 flex items-center justify-center"
+              :class="selectedAvatar === av.image ? 'is-selected' : ''"
+            >
+              <img
+                :src="av.image"
+                :alt="av.label"
+                class="w-full h-full object-contain select-none"
+              />
+              <span
+                v-if="selectedAvatar === av.image"
+                class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#10B981] text-white flex items-center justify-center shadow"
+              >
+                <Check class="w-2.5 h-2.5 stroke-[3]" />
+              </span>
+            </button>
+          </div>
+
+          <div
+            v-else
+            class="grid grid-cols-4 gap-2 max-h-44 overflow-y-auto pr-1"
+          >
+            <button
+              v-for="card in unlockedTarots"
+              :key="card.id"
+              type="button"
+              @click="pickAvatar(card.image)"
+              :title="card.zh"
+              class="star-opt relative aspect-[3/4] p-1 overflow-hidden flex items-center justify-center"
+              :class="selectedAvatar === card.image ? 'is-selected' : ''"
+            >
+              <img
+                :src="card.image"
+                :alt="card.zh"
+                class="w-full h-full object-cover rounded-lg select-none"
+              />
+              <span
+                v-if="selectedAvatar === card.image"
+                class="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#10B981] text-white flex items-center justify-center shadow"
+              >
+                <Check class="w-2.5 h-2.5 stroke-[3]" />
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <p
+          v-if="errorMsg"
+          class="text-xs font-bold m-0"
+          style="color: var(--star-danger-text);"
+        >
+          {{ errorMsg }}
+        </p>
+
+        <div class="flex items-center gap-2.5 pt-1">
+          <button
+            type="button"
+            @click="playTap(); emit('close')"
+            class="star-btn-ghost flex-1 py-2.5 text-sm"
+          >
+            取消
+          </button>
+          <button
+            type="submit"
+            :disabled="submitting"
+            class="flex-[1.5] py-2.5 text-sm inline-flex items-center justify-center gap-1.5"
+            :class="isCloud ? 'star-btn-indigo' : 'star-btn'"
+          >
+            <CloudUpload v-if="isCloud" class="w-4 h-4" />
+            <Trophy v-else class="w-4 h-4" />
+            <span>{{ submitting ? '正在上传...' : isCloud ? '确认上传云端' : '确认保存榜单' }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</template>

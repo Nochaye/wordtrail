@@ -40,12 +40,12 @@ const emit = defineEmits(['close'])
             : 'background: var(--star-peach-soft);'
         "
       >
-        <span class="text-xs font-extrabold star-muted">{{ card.roman }}</span>
-        <h2 class="text-lg sm:text-xl font-extrabold star-text m-0 tracking-wide">
+        <span class="text-xs font-extrabold star-muted shrink-0 whitespace-nowrap">{{ card.roman }}</span>
+        <h2 class="text-base sm:text-xl font-extrabold star-text m-0 tracking-wide min-w-0 truncate">
           {{ card.name }}
         </h2>
         <span
-          class="inline-flex items-center gap-0.5 text-[11px] font-extrabold px-2 py-0.5 rounded-full"
+          class="inline-flex items-center gap-0.5 text-[11px] font-extrabold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap"
           :style="
             card.rarity === 'rare'
               ? 'background: #6366F1; color: #ffffff;'

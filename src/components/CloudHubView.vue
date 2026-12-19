@@ -81,7 +81,7 @@ const PLATFORM_MAP = {
     badge: '当前设备在线',
     tech: 'Vue 3 + Vite 6 + Tailwind CSS · Spring Boot 3 API',
     desc: '电脑浏览器与教室大屏直接访问，支持标准美式发音、实时云端同步、成绩排行与教研数据导出。',
-    iconColor: '#fec195',
+    iconColor: 'var(--star-peach-text)',
     iconBg: 'var(--star-peach-soft)',
     icon: Laptop
   },
@@ -281,9 +281,9 @@ onMounted(() => {
         aria-hidden="true"
       />
       <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
-        <div class="flex items-center gap-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
           <StarMascotCat variant="avatar" :awake-override="!overview.isOfflineFallback" />
-          <div>
+          <div class="min-w-0 flex-1">
             <span class="ver-tag">
               <Cloud class="w-3.5 h-3.5" />
               云端同步中心 · {{ activePlatformCard.title }}
@@ -309,22 +309,22 @@ onMounted(() => {
       </div>
 
       <!-- 单张大卡片：只突出展示当前正在使用的客户端 -->
-      <div class="star-surface-2 p-5 sm:p-6 mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="flex items-start gap-4 min-w-0">
+      <div class="star-surface-2 p-4 sm:p-6 mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5 sm:gap-4 min-w-0">
           <span
-            class="w-14 h-14 rounded-2xl flex items-center justify-center border star-divider shrink-0"
+            class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center border star-divider shrink-0"
             :style="{ background: activePlatformCard.iconBg, color: activePlatformCard.iconColor }"
           >
-            <component :is="activePlatformCard.icon" class="w-7 h-7" />
+            <component :is="activePlatformCard.icon" class="w-6 h-6 sm:w-7 sm:h-7" />
           </span>
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2 mb-1">
-              <h2 class="text-lg sm:text-xl font-extrabold star-text m-0">
+              <h2 class="text-base sm:text-xl font-extrabold star-text m-0">
                 {{ activePlatformCard.title }}
               </h2>
               <span class="ver-tag">{{ activePlatformCard.badge }}</span>
             </div>
-            <p class="text-xs font-semibold star-muted mt-0 mb-1.5">
+            <p class="text-xs font-semibold star-muted mt-0 mb-1.5 break-words">
               {{ activePlatformCard.tech }}
             </p>
             <p class="text-xs sm:text-sm font-medium star-text-2 m-0 leading-relaxed max-w-2xl">
@@ -334,15 +334,15 @@ onMounted(() => {
         </div>
 
         <!-- 当前连接的后端服务器地址（部署云服务器后一键可改） -->
-        <div class="shrink-0 flex flex-col sm:items-end gap-1.5">
-          <span class="star-well inline-flex items-center gap-1.5 px-3 py-1.5 !rounded-xl text-xs font-bold star-text-2">
+        <div class="shrink-0 flex flex-col md:items-end gap-1.5 min-w-0">
+          <span class="star-well inline-flex items-center gap-1.5 px-3 py-1.5 !rounded-xl text-xs font-bold star-text-2 max-w-full">
             <Server class="w-3.5 h-3.5 text-[#10B981] shrink-0" />
-            <span class="max-w-[220px] truncate">{{ activeServerLabel }}</span>
+            <span class="max-w-full sm:max-w-[220px] truncate">{{ activeServerLabel }}</span>
           </span>
           <button
             type="button"
             @click="openAuthModal('login', true)"
-            class="text-xs font-bold hover:underline bg-transparent border-0 p-0 cursor-pointer"
+            class="text-xs font-bold hover:underline bg-transparent border-0 p-0 cursor-pointer self-start md:self-end"
             style="color: var(--star-indigo-text);"
           >
             配置云端服务器地址 →
@@ -351,26 +351,26 @@ onMounted(() => {
       </div>
 
       <!-- 账号会话栏：已登录显示个人档案，未登录弹出正规登录/注册窗口 -->
-      <div class="star-well p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      <div class="star-well p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div class="flex items-center gap-3 min-w-0">
           <div
             class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0"
             :style="
               authState.user
                 ? 'background: var(--star-emerald-soft); color: var(--star-emerald-text);'
-                : 'background: var(--star-peach-soft); color: #fec195;'
+                : 'background: var(--star-peach-soft); color: var(--star-peach-text);'
             "
           >
             <UserCheck class="w-5 h-5" />
           </div>
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
-              <strong class="text-sm sm:text-base font-extrabold star-text truncate">
+              <strong class="text-sm sm:text-base font-extrabold star-text truncate max-w-full">
                 {{ authState.user ? `${authState.user.nickname}（@${authState.user.username}）` : '当前为本地访客模式' }}
               </strong>
               <span
                 v-if="authState.user"
-                class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"
+                class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold shrink-0"
                 :style="
                   authState.user.role === 'TEACHER'
                     ? 'background: var(--star-indigo-soft); color: var(--star-indigo-text);'
@@ -380,9 +380,9 @@ onMounted(() => {
                 {{ authState.user.role === 'TEACHER' ? '教师' : '学生' }} · {{ authState.user.gradeLabel }}
               </span>
             </div>
-            <p class="text-xs font-semibold star-muted mt-1 mb-0 flex flex-wrap items-center gap-3 tabular-nums">
+            <p class="text-xs font-semibold star-muted mt-1 mb-0 flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
               <span class="inline-flex items-center gap-1">
-                <Star class="w-3.5 h-3.5 fill-[#fec195] text-[#fec195]" />
+                <Star class="w-3.5 h-3.5 fill-[#ffd43b] text-[#f59e0b]" />
                 黄星 {{ rewardStore.yellowStars }}
               </span>
               <span class="inline-flex items-center gap-1">
@@ -395,12 +395,12 @@ onMounted(() => {
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
           <button
             v-if="!authState.user"
             type="button"
             @click="openAuthModal('login', false)"
-            class="star-btn-indigo inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap"
+            class="star-btn-indigo flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap"
           >
             <LogIn class="w-4 h-4" />
             <span>登录 / 注册云账号</span>
@@ -409,7 +409,7 @@ onMounted(() => {
             <button
               type="button"
               @click="openAuthModal('login', false)"
-              class="star-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap"
+              class="star-btn-ghost flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap"
             >
               <LogIn class="w-3.5 h-3.5" />
               <span>切换账号</span>
@@ -417,7 +417,7 @@ onMounted(() => {
             <button
               type="button"
               @click="handleLogout"
-              class="star-btn-danger inline-flex items-center gap-1 px-3 py-2 text-xs whitespace-nowrap"
+              class="star-btn-danger flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-3 py-2 text-xs whitespace-nowrap"
             >
               <LogOut class="w-3.5 h-3.5" />
               <span>退出</span>
@@ -428,16 +428,16 @@ onMounted(() => {
     </div>
 
     <!-- 下半区：高频错词榜 -->
-    <div class="star-card p-5 sm:p-7">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div class="flex items-center gap-2.5">
+    <div class="star-card p-4 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-5">
+        <div class="flex items-center gap-2.5 min-w-0">
           <span
             class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-            style="background: var(--star-peach-soft); color: #fec195;"
+            style="background: var(--star-peach-soft); color: var(--star-peach-text);"
           >
             <Flame class="w-5 h-5" />
           </span>
-          <div>
+          <div class="min-w-0">
             <h2 class="text-lg sm:text-xl font-extrabold star-text m-0 tracking-tight">
               高频错词榜
             </h2>
@@ -447,12 +447,12 @@ onMounted(() => {
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             @click="handleExportCsv"
             :disabled="exporting"
-            class="star-btn-ghost inline-flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap"
+            class="star-btn-ghost flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap"
           >
             <Download class="w-3.5 h-3.5" />
             <span>导出成绩单</span>
@@ -460,66 +460,78 @@ onMounted(() => {
           <button
             type="button"
             @click="playTap(); emit('go-wrong-book')"
-            class="star-btn inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm whitespace-nowrap"
+            class="star-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap"
           >
             <span>进入错词本特训 →</span>
           </button>
         </div>
       </div>
 
-      <div v-if="overview.topWrongWords?.length" class="space-y-3">
+      <div v-if="overview.topWrongWords?.length" class="space-y-2.5 sm:space-y-3">
         <div
           v-for="(w, idx) in overview.topWrongWords.slice(0, 8)"
           :key="w.word"
-          class="star-surface-2 px-4 py-3 flex items-center gap-3"
+          class="star-surface-2 px-3.5 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3"
         >
-          <span
-            class="w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums"
-            :style="
-              idx === 0
-                ? 'background: #fec195; color: #181818;'
-                : idx === 1
-                  ? 'background: #cbd5e1; color: #181818;'
-                  : idx === 2
-                    ? 'background: #f59e0b; color: #181818;'
-                    : 'background: var(--star-well); color: var(--star-muted);'
-            "
-          >
-            {{ idx + 1 }}
-          </span>
+          <!-- 手机端第一行：序号 + 单词/中文/喇叭 + 错次；桌面端用 contents 展平为同一行 -->
+          <div class="flex items-center justify-between gap-2 sm:contents">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1 sm:flex-none">
+              <span
+                class="w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums"
+                :style="
+                  idx === 0
+                    ? 'background: #fec195; color: #181818;'
+                    : idx === 1
+                      ? 'background: #cbd5e1; color: #181818;'
+                      : idx === 2
+                        ? 'background: #f59e0b; color: #181818;'
+                        : 'background: var(--star-well); color: var(--star-muted);'
+                "
+              >
+                {{ idx + 1 }}
+              </span>
 
-          <button
-            type="button"
-            @click="playTap(); speakWord(w.word)"
-            class="inline-flex items-center gap-2 min-w-[130px] sm:min-w-[170px] text-left bg-transparent border-0 p-0 cursor-pointer shrink-0"
-            title="点击朗读单词"
-          >
-            <strong lang="en" class="text-sm sm:text-base font-extrabold star-text">{{ w.word }}</strong>
-            <span class="text-xs sm:text-sm font-medium star-muted">{{ w.zh }}</span>
-            <Volume2 class="w-4 h-4 text-[#6366F1] shrink-0" />
-          </button>
+              <button
+                type="button"
+                @click="playTap(); speakWord(w.word)"
+                class="inline-flex items-center gap-1.5 sm:gap-2 min-w-0 sm:w-[180px] text-left bg-transparent border-0 p-0 cursor-pointer"
+                title="点击朗读单词"
+              >
+                <strong lang="en" class="text-sm sm:text-base font-extrabold star-text truncate">{{ w.word }}</strong>
+                <span class="text-xs sm:text-sm font-medium star-muted shrink-0 truncate max-w-[84px]">{{ w.zh }}</span>
+                <Volume2 class="w-4 h-4 text-[#6366F1] shrink-0" />
+              </button>
+            </div>
+
+            <span class="sm:hidden text-xs font-extrabold shrink-0 tabular-nums whitespace-nowrap" style="color: var(--star-danger-text);">
+              错 {{ w.wrongCount }} 次
+            </span>
+          </div>
 
           <span
             v-if="w.book"
-            class="hidden md:inline-block star-well px-2.5 py-0.5 !rounded-full text-[11px] font-semibold star-muted shrink-0 max-w-[190px] truncate"
+            class="hidden md:inline-block star-well px-2.5 py-0.5 !rounded-full text-[11px] font-semibold star-muted shrink-0 max-w-[180px] truncate"
           >
             {{ w.book }}
           </span>
 
-          <div
-            class="flex-1 h-2.5 rounded-full overflow-hidden min-w-[60px]"
-            style="background: var(--star-well);"
-          >
+          <!-- 手机端独立进度条行（与单词左对齐）；桌面端占满中间自适应空间 -->
+          <div class="flex items-center gap-3 sm:flex-1 min-w-0 pl-9 sm:pl-0">
             <div
-              class="h-full rounded-full transition-all duration-500"
-              style="background: linear-gradient(90deg, #fec195, #f59e0b);"
-              :style="{ width: Math.max(12, Math.round((w.wrongCount / maxWrongBar) * 100)) + '%' }"
-            />
-          </div>
+              class="flex-1 h-2 sm:h-2.5 rounded-full overflow-hidden"
+              style="background: var(--star-well);"
+            >
+              <div
+                class="h-full rounded-full transition-[width] duration-500"
+                style="background: linear-gradient(90deg, #fec195, #f59e0b);"
+                :style="{ width: Math.max(12, Math.round((w.wrongCount / maxWrongBar) * 100)) + '%' }"
+              />
+            </div>
 
-          <span class="text-xs sm:text-sm font-extrabold text-[#ef4444] w-16 text-right shrink-0 tabular-nums">
-            错 {{ w.wrongCount }} 次
-          </span>
+            <span class="hidden sm:inline-block text-xs sm:text-sm font-extrabold w-16 text-right shrink-0 tabular-nums" style="color: var(--star-danger-text);">
+              错 {{ w.wrongCount }} 次
+            </span>
+          </div>
         </div>
       </div>
 
@@ -535,7 +547,7 @@ onMounted(() => {
       @click.self="showAuthModal = false"
     >
       <div
-        class="anim-pop star-sheet w-full max-w-md p-5 sm:p-6 relative"
+        class="anim-pop star-sheet w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 sm:p-6 relative"
         role="dialog"
         aria-modal="true"
         aria-label="云端账号登录与注册"
@@ -549,9 +561,9 @@ onMounted(() => {
           <X class="w-4 h-4" />
         </button>
 
-        <div class="flex items-center gap-3 mb-4">
+        <div class="flex items-center gap-3 pr-9 mb-4 min-w-0">
           <StarMascotCat variant="mini" :awake-override="true" />
-          <div>
+          <div class="min-w-0 flex-1">
             <h2 class="text-lg font-extrabold star-text m-0">
               {{ authMode === 'register' ? '注册新学习账号' : '登录云端账号' }}
             </h2>
@@ -562,11 +574,11 @@ onMounted(() => {
         </div>
 
         <!-- 登录 / 注册切换 -->
-        <div class="star-seg grid grid-cols-2 w-full mb-4">
+        <div class="star-seg w-full mb-4">
           <button
             type="button"
             @click="playTap(); authMode = 'login'"
-            class="star-seg-btn py-1.5 text-xs sm:text-sm"
+            class="star-seg-btn flex-1 py-1.5 text-xs sm:text-sm"
             :class="authMode === 'login' ? 'is-active' : ''"
           >
             账号登录
@@ -574,7 +586,7 @@ onMounted(() => {
           <button
             type="button"
             @click="playTap(); authMode = 'register'"
-            class="star-seg-btn py-1.5 text-xs sm:text-sm"
+            class="star-seg-btn flex-1 py-1.5 text-xs sm:text-sm"
             :class="authMode === 'register' ? 'is-active' : ''"
           >
             新账号注册

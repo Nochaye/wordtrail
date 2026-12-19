@@ -187,7 +187,7 @@ function skipQuizPerfect() {
       @go-cloud-hub="screen = 'cloudhub'"
     />
 
-    <main class="w-full max-w-6xl mx-auto px-3.5 sm:px-7 pt-2 pb-12 flex-1">
+    <main class="w-full max-w-6xl mx-auto px-3.5 sm:px-7 pt-2 pb-20 sm:pb-24 flex-1">
       <Transition name="view-fade" mode="out-in">
         <!-- 首页：课本选关 / 专项选关 -->
         <div v-if="screen === 'setup'" key="setup">
@@ -203,6 +203,12 @@ function skipQuizPerfect() {
                 :collapsed="false"
                 @confirm="bookConfirmed = true"
                 @open-cloud-hub="screen = 'cloudhub'"
+              />
+
+              <!-- 底部统一 6 大专项入口（随展开书架一同过渡，进入选单元后平滑切出） -->
+              <TopicSection
+                :topics="ALL_TOPICS"
+                @select-topic="openTopic"
               />
             </div>
 
@@ -256,7 +262,7 @@ function skipQuizPerfect() {
                 <span>返回课本</span>
               </button>
 
-              <nav class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0">
+              <nav class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0 no-scrollbar">
                 <button
                   v-for="topic in ALL_TOPICS"
                   :key="topic.name"
@@ -286,13 +292,6 @@ function skipQuizPerfect() {
               @start="startQuiz"
             />
           </div>
-
-          <!-- 底部统一 6 大专项入口（仅展开书架时展示，进入选单元后自动隐藏避免分心） -->
-          <TopicSection
-            v-if="!activeTopic && !bookConfirmed"
-            :topics="ALL_TOPICS"
-            @select-topic="openTopic"
-          />
         </div>
 
         <!-- 答题页 -->

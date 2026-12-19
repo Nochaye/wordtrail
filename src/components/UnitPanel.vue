@@ -62,7 +62,7 @@ function parseUnitTitle(name) {
       <!-- 课本模式：放大宽敞的 3x2 单元网格 + 整册随机闯关 -->
       <div v-if="!isTopicMode && units.length" class="mb-6">
         <div
-          class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-3.5"
+          class="grid grid-cols-1 min-[400px]:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3.5"
           role="group"
           aria-label="选择单元"
         >
@@ -72,20 +72,20 @@ function parseUnitTitle(name) {
             type="button"
             :aria-pressed="String(unit.name === selectedUnit.name)"
             @click="playBubble(); emit('select-unit', unit)"
-            class="star-opt flex items-center gap-3 p-3 sm:p-4 text-left min-w-0"
+            class="star-opt flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-4 text-left min-w-0"
             :class="{ 'is-selected': unit.name === selectedUnit.name }"
           >
-            <span class="star-art-box w-12 h-12 shrink-0 p-1.5 flex items-center justify-center">
+            <span class="star-art-box w-10 h-10 sm:w-12 sm:h-12 shrink-0 p-1.5 flex items-center justify-center">
               <img
                 :src="unit.words[0].images[0]"
                 alt=""
                 class="w-full h-full object-contain"
               />
             </span>
-            <span class="min-w-0 leading-tight">
+            <span class="min-w-0 flex-1 leading-tight">
               <small
                 v-if="parseUnitTitle(unit.name).badge"
-                class="star-opt-sub block text-xs font-bold uppercase tracking-wide star-muted whitespace-nowrap"
+                class="star-opt-sub block text-[11px] sm:text-xs font-bold uppercase tracking-wide star-muted whitespace-nowrap"
               >
                 {{ parseUnitTitle(unit.name).badge }}
               </small>
@@ -106,7 +106,7 @@ function parseUnitTitle(name) {
           :class="{ 'is-selected': selectedUnit.isFullBook }"
         >
           <span class="inline-flex items-center gap-2 font-extrabold text-sm whitespace-nowrap shrink-0">
-            <Shuffle class="w-4 h-4 shrink-0" :class="selectedUnit.isFullBook ? 'text-[#181818]' : 'text-[#fec195]'" />
+            <Shuffle class="w-4 h-4 shrink-0" :class="selectedUnit.isFullBook ? 'text-[#181818]' : 'text-[var(--star-peach-text)]'" />
             <span>整册随机闯关</span>
           </span>
           <span class="star-opt-sub text-xs font-semibold star-muted tabular-nums whitespace-nowrap">
@@ -168,7 +168,7 @@ function parseUnitTitle(name) {
           :aria-expanded="String(showWords)"
           class="star-btn-ghost w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm whitespace-nowrap"
         >
-          <BookText class="w-4 h-4 text-[#fec195] shrink-0" />
+          <BookText class="w-4 h-4 text-[var(--star-peach-text)] shrink-0" />
           <span>{{ showWords ? '收起词表' : '查看全部词表' }}</span>
           <ChevronDown
             class="w-4 h-4 transition-transform duration-200 shrink-0"

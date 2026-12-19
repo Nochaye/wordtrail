@@ -71,15 +71,15 @@ function cancelReset() {
 </script>
 
 <template>
-  <div class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+  <div class="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-40 flex flex-col items-end gap-2">
     <!-- 展开的开发者面板 -->
     <div
       v-if="open"
-      class="anim-pop star-sheet w-64 p-3.5 text-left"
+      class="anim-pop star-sheet w-64 max-w-[calc(100vw-24px)] p-3.5 text-left"
     >
       <div class="flex items-center justify-between mb-2.5 pb-2 border-b star-divider">
         <span class="inline-flex items-center gap-1.5 text-xs font-extrabold star-text">
-          <Wrench class="w-3.5 h-3.5 text-[#fec195]" />
+          <Wrench class="w-3.5 h-3.5 text-[var(--star-peach-text)]" />
           开发者测试工具
         </span>
         <button
@@ -108,7 +108,7 @@ function cancelReset() {
           @click="handleUnlockAll"
           class="star-opt w-full h-9 inline-flex items-center gap-2 px-3 text-xs font-bold"
         >
-          <Unlock class="w-4 h-4 shrink-0 text-[#fec195]" />
+          <Unlock class="w-4 h-4 shrink-0 text-[var(--star-peach-text)]" />
           <span>一键解锁全部塔罗牌</span>
         </button>
 
@@ -163,11 +163,11 @@ function cancelReset() {
     <button
       type="button"
       @click="togglePanel"
-      class="star-nav-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
+      class="star-nav-pill inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-xs"
       title="开发者测试选项"
     >
-      <Wrench class="w-3.5 h-3.5 text-[#fec195]" />
-      <span>开发者</span>
+      <Wrench class="w-3.5 h-3.5 text-[var(--star-peach-text)]" />
+      <span class="hidden sm:inline">开发者</span>
     </button>
   </div>
 </template>

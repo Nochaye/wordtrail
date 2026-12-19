@@ -131,7 +131,7 @@ onMounted(() => {
           class="star-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
           title="载入一、二年级早教启蒙示范错词"
         >
-          <RotateCcw class="w-3.5 h-3.5 text-[#fec195]" />
+          <RotateCcw class="w-3.5 h-3.5 text-[var(--star-peach-text)]" />
           <span>示范错词包</span>
         </button>
 
@@ -168,16 +168,16 @@ onMounted(() => {
           </p>
         </div>
 
-        <div class="shrink-0 flex flex-col sm:items-end gap-2">
+        <div class="shrink-0 flex flex-col md:items-end gap-2 w-full md:w-auto">
           <button
             type="button"
             @click="startSpecialTraining"
-            class="star-btn inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base"
+            class="star-btn w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base"
           >
             <Swords class="w-5 h-5 stroke-[2.4]" />
             <span>一键错词特训闯关</span>
           </button>
-          <span class="text-xs font-bold star-muted tabular-nums">
+          <span class="text-xs font-bold star-muted tabular-nums text-center md:text-right">
             待巩固 {{ unmasteredWrongWords.length }} 词 · 已掌握 {{ masteredCount }} 词
           </span>
         </div>
@@ -185,12 +185,12 @@ onMounted(() => {
     </div>
 
     <!-- 分类切换胶囊 -->
-    <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">
-      <div class="star-seg">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">
+      <div class="star-seg w-full sm:w-auto">
         <button
           type="button"
           @click="playTap(); filterTab = 'unmastered'"
-          class="star-seg-btn px-3.5 py-1.5 text-xs sm:text-sm"
+          class="star-seg-btn flex-1 sm:flex-none px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm whitespace-nowrap"
           :class="filterTab === 'unmastered' ? 'is-active' : ''"
         >
           待巩固 ({{ unmasteredWrongWords.length }})
@@ -198,7 +198,7 @@ onMounted(() => {
         <button
           type="button"
           @click="playTap(); filterTab = 'mastered'"
-          class="star-seg-btn px-3.5 py-1.5 text-xs sm:text-sm"
+          class="star-seg-btn flex-1 sm:flex-none px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm whitespace-nowrap"
           :class="filterTab === 'mastered' ? 'is-active' : ''"
         >
           已掌握 ({{ masteredCount }})
@@ -206,7 +206,7 @@ onMounted(() => {
         <button
           type="button"
           @click="playTap(); filterTab = 'all'"
-          class="star-seg-btn px-3.5 py-1.5 text-xs sm:text-sm"
+          class="star-seg-btn flex-1 sm:flex-none px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm whitespace-nowrap"
           :class="filterTab === 'all' ? 'is-active' : ''"
         >
           全部 ({{ wrongWordsStore.items.length }})
@@ -223,7 +223,7 @@ onMounted(() => {
       v-if="!filteredList.length"
       class="star-card p-10 text-center"
     >
-      <BookOpen class="w-11 h-11 mx-auto text-[#fec195] mb-2.5" />
+      <BookOpen class="w-11 h-11 mx-auto text-[var(--star-peach-text)] mb-2.5" />
       <p class="text-lg font-extrabold star-text m-0">
         {{ filterTab === 'unmastered' ? '太棒啦！当前没有待巩固的错词' : '暂无对应错词记录' }}
       </p>
@@ -245,21 +245,21 @@ onMounted(() => {
       <article
         v-for="item in filteredList"
         :key="item.word"
-        class="anim-pop star-card p-4 flex flex-col justify-between transition-all"
+        class="star-card p-4 flex flex-col justify-between transition-opacity"
         :class="item.mastered ? 'opacity-85' : ''"
       >
         <div>
           <!-- 顶部标签：课本单元 + 答错次数 -->
           <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="star-well px-2.5 py-0.5 rounded-full text-[11px] font-bold star-text-2 truncate">
+            <span class="star-well px-2.5 py-0.5 !rounded-full text-[11px] font-bold star-text-2 truncate min-w-0">
               {{ item.book }} · {{ item.unit }}
             </span>
             <span
-              class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"
+              class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold whitespace-nowrap"
               :style="
                 item.mastered
                   ? 'background: var(--star-emerald-soft); color: var(--star-emerald-text);'
-                  : 'background: var(--star-danger-soft); color: var(--star-danger);'
+                  : 'background: var(--star-danger-soft); color: var(--star-danger-text);'
               "
             >
               {{ item.mastered ? '已掌握' : `答错 ${item.wrongCount} 次` }}
@@ -268,7 +268,7 @@ onMounted(() => {
 
           <!-- 中部：左绘本插画（柔白内台） + 右大号单词与中文释义 -->
           <div class="star-surface-2 flex items-center gap-3.5 p-3">
-            <div class="star-art-box w-20 h-20 shrink-0 p-2 flex items-center justify-center">
+            <div class="star-art-box w-18 h-18 sm:w-20 sm:h-20 shrink-0 p-2 flex items-center justify-center">
               <img
                 :src="item.images?.[0] || 'art/om-1f4d6.svg'"
                 :alt="item.zh"
@@ -277,10 +277,10 @@ onMounted(() => {
             </div>
 
             <div class="min-w-0 flex-1">
-              <h2 lang="en" class="text-2xl sm:text-3xl font-extrabold star-text m-0 leading-tight truncate">
+              <h2 lang="en" class="text-xl sm:text-2xl font-extrabold star-text m-0 leading-tight truncate">
                 {{ item.word }}
               </h2>
-              <p class="text-base sm:text-lg font-bold mt-1 mb-0" style="color: var(--star-indigo-text);">
+              <p class="text-sm sm:text-base font-bold mt-1 mb-0 truncate" style="color: var(--star-indigo-text);">
                 {{ item.zh }}
               </p>
             </div>

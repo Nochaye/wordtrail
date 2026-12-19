@@ -61,7 +61,7 @@ function handleStageClick() {
           <circle cx="118" cy="64" r="3.5" fill="#fec195"/>
           <circle cx="20" cy="72" r="3" fill="#fec195"/>
         </g>
-        <g class="zzz" fill="#fec195" font-weight="800" font-size="13">
+        <g class="zzz" fill="var(--star-peach-text)" font-weight="800" font-size="13">
           <text x="98" y="38">z</text>
           <text x="109" y="28" font-size="16">Z</text>
         </g>

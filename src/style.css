@@ -17,6 +17,7 @@
   --star-muted: #64748b;
   --star-peach: #fec195;
   --star-peach-ink: #181818;
+  --star-peach-text: #d97706;
   --star-peach-soft: rgba(254, 193, 149, 0.22);
   --star-emerald: #10B981;
   --star-emerald-text: #047857;
@@ -25,6 +26,7 @@
   --star-indigo-text: #4f46e5;
   --star-indigo-soft: rgba(99, 102, 241, 0.13);
   --star-danger: #ef4444;
+  --star-danger-text: #dc2626;
   --star-danger-soft: rgba(239, 68, 68, 0.12);
   --star-shadow-card: 0 10px 15px -3px rgba(0, 0, 0, 0.09), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
   --star-shadow-sm: 0 4px 10px rgba(0, 0, 0, 0.08);
@@ -45,41 +47,46 @@ body.dark {
   --star-text: #f3f3f3;
   --star-text-2: #cbd5e1;
   --star-muted: #94a3b8;
+  --star-peach-text: #fec195;
   --star-peach-soft: rgba(254, 193, 149, 0.16);
   --star-emerald-text: #34D399;
   --star-emerald-soft: rgba(52, 211, 153, 0.15);
   --star-indigo-text: #A5B4FC;
   --star-indigo-soft: rgba(99, 102, 241, 0.18);
+  --star-danger-text: #f87171;
   --star-danger-soft: rgba(239, 68, 68, 0.18);
   --star-shadow-card: 0 10px 18px -4px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --star-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-}
+@layer base {
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-html {
-  scrollbar-gutter: stable;
-}
+  html {
+    scrollbar-gutter: stable;
+  }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--star-bg);
-  color: var(--star-text);
-  transition: background 0.3s ease, color 0.3s ease;
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--star-bg);
+    color: var(--star-text);
+    transition: background 0.3s ease, color 0.3s ease;
+  }
 }
 
 /* ==================== 基础卡片、内凹槽与插画底台 ==================== */
+@layer components {
 .star-card {
   background: var(--star-surface);
   border: 1px solid var(--star-border);
   border-radius: 20px;
   box-shadow: var(--star-shadow-card);
   color: var(--star-text);
-  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.18s ease;
 }
 
 .star-well {
@@ -206,7 +213,7 @@ body {
   border-radius: 12px;
   border: 1px solid rgba(239, 68, 68, 0.45);
   background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
+  color: var(--star-danger-text);
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
@@ -309,6 +316,7 @@ body {
   border-color: var(--star-border-strong);
 }
 .star-opt:active:not(:disabled) { transform: scale(0.985); }
+.star-opt:disabled { cursor: default; }
 .star-opt.is-selected {
   background: #fec195;
   border-color: #fec195;
@@ -648,11 +656,12 @@ body.dark .uiverse-stat-card .uiverse-stat-range { background-color: rgba(255, 2
   background: rgba(20, 20, 24, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #f8fafc;
-  padding: 8px 16px;
-  border-radius: 99px;
+  padding: 9px 16px;
+  border-radius: 16px;
   font-size: 13px;
   font-weight: 600;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+}
 }
 
 @keyframes wt-pop-in {

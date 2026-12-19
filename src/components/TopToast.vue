@@ -18,7 +18,7 @@ import { toastState } from '../utils/toast.js'
         <CheckCircle2 v-if="item.type === 'success'" class="w-4 h-4 shrink-0 text-[#34D399]" />
         <AlertTriangle v-else-if="item.type === 'warn'" class="w-4 h-4 shrink-0 text-[#f87171]" />
         <Info v-else class="w-4 h-4 shrink-0 text-[#fec195]" />
-        <span class="truncate">{{ item.message }}</span>
+        <span class="line-clamp-2 break-words leading-snug">{{ item.message }}</span>
       </div>
     </TransitionGroup>
   </div>

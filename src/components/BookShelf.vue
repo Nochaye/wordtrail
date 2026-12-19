@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Cloud, PanelLeftOpen } from 'lucide-vue-next'
 import { playConfirm, playPageFlip, playTap } from '../utils/sound.js'
 
@@ -48,6 +48,13 @@ watch(
     scrollBookIntoView(idx)
   }
 )
+
+onMounted(async () => {
+  if (!props.collapsed) {
+    await nextTick()
+    scrollBookIntoView(props.activeIndex)
+  }
+})
 
 function selectBook(idx) {
   if (idx !== props.activeIndex) {
@@ -145,7 +152,7 @@ function nextBook() {
         @click="expandShelf"
         class="star-btn-ghost lg:w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap"
       >
-        <PanelLeftOpen class="w-3.5 h-3.5 text-[#fec195] shrink-0" />
+        <PanelLeftOpen class="w-3.5 h-3.5 text-[var(--star-peach-text)] shrink-0" />
         <span>换一本书</span>
       </button>
     </div>
@@ -161,7 +168,7 @@ function nextBook() {
     <div class="flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-8 h-8 rounded-xl bg-[#fec195]/20 border border-[#fec195]/40 flex items-center justify-center shrink-0">
-          <BookOpen class="w-4 h-4 text-[#fec195]" />
+          <BookOpen class="w-4 h-4 text-[var(--star-peach-text)]" />
         </span>
         <h1 class="text-lg sm:text-xl font-extrabold star-text tracking-tight m-0 whitespace-nowrap">
           我的英语书架
@@ -198,7 +205,7 @@ function nextBook() {
 
       <div
         ref="trackRef"
-        class="no-scrollbar min-w-0 flex-1 flex items-end justify-start gap-3.5 sm:gap-4 overflow-x-auto py-3 px-1.5"
+        class="no-scrollbar min-w-0 flex-1 flex items-end justify-start gap-3.5 sm:gap-4 overflow-x-auto py-4 px-2.5"
       >
         <button
           v-for="(book, i) in books"
@@ -266,20 +273,20 @@ function nextBook() {
         <button
           type="button"
           @click="playTap(); emit('open-cloud-hub')"
-          class="star-btn-ghost inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs whitespace-nowrap"
+          class="star-btn-ghost inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-2.5 text-xs whitespace-nowrap"
           title="进入云端账号与同步中心"
         >
-          <Cloud class="w-3.5 h-3.5 text-[#10B981]" />
+          <Cloud class="w-3.5 h-3.5 text-[#10B981] shrink-0" />
           <span>云同步</span>
         </button>
 
         <button
           type="button"
           @click="confirmCurrentBook"
-          class="star-btn w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 sm:px-6 py-2.5 text-sm sm:text-base whitespace-nowrap"
+          class="star-btn w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-6 py-2.5 text-xs sm:text-base whitespace-nowrap"
         >
           <span>选这本 · 挑单元</span>
-          <ArrowRight class="w-4 h-4 stroke-[2.5]" />
+          <ArrowRight class="w-4 h-4 stroke-[2.5] shrink-0" />
         </button>
       </div>
     </div>

@@ -172,20 +172,20 @@ onUnmounted(() => {
       <button
         type="button"
         @click="switchTab('local')"
-        class="star-seg-btn py-2.5 px-3 text-sm sm:text-base inline-flex items-center justify-center gap-1.5"
+        class="star-seg-btn flex-1 py-2.5 px-3 text-sm sm:text-base inline-flex items-center justify-center gap-1.5"
         :class="activeTab === 'local' ? 'is-active' : ''"
       >
-        <Trophy class="w-4 h-4" />
+        <Trophy class="w-4 h-4 shrink-0" />
         <span>本地榜 ({{ localRankEntries.length }})</span>
       </button>
 
       <button
         type="button"
         @click="switchTab('cloud')"
-        class="star-seg-btn py-2.5 px-3 text-sm sm:text-base inline-flex items-center justify-center gap-1.5"
+        class="star-seg-btn flex-1 py-2.5 px-3 text-sm sm:text-base inline-flex items-center justify-center gap-1.5"
         :class="activeTab === 'cloud' ? 'is-active' : ''"
       >
-        <Cloud class="w-4 h-4" />
+        <Cloud class="w-4 h-4 shrink-0" />
         <span>云端榜</span>
       </button>
     </div>
@@ -221,7 +221,7 @@ onUnmounted(() => {
         v-else-if="activeTab === 'cloud' && cloudError && !cloudEntries.length"
         class="py-10 px-5 text-center"
       >
-        <p class="text-sm font-bold text-[#ef4444] m-0 mb-3">{{ cloudError }}</p>
+        <p class="text-sm font-bold m-0 mb-3" style="color: var(--star-danger-text);">{{ cloudError }}</p>
         <button
           type="button"
           @click="handleRefresh"
@@ -237,13 +237,13 @@ onUnmounted(() => {
         v-else-if="!currentEntries.length"
         class="py-12 px-5 text-center star-muted"
       >
-        <Sparkles class="w-8 h-8 mx-auto mb-2 text-[#fec195]" />
+        <Sparkles class="w-8 h-8 mx-auto mb-2 text-[var(--star-peach-text)]" />
         <p class="text-sm font-extrabold star-text m-0">暂时还没有上榜成绩</p>
         <p class="text-xs font-medium mt-1 mb-0">完成任意一关后，就能把你的名字写上排行榜啦！</p>
       </div>
 
       <!-- 列表行 -->
-      <ul v-else class="list-none m-0 p-0 divide-y star-divider">
+      <ul v-else class="list-none m-0 p-0 divide-y divide-[var(--star-border)]">
         <li
           v-for="(entry, idx) in currentEntries"
           :key="entry.id"
@@ -259,10 +259,10 @@ onUnmounted(() => {
           :style="pressingId === entry.id ? 'background: var(--star-danger-soft);' : ''"
           :class="activeTab === 'local' ? 'cursor-pointer hover:bg-[var(--star-well)]' : 'hover:bg-[var(--star-well)]'"
         >
-          <!-- 左侧：头像 + 排名角标 + 姓名时间 -->
-          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <!-- 左侧：头像 + 排名角标 + 姓名时间（手机端附带单元短标签，防止挤压昵称） -->
+          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div class="relative shrink-0">
-              <div class="star-art-box w-11 h-11 sm:w-12 sm:h-12 !rounded-full overflow-hidden flex items-center justify-center p-1">
+              <div class="star-art-box w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden flex items-center justify-center p-1">
                 <img
                   :src="entry.avatar"
                   :alt="entry.name"
@@ -277,8 +277,8 @@ onUnmounted(() => {
               </span>
             </div>
 
-            <div class="min-w-0 leading-tight">
-              <div class="flex items-center gap-1.5">
+            <div class="min-w-0 flex-1 leading-tight">
+              <div class="flex items-center gap-1.5 min-w-0">
                 <strong class="block text-sm sm:text-base font-extrabold star-text truncate">
                   {{ entry.name }}
                 </strong>
@@ -296,23 +296,28 @@ onUnmounted(() => {
                   {{ entry.platform === 'ANDROID' ? '安卓' : entry.platform === 'MINIPROGRAM' ? '小程序' : 'Web' }}
                 </span>
               </div>
-              <span class="block text-[11px] font-semibold star-muted mt-0.5 tabular-nums">
-                {{ formatRankDate(entry.createdAt) }}
-              </span>
+              <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
+                <span class="sm:hidden star-well px-1.5 py-0.5 rounded-md text-[10px] font-bold star-text-2 truncate max-w-[110px]">
+                  {{ entry.unitLabel }}
+                </span>
+                <span class="block text-[11px] font-semibold star-muted tabular-nums whitespace-nowrap shrink-0">
+                  {{ formatRankDate(entry.createdAt) }}
+                </span>
+              </div>
             </div>
           </div>
 
-          <!-- 右侧：单元短信息 + 原始分数 -->
+          <!-- 右侧：桌面端单元短信息 + 原始分数 -->
           <div class="flex items-center gap-2 sm:gap-3 shrink-0 text-right">
             <span
-              class="star-well px-2.5 py-0.5 !rounded-lg text-[11px] sm:text-xs font-bold star-text-2 whitespace-nowrap"
+              class="hidden sm:inline-block star-well px-2.5 py-0.5 rounded-lg text-xs font-bold star-text-2 max-w-[160px] truncate"
               :title="entry.fullContext || entry.unitLabel"
             >
               {{ entry.unitLabel }}
             </span>
 
             <strong
-              class="min-w-[54px] sm:min-w-[64px] text-base sm:text-lg font-extrabold tabular-nums"
+              class="min-w-[50px] sm:min-w-[64px] text-base sm:text-lg font-extrabold tabular-nums"
               style="color: var(--star-emerald-text);"
             >
               {{ entry.score }}分
@@ -343,8 +348,8 @@ onUnmounted(() => {
     >
       <div class="anim-pop star-sheet w-full max-w-xs p-5 text-center">
         <div
-          class="w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center text-[#ef4444]"
-          style="background: var(--star-danger-soft);"
+          class="w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center"
+          style="background: var(--star-danger-soft); color: var(--star-danger-text);"
         >
           <Trash2 class="w-6 h-6" />
         </div>

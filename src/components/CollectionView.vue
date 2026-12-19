@@ -31,18 +31,18 @@ function openCard(card) {
 <template>
   <section class="max-w-5xl mx-auto">
     <!-- 顶部栏 -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 mb-5">
       <button
         type="button"
-        @click="emit('back')"
-        class="star-btn-ghost inline-flex items-center gap-1.5 px-4 py-2 text-sm"
+        @click="playTap(); emit('back')"
+        class="order-1 star-btn-ghost inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap"
       >
         <ArrowLeft class="w-4 h-4 stroke-[2.4]" />
         <span>返回选关</span>
       </button>
 
-      <div class="text-center">
-        <h1 class="text-2xl sm:text-3xl font-extrabold star-text m-0 tracking-tight">塔罗牌收藏馆</h1>
+      <div class="order-3 w-full text-center sm:order-2 sm:w-auto">
+        <h1 class="text-xl sm:text-3xl font-extrabold star-text m-0 tracking-tight">塔罗牌收藏馆</h1>
         <p class="text-xs font-semibold star-muted mt-0.5 mb-0 tabular-nums">
           已点亮 {{ ownedTotal }} / {{ TAROT_CARDS.length }} 张
         </p>
@@ -50,8 +50,8 @@ function openCard(card) {
 
       <button
         type="button"
-        @click="emit('go-gacha')"
-        class="star-btn inline-flex items-center gap-1.5 px-4 py-2 text-sm"
+        @click="playTap(); emit('go-gacha')"
+        class="order-2 sm:order-3 star-btn inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap"
       >
         <Sparkles class="w-4 h-4" />
         <span>去抽卡</span>
@@ -60,7 +60,7 @@ function openCard(card) {
 
     <!-- 筛选标签 -->
     <div class="flex items-center justify-center mb-6">
-      <div class="star-seg">
+      <div class="star-seg w-full sm:w-auto">
         <button
           v-for="tab in [
             { id: 'all', label: '全部图鉴' },
@@ -70,7 +70,7 @@ function openCard(card) {
           :key="tab.id"
           type="button"
           @click="playTap(); filter = tab.id"
-          class="star-seg-btn px-4 py-1.5 text-xs sm:text-sm"
+          class="star-seg-btn flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm whitespace-nowrap"
           :class="filter === tab.id ? 'is-active' : ''"
         >
           {{ tab.label }}

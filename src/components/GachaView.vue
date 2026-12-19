@@ -65,22 +65,24 @@ function handleDraw() {
 <template>
   <section class="max-w-4xl mx-auto">
     <!-- 顶部栏 -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 mb-5">
       <button
         type="button"
-        @click="emit('back')"
-        class="star-btn-ghost inline-flex items-center gap-1.5 px-4 py-2 text-sm"
+        @click="playTap(); emit('back')"
+        class="order-1 star-btn-ghost inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap"
       >
         <ArrowLeft class="w-4 h-4 stroke-[2.4]" />
         <span>返回选关</span>
       </button>
 
-      <h1 class="text-2xl sm:text-3xl font-extrabold star-text m-0 tracking-tight">星光塔罗抽卡屋</h1>
+      <h1 class="order-3 w-full text-center sm:order-2 sm:w-auto text-xl sm:text-3xl font-extrabold star-text m-0 tracking-tight">
+        星光塔罗抽卡屋
+      </h1>
 
       <button
         type="button"
-        @click="emit('go-collection')"
-        class="star-btn-emerald inline-flex items-center gap-1.5 px-4 py-2 text-sm"
+        @click="playTap(); emit('go-collection')"
+        class="order-2 sm:order-3 star-btn-emerald inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap"
       >
         <BookHeart class="w-4 h-4" />
         <span>进入收藏馆</span>
@@ -229,10 +231,10 @@ function handleDraw() {
           type="button"
           :disabled="!canDraw || drawing"
           @click="handleDraw"
-          class="inline-flex items-center gap-2 px-8 py-3.5 text-base sm:text-lg"
+          class="inline-flex items-center justify-center gap-2 px-5 sm:px-8 py-3 sm:py-3.5 text-sm sm:text-lg whitespace-nowrap"
           :class="pool === 'rare' ? 'star-btn-indigo' : 'star-btn'"
         >
-          <Sparkles class="w-5 h-5" />
+          <Sparkles class="w-5 h-5 shrink-0" />
           <span>
             {{
               drawing
@@ -244,7 +246,7 @@ function handleDraw() {
           </span>
         </button>
 
-        <p class="text-xs font-bold text-[#ef4444] m-0 min-h-[18px]">
+        <p class="text-xs font-bold m-0 min-h-[18px]" style="color: var(--star-danger-text);">
           <template v-if="!canDraw">
             {{
               pool === 'rare'
