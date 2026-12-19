@@ -217,7 +217,7 @@ function skipQuizPerfect() {
               key="shelf-focused"
               class="flex flex-col lg:flex-row gap-5 items-stretch"
             >
-              <div class="w-full lg:w-[216px] shrink-0 min-w-0">
+              <div class="w-full lg:w-[208px] shrink-0 min-w-0">
                 <BookShelf
                   :series-list="BOOK_SERIES"
                   v-model:seriesId="seriesId"
@@ -244,32 +244,32 @@ function skipQuizPerfect() {
             </div>
           </Transition>
 
-          <!-- 专项模式：左侧窄列表 + 右侧宽敞主舞台 -->
+          <!-- 专项模式：左侧窄列表 + 右侧等高主舞台 -->
           <div
             v-else
-            class="grid gap-5 grid-cols-1 lg:grid-cols-[232px_minmax(0,1fr)] items-start"
+            class="grid gap-4 sm:gap-5 grid-cols-1 lg:grid-cols-[208px_minmax(0,1fr)] items-stretch"
           >
             <aside
-              class="star-card p-3.5"
+              class="star-card p-3 flex flex-col"
               aria-label="专项列表"
             >
               <button
                 type="button"
                 @click="playTap(); backToBooks()"
-                class="star-btn-ghost w-full mb-3 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs"
+                class="star-btn-ghost w-full mb-2.5 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs"
               >
                 <ArrowLeft class="w-3.5 h-3.5 stroke-[2.4]" />
-                <span>返回课本</span>
+                <span>返回</span>
               </button>
 
-              <nav class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0 no-scrollbar">
+              <nav class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0 no-scrollbar flex-1">
                 <button
                   v-for="topic in ALL_TOPICS"
                   :key="topic.name"
                   type="button"
                   :aria-pressed="String(topic.name === activeTopic.name)"
                   @click="playBubble(); openTopic(topic)"
-                  class="star-opt shrink-0 lg:w-full flex items-center gap-2.5 px-3 py-2 text-left"
+                  class="star-opt shrink-0 lg:w-full flex items-center gap-2.5 px-2.5 py-2 text-left"
                   :class="topic.name === activeTopic.name ? 'is-selected font-extrabold' : 'font-semibold'"
                 >
                   <span class="star-art-box w-8 h-8 flex items-center justify-center shrink-0 p-1">

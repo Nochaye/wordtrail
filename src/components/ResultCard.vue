@@ -71,7 +71,7 @@ onMounted(() => {
     </div>
 
     <p class="text-xs sm:text-sm font-bold star-muted m-0">{{ contextLabel }}</p>
-    <h1 class="text-3xl sm:text-4xl font-extrabold star-text mt-1 mb-3">本关完成！</h1>
+    <h1 class="text-2xl sm:text-3xl font-extrabold star-text mt-1 mb-3">通关！</h1>
 
     <!-- 星星评定 -->
     <div class="flex items-center justify-center gap-2.5 mb-5" aria-hidden="true">
@@ -94,9 +94,9 @@ onMounted(() => {
           <span class="uiverse-stat-badge">
             <Trophy class="w-3.5 h-3.5" />
           </span>
-          <p class="uiverse-stat-title-text">本局闯关得分</p>
+          <p class="uiverse-stat-title-text">得分</p>
           <p class="uiverse-stat-percent">
-            <span>正确率 {{ accuracyPct }}%</span>
+            <span>{{ accuracyPct }}%</span>
           </p>
         </div>
         <div class="uiverse-stat-data">
@@ -112,9 +112,9 @@ onMounted(() => {
           <span class="uiverse-stat-badge">
             <Sparkles class="w-3.5 h-3.5" />
           </span>
-          <p class="uiverse-stat-title-text">通关星光奖励</p>
+          <p class="uiverse-stat-title-text">奖励</p>
           <p class="uiverse-stat-percent">
-            <span>{{ result.rainbowEarned > 0 ? `+${result.rainbowEarned} 彩星` : '星光入账' }}</span>
+            <span>{{ result.rainbowEarned > 0 ? `+${result.rainbowEarned} 彩星` : '已获' }}</span>
           </p>
         </div>
         <div class="uiverse-stat-data">
@@ -157,11 +157,11 @@ onMounted(() => {
             @click="playTap(); emit('go-wrong-book')"
             class="star-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
           >
-            <span>打开错词本 · 看图听音巩固 →</span>
+            <span>去错词本</span>
           </button>
         </div>
       </template>
-      <p v-else class="m-0">太棒了！这一关的单词全部一次答对 ✨</p>
+      <p v-else class="m-0">全对 ✨</p>
     </div>
 
     <!-- 成绩提交到排行榜（本地 / 云端） -->
@@ -174,7 +174,7 @@ onMounted(() => {
       >
         <CheckCircle2 v-if="localSubmitted" class="w-4 h-4 text-[#10B981]" />
         <Trophy v-else class="w-4 h-4 text-[var(--star-peach-text)]" />
-        <span>{{ localSubmitted ? '已提交本地 · 查看排行' : '提交成绩到本地排行榜' }}</span>
+        <span>{{ localSubmitted ? '已存本地' : '存本地榜' }}</span>
       </button>
 
       <button
@@ -185,7 +185,7 @@ onMounted(() => {
       >
         <CheckCircle2 v-if="cloudSubmitted" class="w-4 h-4 text-[#10B981]" />
         <CloudUpload v-else class="w-4 h-4 text-[#6366F1]" />
-        <span>{{ cloudSubmitted ? '已上传云端 · 查看排行' : '提交成绩到云端排行榜' }}</span>
+        <span>{{ cloudSubmitted ? '已传云端' : '传云端榜' }}</span>
       </button>
     </div>
 
@@ -193,28 +193,28 @@ onMounted(() => {
       <button
         type="button"
         @click="playConfirm(); emit('again')"
-        class="star-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 text-sm sm:text-base"
+        class="star-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-sm sm:text-base"
       >
         <RotateCcw class="w-4 h-4 stroke-[2.5]" />
-        <span>再玩一关</span>
+        <span>再来</span>
       </button>
 
       <button
         type="button"
         @click="playConfirm(); emit('go-gacha')"
-        class="star-btn-indigo w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 text-sm sm:text-base"
+        class="star-btn-indigo w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-sm sm:text-base"
       >
         <Sparkles class="w-4 h-4" />
-        <span>去抽塔罗牌</span>
+        <span>抽卡</span>
       </button>
 
       <button
         type="button"
         @click="playTap(); emit('home')"
-        class="star-btn-ghost w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 text-sm sm:text-base"
+        class="star-btn-ghost w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-sm sm:text-base"
       >
         <Home class="w-4 h-4 stroke-[2.3]" />
-        <span>重新选关</span>
+        <span>选关</span>
       </button>
     </div>
 

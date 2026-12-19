@@ -152,7 +152,7 @@ onUnmounted(() => {
       </button>
 
       <h1 class="text-xl sm:text-2xl font-extrabold star-text m-0 tracking-tight">
-        {{ activeTab === 'local' ? '本地排行榜' : '云端排行榜' }}
+        排行榜
       </h1>
 
       <button
@@ -176,7 +176,7 @@ onUnmounted(() => {
         :class="activeTab === 'local' ? 'is-active' : ''"
       >
         <Trophy class="w-4 h-4 shrink-0" />
-        <span>本地榜 ({{ localRankEntries.length }})</span>
+        <span>本地 ({{ localRankEntries.length }})</span>
       </button>
 
       <button
@@ -186,7 +186,7 @@ onUnmounted(() => {
         :class="activeTab === 'cloud' ? 'is-active' : ''"
       >
         <Cloud class="w-4 h-4 shrink-0" />
-        <span>云端榜</span>
+        <span>云端</span>
       </button>
     </div>
 
@@ -231,7 +231,7 @@ onUnmounted(() => {
         class="py-12 px-5 text-center star-muted"
       >
         <Sparkles class="w-8 h-8 mx-auto mb-2 text-[var(--star-peach-text)]" />
-        <p class="text-sm font-extrabold star-text m-0">暂时还没有上榜成绩</p>
+        <p class="text-sm font-extrabold star-text m-0">暂无记录</p>
       </div>
 
       <!-- 列表行 -->
@@ -319,19 +319,6 @@ onUnmounted(() => {
       </ul>
     </div>
 
-    <!-- 底部刷新按钮 -->
-    <div class="mt-4 flex justify-center">
-      <button
-        type="button"
-        :disabled="refreshing || loadingCloud"
-        @click="handleRefresh"
-        class="star-btn-ghost inline-flex items-center gap-2 px-6 py-2.5 text-xs sm:text-sm"
-      >
-        <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': refreshing || loadingCloud }" />
-        <span>{{ refreshing || loadingCloud ? '正在刷新中...' : '上拉 / 点击刷新最新排行' }}</span>
-      </button>
-    </div>
-
     <!-- 本地长按删除确认弹窗 -->
     <div
       v-if="pendingDelete"
@@ -345,7 +332,7 @@ onUnmounted(() => {
         >
           <Trash2 class="w-6 h-6" />
         </div>
-        <h3 class="text-base font-extrabold star-text m-0">删除这条本地记录？</h3>
+        <h3 class="text-base font-extrabold star-text m-0">删除记录？</h3>
         <p class="text-xs font-semibold star-muted mt-2 mb-4">
           {{ pendingDelete.name }} · {{ pendingDelete.unitLabel }} · {{ pendingDelete.score }}分
         </p>
@@ -362,7 +349,7 @@ onUnmounted(() => {
             @click="confirmDelete"
             class="py-2 rounded-xl bg-[#ef4444] text-white border-0 text-sm font-extrabold cursor-pointer"
           >
-            确认删除
+            删除
           </button>
         </div>
       </div>

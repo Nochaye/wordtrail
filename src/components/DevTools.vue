@@ -80,7 +80,7 @@ function cancelReset() {
       <div class="flex items-center justify-between mb-2.5 pb-2 border-b star-divider">
         <span class="inline-flex items-center gap-1.5 text-xs font-extrabold star-text">
           <Wrench class="w-3.5 h-3.5 text-[var(--star-peach-text)]" />
-          开发者测试工具
+          开发者
         </span>
         <button
           type="button"
@@ -100,7 +100,7 @@ function cancelReset() {
           class="star-opt w-full h-9 inline-flex items-center gap-2 px-3 text-xs font-bold disabled:opacity-45 disabled:cursor-not-allowed"
         >
           <FastForward class="w-4 h-4 shrink-0 text-[#10B981]" />
-          <span>{{ inQuiz ? '跳过当前答题 · 直接满分' : '进入答题后可一键满分' }}</span>
+          <span>跳过满分</span>
         </button>
 
         <button
@@ -109,7 +109,7 @@ function cancelReset() {
           class="star-opt w-full h-9 inline-flex items-center gap-2 px-3 text-xs font-bold"
         >
           <Unlock class="w-4 h-4 shrink-0 text-[var(--star-peach-text)]" />
-          <span>一键解锁全部塔罗牌</span>
+          <span>全图鉴</span>
         </button>
 
         <button
@@ -118,7 +118,7 @@ function cancelReset() {
           class="star-opt w-full h-9 inline-flex items-center gap-2 px-3 text-xs font-bold"
         >
           <Sparkles class="w-4 h-4 shrink-0 text-[#6366F1]" />
-          <span>测试发星（+10黄 / +10彩）</span>
+          <span>+10 星星</span>
         </button>
 
         <button
@@ -127,7 +127,7 @@ function cancelReset() {
           class="star-opt w-full h-9 inline-flex items-center gap-2 px-3 text-xs font-bold"
         >
           <Trophy class="w-4 h-4 shrink-0 text-[#10B981]" />
-          <span>填充本地排行榜测试数据</span>
+          <span>填充排行</span>
         </button>
 
         <button
@@ -137,7 +137,7 @@ function cancelReset() {
           class="star-btn-danger w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 text-xs"
         >
           <Trash2 class="w-3.5 h-3.5" />
-          <span>清空本地存档</span>
+          <span>清空存档</span>
         </button>
 
         <div v-else class="h-9 grid grid-cols-2 gap-2">

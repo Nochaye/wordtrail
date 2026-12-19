@@ -150,7 +150,7 @@ function optionCardClass(option, i) {
         class="star-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm shrink-0"
       >
         <ArrowLeft class="w-4 h-4 stroke-[2.4]" />
-        <span>返回选关</span>
+        <span>返回</span>
       </button>
 
       <span class="text-xs sm:text-sm font-bold star-muted truncate px-2 text-center">
@@ -158,7 +158,7 @@ function optionCardClass(option, i) {
       </span>
 
       <span class="ver-tag shrink-0 tabular-nums text-xs px-3 py-1">
-        第 {{ index + 1 }} / {{ questions.length }} 题
+        {{ index + 1 }} / {{ questions.length }}
       </span>
     </div>
 
@@ -183,7 +183,7 @@ function optionCardClass(option, i) {
             : 'background: var(--star-emerald-soft); color: var(--star-emerald-text); border-color: rgba(16, 185, 129, 0.3);'
         "
       >
-        {{ currentQ.multi ? '多选题' : '单选题' }} · {{ POINTS_PER_QUESTION }} 分
+        {{ currentQ.multi ? '多选' : '单选' }}
       </span>
 
       <div class="mt-2.5 min-h-[52px] sm:min-h-[64px] flex flex-wrap sm:flex-nowrap items-center justify-center gap-2.5 sm:gap-3">
@@ -261,7 +261,7 @@ function optionCardClass(option, i) {
         class="star-btn-ghost inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm shrink-0"
       >
         <Lightbulb class="w-4 h-4 text-[var(--star-peach-text)] shrink-0" />
-        <span>{{ showTip ? '收起提示图' : '看提示图' }}</span>
+        <span>{{ showTip ? '收起' : '提示' }}</span>
       </button>
 
       <div
@@ -287,7 +287,7 @@ function optionCardClass(option, i) {
         class="star-btn ml-auto inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base shrink-0"
       >
         <Check class="w-5 h-5 stroke-[2.8]" />
-        <span>确认选择</span>
+        <span>确认</span>
       </button>
 
       <button
@@ -296,7 +296,7 @@ function optionCardClass(option, i) {
         @click="playConfirm(); goNext()"
         class="star-btn ml-auto inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base shrink-0"
       >
-        <span>{{ index + 1 === questions.length ? '查看闯关结果' : '下一题' }}</span>
+        <span>{{ index + 1 === questions.length ? '看结果' : '下一题' }}</span>
         <ArrowRight class="w-5 h-5 stroke-[2.5]" />
       </button>
     </div>
@@ -314,7 +314,7 @@ function optionCardClass(option, i) {
         />
       </div>
       <span class="text-xs sm:text-sm font-bold star-text">
-        提示示例图
+        提示
       </span>
     </div>
   </section>

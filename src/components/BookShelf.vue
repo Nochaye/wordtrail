@@ -153,7 +153,7 @@ function nextBook() {
         class="star-btn-ghost lg:w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap"
       >
         <PanelLeftOpen class="w-3.5 h-3.5 text-[var(--star-peach-text)] shrink-0" />
-        <span>换一本书</span>
+        <span>换书</span>
       </button>
     </div>
   </aside>
@@ -171,7 +171,7 @@ function nextBook() {
           <BookOpen class="w-4 h-4 text-[var(--star-peach-text)]" />
         </span>
         <h1 class="text-lg sm:text-xl font-extrabold star-text tracking-tight m-0 whitespace-nowrap">
-          我的英语书架
+          英语书架
         </h1>
         <span class="ver-tag tabular-nums shrink-0">{{ activeIndex + 1 }} / {{ books.length }}</span>
       </div>
@@ -265,7 +265,7 @@ function nextBook() {
           {{ seriesPrefix }}{{ books[activeIndex].title }}
         </p>
         <p class="text-xs font-semibold star-muted mt-0.5 mb-0 truncate">
-          本册共 {{ currentBookWordCount }} 词
+          共 {{ currentBookWordCount }} 词
         </p>
       </div>
 
@@ -275,7 +275,7 @@ function nextBook() {
           @click="confirmCurrentBook"
           class="star-btn w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 sm:px-6 py-2.5 text-sm sm:text-base whitespace-nowrap"
         >
-          <span>选这本 · 挑单元</span>
+          <span>选单元</span>
           <ArrowRight class="w-4 h-4 stroke-[2.5] shrink-0" />
         </button>
       </div>

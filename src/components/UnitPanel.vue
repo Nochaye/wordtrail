@@ -47,15 +47,15 @@ function parseUnitTitle(name) {
 </script>
 
 <template>
-  <section class="star-card min-w-0 p-5 sm:p-6 flex flex-col justify-between">
-    <div class="min-w-0">
+  <section class="star-card h-full min-w-0 p-5 sm:p-6 flex flex-col justify-between">
+    <div class="min-w-0 flex-1 flex flex-col">
       <!-- 顶部标题 + 右侧题目与满分摘要（固定单行/换行结构，切单元绝不跳动） -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <h2 class="text-lg sm:text-xl font-extrabold star-text m-0 whitespace-nowrap leading-7">
-          {{ isTopicMode ? selectedUnit.name : '选择闯关单元' }}
+          {{ isTopicMode ? selectedUnit.name : '选单元' }}
         </h2>
         <span class="self-start sm:self-auto px-3 py-1 rounded-full star-well text-xs font-bold star-muted tabular-nums whitespace-nowrap shrink-0 leading-5">
-          {{ selectedUnit.words.length }} 词 · {{ isRandomDraw ? '随机 ' : '' }}{{ questionCount }} 题 · 满分 {{ maxScore }} 分
+          {{ questionCount }} 题 · {{ maxScore }} 分
         </span>
       </div>
 
@@ -107,26 +107,26 @@ function parseUnitTitle(name) {
         >
           <span class="inline-flex items-center gap-2 font-extrabold text-sm whitespace-nowrap shrink-0">
             <Shuffle class="w-4 h-4 shrink-0" :class="selectedUnit.isFullBook ? 'text-[#181818]' : 'text-[var(--star-peach-text)]'" />
-            <span>整册随机闯关</span>
+            <span>整册随机</span>
           </span>
           <span class="star-opt-sub text-xs font-semibold star-muted tabular-nums whitespace-nowrap">
-            全册 {{ fullBookUnit.words.length }} 词
+            {{ fullBookUnit.words.length }} 词
           </span>
         </button>
       </div>
 
-      <!-- 专项模式：清爽轻量的 4 词条预览区 -->
-      <div v-else class="mb-6">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <!-- 专项模式：均衡留白的 4 词条预览区 -->
+      <div v-else class="mb-5 flex-1 flex items-center">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
           <div
             v-for="item in previewSamples"
             :key="item.word"
-            class="star-surface-2 p-3.5 flex flex-col items-center text-center gap-2"
+            class="star-surface-2 p-4 sm:py-6 sm:px-3.5 flex flex-col items-center justify-center text-center gap-2.5"
           >
-            <span class="star-art-box w-14 h-14 p-2 flex items-center justify-center">
+            <span class="star-art-box w-16 h-16 sm:w-20 sm:h-20 p-2.5 flex items-center justify-center">
               <img :src="item.images[0]" alt="" class="w-full h-full object-contain" />
             </span>
-            <strong class="text-sm font-extrabold star-text truncate w-full" lang="en">
+            <strong class="text-sm sm:text-base font-extrabold star-text truncate w-full" lang="en">
               {{ item.word }}
             </strong>
             <span class="text-xs font-semibold star-muted">{{ item.zh }}</span>
@@ -142,11 +142,11 @@ function parseUnitTitle(name) {
             role="radio"
             :aria-checked="String(difficulty === 'basic')"
             @click="playTap(); emit('update:difficulty', 'basic')"
-            class="star-seg-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm whitespace-nowrap"
+            class="star-seg-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm whitespace-nowrap"
             :class="{ 'is-active': difficulty === 'basic' }"
           >
             <Lightbulb class="w-3.5 h-3.5 shrink-0" />
-            <span>基础 · 有提示</span>
+            <span>基础</span>
           </button>
 
           <button
@@ -154,11 +154,11 @@ function parseUnitTitle(name) {
             role="radio"
             :aria-checked="String(difficulty === 'challenge')"
             @click="playTap(); emit('update:difficulty', 'challenge')"
-            class="star-seg-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm whitespace-nowrap"
+            class="star-seg-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm whitespace-nowrap"
             :class="{ 'is-active': difficulty === 'challenge' }"
           >
             <Flame class="w-3.5 h-3.5 shrink-0" />
-            <span>挑战 · 独立答</span>
+            <span>挑战</span>
           </button>
         </div>
 
@@ -166,10 +166,10 @@ function parseUnitTitle(name) {
           type="button"
           @click="playTap(); showWords = !showWords"
           :aria-expanded="String(showWords)"
-          class="star-btn-ghost w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm whitespace-nowrap"
+          class="star-btn-ghost w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm whitespace-nowrap"
         >
           <BookText class="w-4 h-4 text-[var(--star-peach-text)] shrink-0" />
-          <span>{{ showWords ? '收起词表' : '查看全部词表' }}</span>
+          <span>{{ showWords ? '收起' : '词表' }}</span>
           <ChevronDown
             class="w-4 h-4 transition-transform duration-200 shrink-0"
             :class="{ 'rotate-180': showWords }"
@@ -196,19 +196,22 @@ function parseUnitTitle(name) {
 
     <!-- 底部开始测试按钮（固定高度避免单元名变化时跳动） -->
     <div class="mt-5 pt-4 border-t star-divider flex items-center justify-between gap-3">
-      <div class="min-w-0 h-[44px] flex items-center">
-        <strong class="block text-base sm:text-lg font-extrabold star-text truncate leading-6">
+      <div class="min-w-0 h-[40px] flex items-center">
+        <strong v-if="!isTopicMode" class="block text-base sm:text-lg font-extrabold star-text truncate leading-6">
           {{ selectedUnit.name }}
         </strong>
+        <span v-else class="text-sm font-bold star-muted tabular-nums">
+          共 {{ selectedUnit.words.length }} 词
+        </span>
       </div>
 
       <button
         type="button"
         @click="playConfirm(); emit('start')"
-        class="star-btn shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 text-sm sm:text-base"
+        class="star-btn shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-2.5 sm:py-3 text-sm sm:text-base"
       >
         <Play class="w-4 h-4 sm:w-5 sm:h-5 fill-current shrink-0" />
-        <span>开始测试</span>
+        <span>开始</span>
       </button>
     </div>
   </section>

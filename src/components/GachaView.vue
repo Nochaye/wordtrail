@@ -72,11 +72,11 @@ function handleDraw() {
         class="order-1 star-btn-ghost inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap"
       >
         <ArrowLeft class="w-4 h-4 stroke-[2.4]" />
-        <span>返回选关</span>
+        <span>返回</span>
       </button>
 
-      <h1 class="order-3 w-full text-center sm:order-2 sm:w-auto text-xl sm:text-3xl font-extrabold star-text m-0 tracking-tight">
-        星光塔罗抽卡屋
+      <h1 class="order-3 w-full text-center sm:order-2 sm:w-auto text-xl sm:text-2xl font-extrabold star-text m-0 tracking-tight">
+        塔罗抽卡
       </h1>
 
       <button
@@ -85,25 +85,24 @@ function handleDraw() {
         class="order-2 sm:order-3 star-btn-emerald inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap"
       >
         <BookHeart class="w-4 h-4" />
-        <span>进入收藏馆</span>
+        <span>图鉴</span>
       </button>
     </div>
 
     <!-- 双卡池切换 -->
-    <div class="grid grid-cols-2 gap-3 mb-6">
+    <div class="grid grid-cols-2 gap-3 mb-5">
       <button
         type="button"
         @click="switchPool('normal')"
-        class="star-opt p-3.5 sm:p-4 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        class="star-opt p-3.5 sm:p-4 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2"
         :class="pool === 'normal' ? 'is-selected' : ''"
       >
         <div class="min-w-0">
-          <strong class="block text-sm sm:text-lg font-extrabold leading-snug">
-            普通卡池
-            <span class="hidden sm:inline"> · 星光绘本</span>
+          <strong class="block text-sm sm:text-base font-extrabold leading-snug">
+            普通池
           </strong>
           <span class="star-opt-sub block text-[11px] sm:text-xs font-semibold star-muted mt-0.5">
-            1 黄星 / 抽 · 共 {{ NORMAL_CARDS.length }} 张
+            1 黄星
           </span>
         </div>
         <span
@@ -118,7 +117,7 @@ function handleDraw() {
       <button
         type="button"
         @click="switchPool('rare')"
-        class="star-opt p-3.5 sm:p-4 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        class="star-opt p-3.5 sm:p-4 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2"
         :style="
           pool === 'rare'
             ? 'background: #6366F1; border-color: #6366F1; color: #ffffff; box-shadow: 0 6px 16px rgba(99, 102, 241, 0.3);'
@@ -126,15 +125,14 @@ function handleDraw() {
         "
       >
         <div class="min-w-0">
-          <strong class="block text-sm sm:text-lg font-extrabold leading-snug">
-            珍贵卡池
-            <span class="hidden sm:inline"> · 彩虹秘境</span>
+          <strong class="block text-sm sm:text-base font-extrabold leading-snug">
+            珍贵池
           </strong>
           <span
             class="block text-[11px] sm:text-xs font-semibold mt-0.5"
             :style="pool === 'rare' ? 'color: rgba(255,255,255,0.82);' : 'color: var(--star-muted);'"
           >
-            1 彩星 / 抽 · 共 {{ RARE_CARDS.length }} 张
+            1 彩星
           </span>
         </div>
         <span
@@ -159,12 +157,12 @@ function handleDraw() {
         aria-hidden="true"
       />
 
-      <p class="relative z-10 text-xs font-bold star-muted mt-0 mb-5 tabular-nums">
-        本池已收集 {{ ownedInPool }} / {{ poolCards.length }} 张
+      <p class="relative z-10 text-xs font-bold star-muted mt-0 mb-4 tabular-nums">
+        {{ ownedInPool }} / {{ poolCards.length }}
       </p>
 
       <!-- 展示区：固定最小高度避免翻牌前后界面上下跳动 -->
-      <div class="relative z-10 flex flex-col items-center justify-center min-h-[368px]">
+      <div class="relative z-10 flex flex-col items-center justify-center min-h-[344px]">
         <div
           v-if="!lastDraw"
           class="w-52 sm:w-56 aspect-[5/6] rounded-3xl flex flex-col items-center justify-center p-4 transition-transform duration-300 select-none border"
@@ -178,7 +176,7 @@ function handleDraw() {
           <div class="w-full h-full rounded-2xl border border-dashed border-[#fec195]/55 flex flex-col items-center justify-center gap-3 bg-black/15">
             <Sparkles class="w-11 h-11 text-[#fec195]" />
             <span class="text-sm font-extrabold text-[#f8fafc] tracking-widest">
-              {{ drawing ? '星光召唤中...' : pool === 'rare' ? '珍贵秘境卡背' : '星光绘本卡背' }}
+              {{ drawing ? '召唤中...' : pool === 'rare' ? '珍贵塔罗' : '星光塔罗' }}
             </span>
           </div>
         </div>
@@ -190,13 +188,13 @@ function handleDraw() {
               v-if="lastDraw.isNew"
               class="px-3 py-0.5 rounded-full bg-[#10B981] text-xs font-extrabold text-white"
             >
-              NEW! 新收录
+              NEW
             </span>
             <span
               v-else
               class="ver-tag"
             >
-              已收录 ×{{ rewardStore.collection[lastDraw.card.id] }}
+              ×{{ rewardStore.collection[lastDraw.card.id] }}
             </span>
           </div>
 
@@ -234,10 +232,10 @@ function handleDraw() {
           <span>
             {{
               drawing
-                ? '正在翻牌...'
+                ? '翻牌中...'
                 : pool === 'rare'
-                  ? '消耗 1 颗彩星抽珍贵塔罗'
-                  : '消耗 1 颗黄星抽普通塔罗'
+                  ? '1 彩星抽卡'
+                  : '1 黄星抽卡'
             }}
           </span>
         </button>

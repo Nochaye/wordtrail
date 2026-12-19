@@ -117,7 +117,7 @@ async function handleSubmit() {
         </span>
         <div class="min-w-0">
           <h2 class="text-base sm:text-lg font-extrabold star-text m-0 truncate">
-            {{ isCloud ? '上传成绩到云端榜' : '记录到本地排行榜' }}
+            {{ isCloud ? '传云端榜' : '存本地榜' }}
           </h2>
           <p class="text-xs font-semibold star-muted mt-0.5 mb-0 truncate">
             {{ unitLabel }} · {{ score }} / {{ maxScore }} 分
@@ -128,12 +128,12 @@ async function handleSubmit() {
       <form class="space-y-4" @submit.prevent="handleSubmit">
         <!-- 名字输入 -->
         <div>
-          <label class="block text-xs font-bold star-text-2 mb-1.5">小探险家名字</label>
+          <label class="block text-xs font-bold star-text-2 mb-1.5">名字</label>
           <input
             v-model="name"
             type="text"
             maxlength="16"
-            placeholder="输入你的名字或昵称（最多 16 字）"
+            placeholder="输入名字"
             class="star-input text-sm"
           />
         </div>
@@ -141,7 +141,7 @@ async function handleSubmit() {
         <!-- 头像选择 -->
         <div>
           <div class="flex items-center justify-between gap-2 mb-2">
-            <label class="text-xs font-bold star-text-2">选择专属头像</label>
+            <label class="text-xs font-bold star-text-2">头像</label>
             <div v-if="unlockedTarots.length" class="star-seg">
               <button
                 type="button"
@@ -149,7 +149,7 @@ async function handleSubmit() {
                 class="star-seg-btn px-2.5 py-1 text-[11px]"
                 :class="avatarTab === 'preset' ? 'is-active' : ''"
               >
-                绘本头像
+                默认
               </button>
               <button
                 type="button"
@@ -242,7 +242,7 @@ async function handleSubmit() {
           >
             <CloudUpload v-if="isCloud" class="w-4 h-4" />
             <Trophy v-else class="w-4 h-4" />
-            <span>{{ submitting ? '正在上传...' : isCloud ? '确认上传云端' : '确认保存榜单' }}</span>
+            <span>{{ submitting ? '上传中...' : isCloud ? '上传' : '保存' }}</span>
           </button>
         </div>
       </form>

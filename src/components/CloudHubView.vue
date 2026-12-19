@@ -77,24 +77,24 @@ const maxWrongBar = computed(() => {
 const PLATFORM_MAP = {
   WEB: {
     key: 'WEB',
-    title: 'Web 网页端',
-    badge: '当前设备在线',
+    title: '网页端',
+    badge: '当前端',
     iconColor: 'var(--star-peach-text)',
     iconBg: 'var(--star-peach-soft)',
     icon: Laptop
   },
   ANDROID: {
     key: 'ANDROID',
-    title: 'Android 客户端',
-    badge: '当前设备在线',
+    title: '安卓端',
+    badge: '当前端',
     iconColor: '#10B981',
     iconBg: 'var(--star-emerald-soft)',
     icon: Smartphone
   },
   MINIPROGRAM: {
     key: 'MINIPROGRAM',
-    title: '微信小程序端',
-    badge: '当前设备在线',
+    title: '小程序',
+    badge: '当前端',
     iconColor: '#6366F1',
     iconBg: 'var(--star-indigo-soft)',
     icon: MessageCircle
@@ -236,7 +236,7 @@ onMounted(() => {
         class="star-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm"
       >
         <ArrowLeft class="w-4 h-4 stroke-[2.4]" />
-        <span>返回选关</span>
+        <span>返回</span>
       </button>
 
       <div class="flex items-center gap-2">
@@ -252,7 +252,7 @@ onMounted(() => {
             class="w-2 h-2 rounded-full"
             :class="overview.isOfflineFallback ? 'bg-[#f59e0b]' : 'bg-[#10B981] animate-pulse'"
           />
-          {{ overview.isOfflineFallback ? '离线容灾模式 · 本地可用' : 'Spring Boot 3 实时在线' }}
+          {{ overview.isOfflineFallback ? '本地' : '在线' }}
         </span>
 
         <button
@@ -262,29 +262,29 @@ onMounted(() => {
           class="star-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
         >
           <RefreshCw class="w-3.5 h-3.5" :class="loadingOverview ? 'animate-spin' : ''" />
-          <span>刷新看板</span>
+          <span>刷新</span>
         </button>
       </div>
     </div>
 
     <!-- 上半区：当前终端同步卡片 + 真实账号登录区 -->
-    <div class="star-card p-5 sm:p-7 relative overflow-hidden">
+    <div class="star-card p-4 sm:p-6 relative overflow-hidden">
       <div
         class="pointer-events-none absolute -right-14 -top-14 w-48 h-48 rounded-full opacity-35"
         style="background: radial-gradient(circle, rgba(99, 102, 241, 0.38), transparent 70%);"
         aria-hidden="true"
       />
-      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 mb-4">
+        <div class="flex items-center gap-3.5 min-w-0">
           <StarMascotCat variant="avatar" :awake-override="!overview.isOfflineFallback" />
-          <div class="min-w-0 flex-1">
+          <div class="min-w-0 flex-1 flex flex-wrap items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-extrabold star-text m-0 tracking-tight">
+              云端同步
+            </h1>
             <span class="ver-tag">
               <Cloud class="w-3.5 h-3.5" />
-              云端同步中心 · {{ activePlatformCard.title }}
+              {{ activePlatformCard.title }}
             </span>
-            <h1 class="text-xl sm:text-3xl font-extrabold star-text mt-2 mb-0 tracking-tight">
-              账号登录与学习资产云同步
-            </h1>
           </div>
         </div>
 
@@ -292,10 +292,10 @@ onMounted(() => {
           type="button"
           @click="handleSyncNow"
           :disabled="syncingAll"
-          class="star-btn shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm sm:text-base whitespace-nowrap"
+          class="star-btn w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 text-sm sm:text-base whitespace-nowrap"
         >
           <RefreshCw class="w-4 h-4 stroke-[2.5]" :class="syncingAll ? 'animate-spin' : ''" />
-          <span>立即云端同步</span>
+          <span>立即同步</span>
         </button>
       </div>
 
@@ -328,7 +328,7 @@ onMounted(() => {
             class="text-xs font-bold hover:underline bg-transparent border-0 p-0 cursor-pointer self-start md:self-end"
             style="color: var(--star-indigo-text);"
           >
-            配置云端服务器地址 →
+            修改地址
           </button>
         </div>
       </div>
@@ -349,7 +349,7 @@ onMounted(() => {
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
               <strong class="text-sm sm:text-base font-extrabold star-text truncate max-w-full">
-                {{ authState.user ? `${authState.user.nickname}（@${authState.user.username}）` : '当前为本地访客模式' }}
+                {{ authState.user ? `${authState.user.nickname}（@${authState.user.username}）` : '访客模式' }}
               </strong>
               <span
                 v-if="authState.user"
@@ -373,7 +373,7 @@ onMounted(() => {
                 彩星 {{ rewardStore.rainbowStars }}
               </span>
               <span>图鉴 {{ ownedTarotCount }}/{{ TAROT_CARDS.length }}</span>
-              <span>上次同步：{{ lastSyncText }}</span>
+              <span>同步 {{ lastSyncText }}</span>
             </p>
           </div>
         </div>
@@ -386,7 +386,7 @@ onMounted(() => {
             class="star-btn-indigo flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap"
           >
             <LogIn class="w-4 h-4" />
-            <span>登录 / 注册云账号</span>
+            <span>登录 / 注册</span>
           </button>
           <template v-else>
             <button
@@ -395,7 +395,7 @@ onMounted(() => {
               class="star-btn-ghost flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap"
             >
               <LogIn class="w-3.5 h-3.5" />
-              <span>切换账号</span>
+              <span>切换</span>
             </button>
             <button
               type="button"
@@ -410,9 +410,9 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- 下半区：高频错词榜 -->
-    <div class="star-card p-4 sm:p-7">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-5">
+    <!-- 下半区：错词榜 -->
+    <div class="star-card p-4 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div class="flex items-center gap-2.5 min-w-0">
           <span
             class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
@@ -420,11 +420,9 @@ onMounted(() => {
           >
             <Flame class="w-5 h-5" />
           </span>
-          <div class="min-w-0">
-            <h2 class="text-lg sm:text-xl font-extrabold star-text m-0 tracking-tight">
-              高频错词榜
-            </h2>
-          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold star-text m-0 tracking-tight">
+            错词榜
+          </h2>
         </div>
 
         <div class="flex items-center gap-2 w-full sm:w-auto">
@@ -435,14 +433,14 @@ onMounted(() => {
             class="star-btn-ghost flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap"
           >
             <Download class="w-3.5 h-3.5" />
-            <span>导出成绩单</span>
+            <span>导出</span>
           </button>
           <button
             type="button"
             @click="playTap(); emit('go-wrong-book')"
             class="star-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap"
           >
-            <span>进入错词本特训 →</span>
+            <span>去特训</span>
           </button>
         </div>
       </div>
@@ -545,7 +543,7 @@ onMounted(() => {
           <StarMascotCat variant="mini" :awake-override="true" />
           <div class="min-w-0 flex-1">
             <h2 class="text-lg font-extrabold star-text m-0">
-              {{ authMode === 'register' ? '注册新学习账号' : '登录云端账号' }}
+              {{ authMode === 'register' ? '注册' : '登录' }}
             </h2>
           </div>
         </div>
@@ -558,7 +556,7 @@ onMounted(() => {
             class="star-seg-btn flex-1 py-1.5 text-xs sm:text-sm"
             :class="authMode === 'login' ? 'is-active' : ''"
           >
-            账号登录
+            登录
           </button>
           <button
             type="button"
@@ -566,18 +564,18 @@ onMounted(() => {
             class="star-seg-btn flex-1 py-1.5 text-xs sm:text-sm"
             :class="authMode === 'register' ? 'is-active' : ''"
           >
-            新账号注册
+            注册
           </button>
         </div>
 
         <form class="space-y-3" @submit.prevent="handleAuthSubmit">
           <div>
-            <label class="block text-xs font-bold star-text-2 mb-1">学习账号</label>
+            <label class="block text-xs font-bold star-text-2 mb-1">账号</label>
             <input
               v-model="formUsername"
               type="text"
               autocomplete="username"
-              placeholder="输入用户名（如 xiaoman 或自定义账号）"
+              placeholder="输入账号"
               class="star-input text-sm"
             />
           </div>
@@ -589,7 +587,7 @@ onMounted(() => {
                 v-model="formPassword"
                 :type="showPassword ? 'text' : 'password'"
                 autocomplete="current-password"
-                placeholder="输入密码（内置账号默认 123456）"
+                placeholder="输入密码"
                 class="star-input text-sm pr-10"
               />
               <button
@@ -611,16 +609,16 @@ onMounted(() => {
                 <input
                   v-model="formNickname"
                   type="text"
-                  placeholder="如：乐乐同学"
+                  placeholder="输入昵称"
                   class="star-input text-sm"
                 />
               </div>
               <div>
-                <label class="block text-xs font-bold star-text-2 mb-1">年级 / 班级</label>
+                <label class="block text-xs font-bold star-text-2 mb-1">班级</label>
                 <input
                   v-model="formGrade"
                   type="text"
-                  placeholder="如：一年级（2）班"
+                  placeholder="如 一年二班"
                   class="star-input text-sm"
                 />
               </div>
@@ -636,14 +634,14 @@ onMounted(() => {
               style="color: var(--star-indigo-text);"
             >
               <Server class="w-3.5 h-3.5" />
-              <span>{{ showServerField ? '收起云端服务器地址' : '配置云端服务器地址' }}</span>
+              <span>{{ showServerField ? '收起地址' : '服务器地址' }}</span>
             </button>
 
             <div v-if="showServerField" class="mt-2 space-y-1.5">
               <input
                 v-model="formServerOrigin"
                 type="url"
-                placeholder="例如 https://api.yourdomain.com"
+                placeholder="https://..."
                 class="star-input text-xs font-mono"
               />
               <div class="flex items-center justify-end gap-2">
@@ -653,7 +651,7 @@ onMounted(() => {
                   class="text-[11px] font-bold bg-transparent border-0 p-0 cursor-pointer"
                   style="color: var(--star-emerald-text);"
                 >
-                  仅保存地址
+                  保存地址
                 </button>
               </div>
             </div>
@@ -664,7 +662,7 @@ onMounted(() => {
             :disabled="submittingAuth"
             class="star-btn w-full py-3 text-sm sm:text-base mt-2"
           >
-            {{ submittingAuth ? '正在验证并保存会话...' : authMode === 'register' ? '注册并登录' : '立即登录并保存' }}
+            {{ submittingAuth ? '处理中...' : authMode === 'register' ? '注册' : '登录' }}
           </button>
         </form>
       </div>

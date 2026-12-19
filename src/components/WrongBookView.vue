@@ -121,7 +121,7 @@ onMounted(() => {
         class="star-btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm"
       >
         <ArrowLeft class="w-4 h-4 stroke-[2.4]" />
-        <span>返回选关</span>
+        <span>返回</span>
       </button>
 
       <div class="flex items-center gap-2">
@@ -129,10 +129,10 @@ onMounted(() => {
           type="button"
           @click="handleRestoreSeeds"
           class="star-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
-          title="载入一、二年级早教启蒙示范错词"
+          title="载入示范错词"
         >
           <RotateCcw class="w-3.5 h-3.5 text-[var(--star-peach-text)]" />
-          <span>示范错词包</span>
+          <span>示范词</span>
         </button>
 
         <button
@@ -142,42 +142,37 @@ onMounted(() => {
           class="star-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
         >
           <RefreshCw class="w-3.5 h-3.5 text-[#10B981]" :class="syncing ? 'animate-spin' : ''" />
-          <span>云端同步</span>
+          <span>同步</span>
         </button>
       </div>
     </div>
 
-    <!-- 顶部主视觉横幅：一、二年级早教启蒙 + 一键错词特训闯关 -->
-    <div class="star-card p-5 sm:p-7 mb-5 relative overflow-hidden">
+    <!-- 顶部主视觉横幅 -->
+    <div class="star-card p-4 sm:p-6 mb-5 relative overflow-hidden">
       <div
         class="pointer-events-none absolute -right-12 -top-12 w-44 h-44 rounded-full opacity-40"
         style="background: radial-gradient(circle, rgba(254, 193, 149, 0.45), transparent 70%);"
         aria-hidden="true"
       />
-      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="text-xl sm:text-2xl font-extrabold star-text m-0 tracking-tight">
+            错词本
+          </h1>
           <span class="ver-tag">
             <Sparkles class="w-3.5 h-3.5" />
-            一、二年级早教启蒙 · 看图听音错词巩固
+            错词巩固
           </span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold star-text mt-2.5 mb-0 tracking-tight">
-            智能绘本错词本
-          </h1>
         </div>
 
-        <div class="shrink-0 flex flex-col md:items-end gap-2 w-full md:w-auto">
-          <button
-            type="button"
-            @click="startSpecialTraining"
-            class="star-btn w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base"
-          >
-            <Swords class="w-5 h-5 stroke-[2.4]" />
-            <span>一键错词特训闯关</span>
-          </button>
-          <span class="text-xs font-bold star-muted tabular-nums text-center md:text-right">
-            待巩固 {{ unmasteredWrongWords.length }} 词 · 已掌握 {{ masteredCount }} 词
-          </span>
-        </div>
+        <button
+          type="button"
+          @click="startSpecialTraining"
+          class="star-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 text-sm sm:text-base shrink-0"
+        >
+          <Swords class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.4]" />
+          <span>错词特训</span>
+        </button>
       </div>
     </div>
 
@@ -217,8 +212,8 @@ onMounted(() => {
       class="star-card p-10 text-center"
     >
       <BookOpen class="w-11 h-11 mx-auto text-[var(--star-peach-text)] mb-2.5" />
-      <p class="text-lg font-extrabold star-text mt-0 mb-4">
-        {{ filterTab === 'unmastered' ? '暂无待巩固的错词' : '暂无对应错词记录' }}
+      <p class="text-base font-extrabold star-text mt-0 mb-4">
+        暂无错词
       </p>
       <button
         type="button"
@@ -226,7 +221,7 @@ onMounted(() => {
         class="star-btn inline-flex items-center gap-1.5 px-5 py-2.5 text-sm"
       >
         <RotateCcw class="w-4 h-4" />
-        <span>载入一、二年级示范错词包</span>
+        <span>载入示范词</span>
       </button>
     </div>
 
@@ -252,7 +247,7 @@ onMounted(() => {
                   : 'background: var(--star-danger-soft); color: var(--star-danger-text);'
               "
             >
-              {{ item.mastered ? '已掌握' : `答错 ${item.wrongCount} 次` }}
+              {{ item.mastered ? '已掌握' : `错 ${item.wrongCount} 次` }}
             </span>
           </div>
 
@@ -285,7 +280,7 @@ onMounted(() => {
             class="star-btn-ghost inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm"
           >
             <Volume2 class="w-4 h-4 text-[#6366F1]" />
-            <span>听音跟读</span>
+            <span>听音</span>
           </button>
 
           <button
@@ -303,7 +298,7 @@ onMounted(() => {
             style="background: var(--star-emerald-soft); color: var(--star-emerald-text);"
           >
             <CheckCircle2 class="w-4 h-4" />
-            <span>巩固达标</span>
+            <span>已掌握</span>
           </span>
         </div>
       </article>

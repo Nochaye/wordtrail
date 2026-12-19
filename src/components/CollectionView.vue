@@ -38,13 +38,13 @@ function openCard(card) {
         class="order-1 star-btn-ghost inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap"
       >
         <ArrowLeft class="w-4 h-4 stroke-[2.4]" />
-        <span>返回选关</span>
+        <span>返回</span>
       </button>
 
       <div class="order-3 w-full text-center sm:order-2 sm:w-auto">
-        <h1 class="text-xl sm:text-3xl font-extrabold star-text m-0 tracking-tight">塔罗牌收藏馆</h1>
+        <h1 class="text-xl sm:text-2xl font-extrabold star-text m-0 tracking-tight">塔罗图鉴</h1>
         <p class="text-xs font-semibold star-muted mt-0.5 mb-0 tabular-nums">
-          已点亮 {{ ownedTotal }} / {{ TAROT_CARDS.length }} 张
+          {{ ownedTotal }} / {{ TAROT_CARDS.length }}
         </p>
       </div>
 
@@ -54,18 +54,18 @@ function openCard(card) {
         class="order-2 sm:order-3 star-btn inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap"
       >
         <Sparkles class="w-4 h-4" />
-        <span>去抽卡</span>
+        <span>抽卡</span>
       </button>
     </div>
 
     <!-- 筛选标签 -->
-    <div class="flex items-center justify-center mb-6">
+    <div class="flex items-center justify-center mb-5">
       <div class="star-seg w-full sm:w-auto">
         <button
           v-for="tab in [
-            { id: 'all', label: '全部图鉴' },
-            { id: 'normal', label: '普通 · 星光' },
-            { id: 'rare', label: '珍贵 · 彩虹' }
+            { id: 'all', label: '全部' },
+            { id: 'normal', label: '普通' },
+            { id: 'rare', label: '珍贵' }
           ]"
           :key="tab.id"
           type="button"
@@ -124,7 +124,7 @@ function openCard(card) {
           <div v-else class="flex flex-col items-center justify-center gap-2 star-muted">
             <Lock class="w-7 h-7 opacity-75" />
             <span class="text-xs font-bold">
-              {{ card.rarity === 'rare' ? '彩星池解锁' : '黄星池解锁' }}
+              {{ card.rarity === 'rare' ? '彩星解锁' : '黄星解锁' }}
             </span>
           </div>
         </button>

@@ -35,8 +35,8 @@ const badgeDots = [
       <span class="w-7 h-7 rounded-xl bg-[#10B981]/18 border border-[#10B981]/35 flex items-center justify-center">
         <Sparkles class="w-3.5 h-3.5 text-[#10B981]" />
       </span>
-      <h2 class="text-base sm:text-lg font-extrabold star-text m-0">主题专项特训</h2>
-      <span class="ver-tag">6 大主题</span>
+      <h2 class="text-base sm:text-lg font-extrabold star-text m-0">主题特训</h2>
+      <span class="ver-tag">6 主题</span>
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -56,7 +56,7 @@ const badgeDots = [
           </strong>
           <small class="inline-flex items-center gap-1.5 text-xs font-semibold star-muted mt-0.5 tabular-nums">
             <span class="w-1.5 h-1.5 rounded-full" :class="badgeDots[idx % badgeDots.length]" />
-            {{ topic.words.length }} 个词
+            {{ topic.words.length }} 词
           </small>
         </div>
       </button>
