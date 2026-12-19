@@ -160,12 +160,9 @@ onMounted(() => {
             <Sparkles class="w-3.5 h-3.5" />
             一、二年级早教启蒙 · 看图听音错词巩固
           </span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold star-text mt-2.5 mb-1.5 tracking-tight">
+          <h1 class="text-2xl sm:text-3xl font-extrabold star-text mt-2.5 mb-0 tracking-tight">
             智能绘本错词本
           </h1>
-          <p class="text-xs sm:text-sm font-medium star-muted m-0 max-w-xl leading-relaxed">
-            专为小学低段零基础儿童设计：闯关答错自动收录，配齐高清全彩绘本插画与标准美式发音跟读，形成「识图 → 听音 → 错词重练」启蒙闭环。
-          </p>
         </div>
 
         <div class="shrink-0 flex flex-col md:items-end gap-2 w-full md:w-auto">
@@ -212,10 +209,6 @@ onMounted(() => {
           全部 ({{ wrongWordsStore.items.length }})
         </button>
       </div>
-
-      <span class="text-xs font-semibold star-muted">
-        点击小喇叭听标准发音，记牢后点击「已掌握」
-      </span>
     </div>
 
     <!-- 空状态 -->
@@ -224,11 +217,8 @@ onMounted(() => {
       class="star-card p-10 text-center"
     >
       <BookOpen class="w-11 h-11 mx-auto text-[var(--star-peach-text)] mb-2.5" />
-      <p class="text-lg font-extrabold star-text m-0">
-        {{ filterTab === 'unmastered' ? '太棒啦！当前没有待巩固的错词' : '暂无对应错词记录' }}
-      </p>
-      <p class="text-xs sm:text-sm font-medium star-muted mt-1.5 mb-4">
-        去一、二年级课本闯关练习，或载入早教启蒙示范错词包体验看图听音特训吧！
+      <p class="text-lg font-extrabold star-text mt-0 mb-4">
+        {{ filterTab === 'unmastered' ? '暂无待巩固的错词' : '暂无对应错词记录' }}
       </p>
       <button
         type="button"

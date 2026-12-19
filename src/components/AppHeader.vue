@@ -128,14 +128,9 @@ onBeforeUnmount(() => {
         </svg>
       </div>
       <div class="flex items-center gap-2">
-        <div class="leading-tight">
-          <strong class="block text-base sm:text-xl font-extrabold tracking-tight star-text">
-            单词探险队
-          </strong>
-          <span class="hidden sm:block text-[10.5px] font-semibold star-muted tracking-wider">
-            WORD TRAIL · STAR CLOAK
-          </span>
-        </div>
+        <strong class="block text-base sm:text-xl font-extrabold tracking-tight star-text leading-tight">
+          单词探险队
+        </strong>
         <span class="ver-tag">星斗篷</span>
       </div>
     </button>

@@ -265,7 +265,7 @@ function nextBook() {
           {{ seriesPrefix }}{{ books[activeIndex].title }}
         </p>
         <p class="text-xs font-semibold star-muted mt-0.5 mb-0 truncate">
-          本册共 {{ currentBookWordCount }} 词 · 点击已选中封面或右侧按钮进入选单元
+          本册共 {{ currentBookWordCount }} 词
         </p>
       </div>
 

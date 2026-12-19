@@ -110,7 +110,7 @@ function parseUnitTitle(name) {
             <span>整册随机闯关</span>
           </span>
           <span class="star-opt-sub text-xs font-semibold star-muted tabular-nums whitespace-nowrap">
-            全册 {{ fullBookUnit.words.length }} 词 · 随机抽 {{ fullBookUnit.drawCount }} 题
+            全册 {{ fullBookUnit.words.length }} 词
           </span>
         </button>
       </div>
@@ -196,13 +196,10 @@ function parseUnitTitle(name) {
 
     <!-- 底部开始测试按钮（固定高度避免单元名变化时跳动） -->
     <div class="mt-5 pt-4 border-t star-divider flex items-center justify-between gap-3">
-      <div class="min-w-0 h-[44px] flex flex-col justify-center">
+      <div class="min-w-0 h-[44px] flex items-center">
         <strong class="block text-base sm:text-lg font-extrabold star-text truncate leading-6">
           {{ selectedUnit.name }}
         </strong>
-        <small class="block text-xs font-semibold star-muted mt-0.5 truncate leading-4">
-          通关得黄星 · 满分额外得彩星
-        </small>
       </div>
 
       <button

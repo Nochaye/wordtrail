@@ -79,8 +79,6 @@ const PLATFORM_MAP = {
     key: 'WEB',
     title: 'Web 网页端',
     badge: '当前设备在线',
-    tech: 'Vue 3 + Vite 6 + Tailwind CSS · Spring Boot 3 API',
-    desc: '电脑浏览器与教室大屏直接访问，支持标准美式发音、实时云端同步、成绩排行与教研数据导出。',
     iconColor: 'var(--star-peach-text)',
     iconBg: 'var(--star-peach-soft)',
     icon: Laptop
@@ -89,8 +87,6 @@ const PLATFORM_MAP = {
     key: 'ANDROID',
     title: 'Android 客户端',
     badge: '当前设备在线',
-    tech: 'Capacitor 原生封装 · 离线绘本词库 + 云端同步',
-    desc: '平板与手机原生流畅运行，全量 SVG 绘本插画内置本地零流量秒开，联网后自动同步进度至云端服务器。',
     iconColor: '#10B981',
     iconBg: 'var(--star-emerald-soft)',
     icon: Smartphone
@@ -99,8 +95,6 @@ const PLATFORM_MAP = {
     key: 'MINIPROGRAM',
     title: '微信小程序端',
     badge: '当前设备在线',
-    tech: '微信原生轻量端 · 共享 Spring Boot REST API',
-    desc: '微信内即点即用，与网页端、安卓端共用同一账号体系，实时同步星星、塔罗图鉴与错词本。',
     iconColor: '#6366F1',
     iconBg: 'var(--star-indigo-soft)',
     icon: MessageCircle
@@ -288,12 +282,9 @@ onMounted(() => {
               <Cloud class="w-3.5 h-3.5" />
               云端同步中心 · {{ activePlatformCard.title }}
             </span>
-            <h1 class="text-xl sm:text-3xl font-extrabold star-text mt-2 mb-1 tracking-tight">
+            <h1 class="text-xl sm:text-3xl font-extrabold star-text mt-2 mb-0 tracking-tight">
               账号登录与学习资产云同步
             </h1>
-            <p class="text-xs sm:text-sm font-medium star-muted m-0">
-              登录后自动保存 JWT 会话，黄星、彩星、塔罗图鉴与错词本实时同步至后端服务器。
-            </p>
           </div>
         </div>
 
@@ -309,27 +300,19 @@ onMounted(() => {
       </div>
 
       <!-- 单张大卡片：只突出展示当前正在使用的客户端 -->
-      <div class="star-surface-2 p-4 sm:p-6 mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="flex items-start gap-3.5 sm:gap-4 min-w-0">
+      <div class="star-surface-2 p-4 sm:p-5 mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
           <span
             class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center border star-divider shrink-0"
             :style="{ background: activePlatformCard.iconBg, color: activePlatformCard.iconColor }"
           >
             <component :is="activePlatformCard.icon" class="w-6 h-6 sm:w-7 sm:h-7" />
           </span>
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2 mb-1">
-              <h2 class="text-base sm:text-xl font-extrabold star-text m-0">
-                {{ activePlatformCard.title }}
-              </h2>
-              <span class="ver-tag">{{ activePlatformCard.badge }}</span>
-            </div>
-            <p class="text-xs font-semibold star-muted mt-0 mb-1.5 break-words">
-              {{ activePlatformCard.tech }}
-            </p>
-            <p class="text-xs sm:text-sm font-medium star-text-2 m-0 leading-relaxed max-w-2xl">
-              {{ activePlatformCard.desc }}
-            </p>
+          <div class="min-w-0 flex-1 flex flex-wrap items-center gap-2">
+            <h2 class="text-base sm:text-xl font-extrabold star-text m-0">
+              {{ activePlatformCard.title }}
+            </h2>
+            <span class="ver-tag">{{ activePlatformCard.badge }}</span>
           </div>
         </div>
 
@@ -441,9 +424,6 @@ onMounted(() => {
             <h2 class="text-lg sm:text-xl font-extrabold star-text m-0 tracking-tight">
               高频错词榜
             </h2>
-            <p class="text-xs font-medium star-muted mt-0.5 mb-0">
-              点击任意单词可听标准发音，集中攻克易错词
-            </p>
           </div>
         </div>
 
@@ -536,7 +516,7 @@ onMounted(() => {
       </div>
 
       <p v-else class="text-center text-sm font-semibold star-muted py-8 m-0">
-        暂无错词统计数据，去闯关练习后会自动更新。
+        暂无错词数据
       </p>
     </div>
 
@@ -567,9 +547,6 @@ onMounted(() => {
             <h2 class="text-lg font-extrabold star-text m-0">
               {{ authMode === 'register' ? '注册新学习账号' : '登录云端账号' }}
             </h2>
-            <p class="text-xs font-medium star-muted mt-0.5 mb-0">
-              登录信息将保存在本机，连接后端后自动跨端同步
-            </p>
           </div>
         </div>
 
@@ -659,18 +636,17 @@ onMounted(() => {
               style="color: var(--star-indigo-text);"
             >
               <Server class="w-3.5 h-3.5" />
-              <span>{{ showServerField ? '收起云端服务器地址' : '配置云端服务器地址（部署后填写）' }}</span>
+              <span>{{ showServerField ? '收起云端服务器地址' : '配置云端服务器地址' }}</span>
             </button>
 
             <div v-if="showServerField" class="mt-2 space-y-1.5">
               <input
                 v-model="formServerOrigin"
                 type="url"
-                placeholder="例如 https://api.yourdomain.com（留空使用当前同源）"
+                placeholder="例如 https://api.yourdomain.com"
                 class="star-input text-xs font-mono"
               />
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] star-muted">不填则默认走当前网页同源 / 本地代理</span>
+              <div class="flex items-center justify-end gap-2">
                 <button
                   type="button"
                   @click="handleSaveServerOnly"

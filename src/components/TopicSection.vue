@@ -37,7 +37,6 @@ const badgeDots = [
       </span>
       <h2 class="text-base sm:text-lg font-extrabold star-text m-0">主题专项特训</h2>
       <span class="ver-tag">6 大主题</span>
-      <span class="text-xs font-semibold star-muted">每次随机抽取 8 题</span>
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">

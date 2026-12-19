@@ -192,18 +192,11 @@ onUnmounted(() => {
 
     <!-- 主排行榜卡片 -->
     <div class="star-card overflow-hidden">
-      <!-- 卡片顶栏提示 -->
+      <!-- 卡片顶栏 -->
       <div
-        class="px-4 py-2.5 border-b star-divider flex items-center justify-between gap-2 text-xs font-bold star-muted"
+        class="px-4 py-2 border-b star-divider flex items-center justify-end gap-2 text-xs font-bold star-muted"
         style="background: var(--star-surface-2);"
       >
-        <span>
-          {{
-            activeTab === 'local'
-              ? '按原始分排序 · 长按任意一条可删除'
-              : '全服探险家成绩 · 按原始分排序'
-          }}
-        </span>
         <span class="shrink-0 tabular-nums">共 {{ currentEntries.length }} 条</span>
       </div>
 
@@ -239,7 +232,6 @@ onUnmounted(() => {
       >
         <Sparkles class="w-8 h-8 mx-auto mb-2 text-[var(--star-peach-text)]" />
         <p class="text-sm font-extrabold star-text m-0">暂时还没有上榜成绩</p>
-        <p class="text-xs font-medium mt-1 mb-0">完成任意一关后，就能把你的名字写上排行榜啦！</p>
       </div>
 
       <!-- 列表行 -->

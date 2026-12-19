@@ -30,13 +30,6 @@ const progressPercent = computed(() => {
   return Math.round((done / props.questions.length) * 100)
 })
 
-const hintText = computed(() => {
-  if (!currentQ.value.multi) return '点一张符合单词的图片。'
-  return props.difficulty === 'basic'
-    ? '选出两张符合单词的图片，再点确认。'
-    : '选出所有符合单词的图片，再点确认。'
-})
-
 const correctLetters = computed(() =>
   currentQ.value.options
     .map((opt, i) => (opt.correct ? 'ABCD'[i] : null))
@@ -210,10 +203,6 @@ function optionCardClass(option, i) {
           <Volume2 class="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.3]" />
         </button>
       </div>
-
-      <p class="text-xs sm:text-sm font-semibold star-muted mt-2 mb-0">
-        {{ hintText }}
-      </p>
     </div>
 
     <!-- 2x2 看词选图触感卡片网格（手机端上下排布，平板/桌面端左右排布，角标留足顶部空间） -->
@@ -325,7 +314,7 @@ function optionCardClass(option, i) {
         />
       </div>
       <span class="text-xs sm:text-sm font-bold star-text">
-        提示示例图：找一找和它意思一样的图片吧！
+        提示示例图
       </span>
     </div>
   </section>

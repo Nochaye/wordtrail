@@ -218,10 +218,6 @@ function handleDraw() {
               {{ lastDraw.card.name }}
             </div>
           </button>
-
-          <p class="text-xs font-semibold star-muted mt-2 mb-0">
-            点击卡片查看形容与童话故事
-          </p>
         </div>
       </div>
 
@@ -248,11 +244,7 @@ function handleDraw() {
 
         <p class="text-xs font-bold m-0 min-h-[18px]" style="color: var(--star-danger-text);">
           <template v-if="!canDraw">
-            {{
-              pool === 'rare'
-                ? '彩色星星不足！满分通关任意关卡即可获得 1 颗彩色星星。'
-                : '黄色星星不足！完成任意一关即可获得黄色星星。'
-            }}
+            {{ pool === 'rare' ? '彩星不足' : '黄星不足' }}
           </template>
         </p>
       </div>

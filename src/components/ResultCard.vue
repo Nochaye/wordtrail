@@ -141,7 +141,7 @@ onMounted(() => {
       "
     >
       <template v-if="result.missedWords.length">
-        <p class="m-0 mb-2.5">已自动收录进错词本，再练一练这些单词：</p>
+        <p class="m-0 mb-2.5">本关错词：</p>
         <div class="flex flex-wrap justify-center gap-2" lang="en">
           <span
             v-for="word in result.missedWords"
