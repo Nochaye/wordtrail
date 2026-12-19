@@ -116,16 +116,21 @@ body.dark {
 
 /* ==================== 标签、按钮、输入框与触感选项 ==================== */
 .ver-tag {
-  font-size: 11px;
-  padding: 2px 9px;
-  font-weight: 700;
+  font-size: 13px;
+  padding: 4px 12px;
+  min-height: 28px;
+  font-weight: 800;
   background: #fec195;
-  color: #212121;
-  border-radius: 99px;
-  line-height: 1.45;
+  color: #181818;
+  border-radius: 999px;
+  line-height: 1;
+  letter-spacing: 0.01em;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 5px;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 
 .icon-btn {

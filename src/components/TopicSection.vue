@@ -31,11 +31,11 @@ const badgeDots = [
 
 <template>
   <section class="mt-6">
-    <div class="flex items-center flex-wrap gap-2.5 mb-3.5">
-      <span class="w-7 h-7 rounded-xl bg-[#10B981]/18 border border-[#10B981]/35 flex items-center justify-center">
-        <Sparkles class="w-3.5 h-3.5 text-[#10B981]" />
+    <div class="flex items-center flex-wrap gap-3 mb-4 px-0.5">
+      <span class="w-9 h-9 rounded-xl bg-[#10B981]/18 border border-[#10B981]/35 flex items-center justify-center shrink-0">
+        <Sparkles class="w-4.5 h-4.5 text-[#10B981]" />
       </span>
-      <h2 class="text-base sm:text-lg font-extrabold star-text m-0">主题特训</h2>
+      <h2 class="text-xl sm:text-2xl font-extrabold star-text leading-none tracking-tight m-0">主题特训</h2>
       <span class="ver-tag">6 主题</span>
     </div>
 

@@ -277,13 +277,13 @@ onMounted(() => {
       <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 mb-4">
         <div class="flex items-center gap-3.5 min-w-0">
           <StarMascotCat variant="avatar" :awake-override="!overview.isOfflineFallback" />
-          <div class="min-w-0 flex-1 flex flex-wrap items-center gap-2">
-            <h1 class="text-xl sm:text-2xl font-extrabold star-text m-0 tracking-tight">
+          <div class="min-w-0 flex-1 flex flex-wrap items-center gap-3">
+            <h1 class="text-2xl sm:text-3xl font-extrabold star-text m-0 leading-none tracking-tight">
               云端同步
             </h1>
             <span class="ver-tag">
-              <Cloud class="w-3.5 h-3.5" />
-              {{ activePlatformCard.title }}
+              <Cloud class="w-3.5 h-3.5 shrink-0" />
+              <span>{{ activePlatformCard.title }}</span>
             </span>
           </div>
         </div>
@@ -308,8 +308,8 @@ onMounted(() => {
           >
             <component :is="activePlatformCard.icon" class="w-6 h-6 sm:w-7 sm:h-7" />
           </span>
-          <div class="min-w-0 flex-1 flex flex-wrap items-center gap-2">
-            <h2 class="text-base sm:text-xl font-extrabold star-text m-0">
+          <div class="min-w-0 flex-1 flex flex-wrap items-center gap-2.5">
+            <h2 class="text-lg sm:text-xl font-extrabold star-text m-0 leading-none tracking-tight">
               {{ activePlatformCard.title }}
             </h2>
             <span class="ver-tag">{{ activePlatformCard.badge }}</span>
@@ -413,14 +413,14 @@ onMounted(() => {
     <!-- 下半区：错词榜 -->
     <div class="star-card p-4 sm:p-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
           <span
             class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
             style="background: var(--star-peach-soft); color: var(--star-peach-text);"
           >
-            <Flame class="w-5 h-5" />
+            <Flame class="w-4.5 h-4.5" />
           </span>
-          <h2 class="text-lg sm:text-xl font-extrabold star-text m-0 tracking-tight">
+          <h2 class="text-xl sm:text-2xl font-extrabold star-text m-0 leading-none tracking-tight">
             错词榜
           </h2>
         </div>

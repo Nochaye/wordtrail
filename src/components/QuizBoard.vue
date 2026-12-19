@@ -157,7 +157,7 @@ function optionCardClass(option, i) {
         {{ contextLabel }}
       </span>
 
-      <span class="ver-tag shrink-0 tabular-nums text-xs px-3 py-1">
+      <span class="ver-tag shrink-0 tabular-nums">
         {{ index + 1 }} / {{ questions.length }}
       </span>
     </div>
@@ -176,7 +176,7 @@ function optionCardClass(option, i) {
       class="anim-pop star-surface-2 mt-5 mb-5 p-4 sm:p-6 text-center"
     >
       <span
-        class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-extrabold border"
+        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold border leading-none"
         :style="
           currentQ.multi
             ? 'background: var(--star-indigo-soft); color: var(--star-indigo-text); border-color: rgba(99, 102, 241, 0.3);'

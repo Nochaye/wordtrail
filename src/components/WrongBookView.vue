@@ -155,13 +155,13 @@ onMounted(() => {
         aria-hidden="true"
       />
       <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <h1 class="text-xl sm:text-2xl font-extrabold star-text m-0 tracking-tight">
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="text-2xl sm:text-3xl font-extrabold star-text m-0 leading-none tracking-tight">
             错词本
           </h1>
           <span class="ver-tag">
-            <Sparkles class="w-3.5 h-3.5" />
-            错词巩固
+            <Sparkles class="w-3.5 h-3.5 shrink-0" />
+            <span>错词巩固</span>
           </span>
         </div>
 

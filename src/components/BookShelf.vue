@@ -110,7 +110,7 @@ function nextBook() {
       </button>
 
       <div class="min-w-0 text-left lg:text-center lg:w-full">
-        <span class="ver-tag !text-[10.5px] !py-0.5 !px-2 mb-1">
+        <span class="ver-tag text-xs py-1 px-2.5 min-h-[24px] mb-1.5">
           {{ currentSeriesLabel }}
         </span>
         <p class="text-sm sm:text-base font-extrabold star-text m-0 truncate">
@@ -165,12 +165,12 @@ function nextBook() {
     aria-label="选择教材"
   >
     <!-- 顶栏：书架标题 + 教材版本切换 -->
-    <div class="flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="w-8 h-8 rounded-xl bg-[#fec195]/20 border border-[#fec195]/40 flex items-center justify-center shrink-0">
-          <BookOpen class="w-4 h-4 text-[var(--star-peach-text)]" />
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-[#fec195]/20 border border-[#fec195]/40 flex items-center justify-center shrink-0">
+          <BookOpen class="w-4.5 h-4.5 text-[var(--star-peach-text)]" />
         </span>
-        <h1 class="text-lg sm:text-xl font-extrabold star-text tracking-tight m-0 whitespace-nowrap">
+        <h1 class="text-xl sm:text-2xl font-extrabold star-text leading-none tracking-tight m-0 whitespace-nowrap">
           英语书架
         </h1>
         <span class="ver-tag tabular-nums shrink-0">{{ activeIndex + 1 }} / {{ books.length }}</span>

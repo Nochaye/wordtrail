@@ -75,7 +75,7 @@ function handleDraw() {
         <span>返回</span>
       </button>
 
-      <h1 class="order-3 w-full text-center sm:order-2 sm:w-auto text-xl sm:text-2xl font-extrabold star-text m-0 tracking-tight">
+      <h1 class="order-3 w-full text-center sm:order-2 sm:w-auto text-2xl sm:text-3xl font-extrabold star-text m-0 leading-none tracking-tight">
         塔罗抽卡
       </h1>
 

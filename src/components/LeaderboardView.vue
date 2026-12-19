@@ -151,7 +151,7 @@ onUnmounted(() => {
         <span>返回</span>
       </button>
 
-      <h1 class="text-xl sm:text-2xl font-extrabold star-text m-0 tracking-tight">
+      <h1 class="text-2xl sm:text-3xl font-extrabold star-text m-0 leading-none tracking-tight">
         排行榜
       </h1>
 

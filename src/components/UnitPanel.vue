@@ -50,11 +50,11 @@ function parseUnitTitle(name) {
   <section class="star-card h-full min-w-0 p-5 sm:p-6 flex flex-col justify-between">
     <div class="min-w-0 flex-1 flex flex-col">
       <!-- 顶部标题 + 右侧题目与满分摘要（固定单行/换行结构，切单元绝不跳动） -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-        <h2 class="text-lg sm:text-xl font-extrabold star-text m-0 whitespace-nowrap leading-7">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 mb-5">
+        <h2 class="text-xl sm:text-2xl font-extrabold star-text m-0 whitespace-nowrap leading-none tracking-tight">
           {{ isTopicMode ? selectedUnit.name : '选单元' }}
         </h2>
-        <span class="self-start sm:self-auto px-3 py-1 rounded-full star-well text-xs font-bold star-muted tabular-nums whitespace-nowrap shrink-0 leading-5">
+        <span class="self-start sm:self-auto px-3.5 py-1.5 rounded-full star-well text-xs sm:text-sm font-extrabold star-muted tabular-nums whitespace-nowrap shrink-0 leading-none">
           {{ questionCount }} 题 · {{ maxScore }} 分
         </span>
       </div>

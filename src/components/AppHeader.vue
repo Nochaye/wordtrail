@@ -127,8 +127,8 @@ onBeforeUnmount(() => {
           <path d="M12 2.5L14.7 8.4L21.1 9.2L16.4 13.6L17.6 20L12 16.8L6.4 20L7.6 13.6L2.9 9.2L9.3 8.4L12 2.5Z" fill="#fec195" stroke="#181818" stroke-width="1.4" stroke-linejoin="round"/>
         </svg>
       </div>
-      <div class="flex items-center gap-2">
-        <strong class="block text-base sm:text-xl font-extrabold tracking-tight star-text leading-tight">
+      <div class="flex items-center gap-2.5">
+        <strong class="block text-lg sm:text-2xl font-extrabold tracking-tight star-text leading-none">
           单词探险队
         </strong>
         <span class="ver-tag">星斗篷</span>

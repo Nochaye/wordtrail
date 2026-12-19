@@ -41,11 +41,11 @@ function openCard(card) {
         <span>返回</span>
       </button>
 
-      <div class="order-3 w-full text-center sm:order-2 sm:w-auto">
-        <h1 class="text-xl sm:text-2xl font-extrabold star-text m-0 tracking-tight">塔罗图鉴</h1>
-        <p class="text-xs font-semibold star-muted mt-0.5 mb-0 tabular-nums">
+      <div class="order-3 w-full text-center sm:order-2 sm:w-auto flex items-center justify-center gap-2.5">
+        <h1 class="text-2xl sm:text-3xl font-extrabold star-text m-0 leading-none tracking-tight">塔罗图鉴</h1>
+        <span class="ver-tag tabular-nums">
           {{ ownedTotal }} / {{ TAROT_CARDS.length }}
-        </p>
+        </span>
       </div>
 
       <button
@@ -108,7 +108,7 @@ function openCard(card) {
             </div>
             <span
               v-if="card.rarity === 'rare'"
-              class="ver-tag absolute top-3 left-3 !text-[10px] !py-0.5 !px-2 shadow-sm"
+              class="ver-tag absolute top-3 left-3 text-xs py-1 px-2.5 min-h-[24px] shadow-sm"
             >
               珍贵
             </span>
