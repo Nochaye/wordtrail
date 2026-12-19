@@ -226,19 +226,25 @@ onBeforeUnmount(() => {
           />
         </button>
 
-        <!-- 下拉功能盒子 -->
+        <!-- 简洁三按钮下拉盒 -->
         <div
           v-if="moreOpen"
           role="menu"
-          aria-label="更多功能：抽卡、图鉴与云同步"
-          class="anim-pop star-sheet absolute right-0 top-full mt-2 w-[276px] sm:w-[296px] max-w-[calc(100vw-28px)] p-3 z-50"
+          aria-label="更多功能"
+          class="anim-pop star-sheet absolute right-0 top-full mt-2 w-48 max-w-[calc(100vw-28px)] p-2 space-y-1.5 z-50"
         >
-          <!-- 分区 1：星光娱乐与奖励 -->
-          <div class="flex items-center justify-between gap-2 px-1.5 mb-2">
-            <span class="text-[11px] font-extrabold star-muted tracking-wide">
-              星光娱乐与奖励
+          <button
+            type="button"
+            role="menuitem"
+            @click="goFromMore('go-gacha')"
+            class="star-opt w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-sm font-extrabold"
+            :class="{ 'is-selected': activeScreen === 'gacha' }"
+          >
+            <span class="inline-flex items-center gap-2 shrink-0">
+              <Sparkles class="w-4 h-4 shrink-0" :class="activeScreen === 'gacha' ? 'text-[#181818]' : 'text-[#6366F1]'" />
+              <span>抽卡</span>
             </span>
-            <span class="inline-flex items-center gap-2 text-[11px] font-extrabold star-text-2 tabular-nums">
+            <span class="star-opt-sub inline-flex items-center gap-1.5 text-[11px] font-extrabold star-muted tabular-nums">
               <span class="inline-flex items-center gap-0.5">
                 <Star class="w-3 h-3 fill-[#ffd43b] text-[#f59e0b]" />
                 {{ rewardStore.yellowStars }}
@@ -248,115 +254,40 @@ onBeforeUnmount(() => {
                 {{ rewardStore.rainbowStars }}
               </span>
             </span>
-          </div>
+          </button>
 
-          <div class="space-y-1.5">
-            <button
-              type="button"
-              role="menuitem"
-              @click="goFromMore('go-gacha')"
-              class="star-opt w-full px-3 py-2.5 flex items-center gap-3 text-left"
-              :class="{ 'is-selected': activeScreen === 'gacha' }"
-            >
-              <span
-                class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                :style="
-                  activeScreen === 'gacha'
-                    ? 'background: rgba(24,24,24,0.14); color: #181818;'
-                    : 'background: var(--star-indigo-soft); color: var(--star-indigo-text);'
-                "
-              >
-                <Sparkles class="w-4 h-4" />
-              </span>
-              <div class="min-w-0 flex-1">
-                <strong class="block text-sm font-extrabold leading-tight">星光抽卡屋</strong>
-                <span class="star-opt-sub block text-[11px] font-semibold star-muted mt-0.5 truncate">
-                  用通关星星抽取塔罗绘本牌
-                </span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              role="menuitem"
-              @click="goFromMore('go-collection')"
-              class="star-opt w-full px-3 py-2.5 flex items-center gap-3 text-left"
-              :class="{ 'is-selected': activeScreen === 'collection' }"
-            >
-              <span
-                class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                :style="
-                  activeScreen === 'collection'
-                    ? 'background: rgba(24,24,24,0.14); color: #181818;'
-                    : 'background: var(--star-peach-soft); color: var(--star-peach-text);'
-                "
-              >
-                <BookHeart class="w-4 h-4" />
-              </span>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <strong class="text-sm font-extrabold leading-tight">塔罗牌图鉴</strong>
-                  <span class="star-opt-sub text-[11px] font-extrabold star-muted tabular-nums">
-                    {{ ownedCount }}/{{ TAROT_CARDS.length }}
-                  </span>
-                </div>
-                <span class="star-opt-sub block text-[11px] font-semibold star-muted mt-0.5 truncate">
-                  查看已收集卡牌与童话故事
-                </span>
-              </div>
-            </button>
-          </div>
-
-          <div class="border-t star-divider my-2.5" />
-
-          <!-- 分区 2：账号与云端服务 -->
-          <div class="px-1.5 mb-2">
-            <span class="text-[11px] font-extrabold star-muted tracking-wide">
-              账号与云端服务
+          <button
+            type="button"
+            role="menuitem"
+            @click="goFromMore('go-collection')"
+            class="star-opt w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-sm font-extrabold"
+            :class="{ 'is-selected': activeScreen === 'collection' }"
+          >
+            <span class="inline-flex items-center gap-2 shrink-0">
+              <BookHeart class="w-4 h-4 shrink-0" :class="activeScreen === 'collection' ? 'text-[#181818]' : 'text-[var(--star-peach-text)]'" />
+              <span>图鉴</span>
             </span>
-          </div>
+            <span class="star-opt-sub text-[11px] font-extrabold star-muted tabular-nums">
+              {{ ownedCount }}/{{ TAROT_CARDS.length }}
+            </span>
+          </button>
 
           <button
             type="button"
             role="menuitem"
             @click="goFromMore('go-cloud-hub')"
-            class="star-opt w-full px-3 py-2.5 flex items-center gap-3 text-left"
+            class="star-opt w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-sm font-extrabold"
             :class="{ 'is-selected': activeScreen === 'cloudhub' }"
           >
-            <span
-              class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-              :style="
-                activeScreen === 'cloudhub'
-                  ? 'background: rgba(24,24,24,0.14); color: #181818;'
-                  : 'background: var(--star-emerald-soft); color: var(--star-emerald-text);'
-              "
-            >
-              <Cloud class="w-4 h-4" />
+            <span class="inline-flex items-center gap-2 shrink-0">
+              <Cloud class="w-4 h-4 shrink-0" :class="activeScreen === 'cloudhub' ? 'text-[#181818]' : 'text-[#10B981]'" />
+              <span>云同步</span>
             </span>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <strong class="text-sm font-extrabold leading-tight">云端同步中心</strong>
-                <span
-                  class="inline-flex items-center gap-1 text-[10.5px] font-extrabold shrink-0"
-                  :style="
-                    activeScreen === 'cloudhub'
-                      ? 'color: #181818;'
-                      : authState.user
-                        ? 'color: var(--star-emerald-text);'
-                        : 'color: var(--star-muted);'
-                  "
-                >
-                  <span
-                    class="w-1.5 h-1.5 rounded-full"
-                    :class="authState.user ? 'bg-[#10B981]' : 'bg-current opacity-50'"
-                  />
-                  {{ authState.user ? '已登录' : '本地模式' }}
-                </span>
-              </div>
-              <span class="star-opt-sub block text-[11px] font-semibold star-muted mt-0.5 truncate">
-                {{ authState.user ? `${authState.user.nickname} · 多端同步与高频错词榜` : '登录账号同步进度与查看错词榜' }}
-              </span>
-            </div>
+            <span
+              v-if="authState.user"
+              class="w-2 h-2 rounded-full bg-[#10B981] shadow-[0_0_6px_#10B981] shrink-0"
+              title="已登录云端会话"
+            />
           </button>
         </div>
       </div>
