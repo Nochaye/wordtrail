@@ -2,9 +2,8 @@ package com.wordtrail.controller;
 
 import com.wordtrail.aop.OperLog;
 import com.wordtrail.service.StudySyncService;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import com.wordtrail.security.StudyUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,34 +24,28 @@ public class StudySyncController {
     }
 
     @GetMapping("/state")
-    public Map<String, Object> getState(
-            @RequestParam(value = "username", required = false) String username) {
-        String resolved = resolveUsername(jwtUsername(), username);
-        return studySyncService.getSyncState(resolved);
+    public Map<String, Object> getState(@AuthenticationPrincipal StudyUser user,
+                                         @RequestParam Map<String, String> params) {
+        user.checkOwner(params);
+        return studySyncService.getSyncState(user);
+    }
+
+    @PostMapping("/round")
+    public Map<String, Object> begin(@AuthenticationPrincipal StudyUser user,
+                                     @RequestParam Map<String, String> params,
+                                     @RequestBody Map<String, Object> body) {
+        user.checkOwner(params);
+        user.checkOwner(body);
+        return studySyncService.begin(user, body);
     }
 
     @PostMapping("/state")
     @OperLog(module = "多端同步模块", action = "同步星星与卡片图鉴")
-    public Map<String, Object> saveState(@RequestBody(required = false) Map<String, Object> body) {
-        Map<String, Object> safeBody = body != null ? body : Map.of();
-        String bodyUser = safeBody.get("username") != null ? String.valueOf(safeBody.get("username")) : null;
-        String resolved = resolveUsername(jwtUsername(), bodyUser);
-        return studySyncService.upsertSyncState(resolved, safeBody);
-    }
-
-    private String jwtUsername() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.isAuthenticated()
-                && auth.getPrincipal() instanceof String p
-                && !"anonymousUser".equals(p)) {
-            return p;
-        }
-        return null;
-    }
-
-    private String resolveUsername(String jwtUser, String fallbackParam) {
-        if (StringUtils.isNotBlank(jwtUser)) return jwtUser.trim();
-        if (StringUtils.isNotBlank(fallbackParam)) return fallbackParam.trim();
-        return "xiaoman";
+    public Map<String, Object> saveState(@AuthenticationPrincipal StudyUser user,
+                                         @RequestParam Map<String, String> params,
+                                         @RequestBody Map<String, Object> body) {
+        user.checkOwner(params);
+        user.checkOwner(body);
+        return studySyncService.apply(user, body);
     }
 }

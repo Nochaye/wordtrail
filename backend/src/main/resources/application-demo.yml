@@ -1,0 +1,16 @@
+# Local demo only, isolated from the normal file database.
+server:
+  address: 127.0.0.1
+spring:
+  datasource:
+    url: jdbc:h2:mem:wordtrail_demo;MODE=MySQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  mail:
+    host: ""
+wordtrail:
+  redis:
+    enabled: false
+  demo:
+    password: ${WORDTRAIL_DEMO_PASSWORD:123456}

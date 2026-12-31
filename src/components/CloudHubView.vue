@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import {
   ArrowLeft,
   Cloud,
@@ -28,13 +28,12 @@ import {
   detectCurrentPlatform,
   loginCloud,
   logoutCloud,
-  pullCloudSync,
-  pushCloudSync,
-  pullCloudWrongWords,
+  syncAll, pendingCount, syncError, canExportCloud,
   fetchBackendOverview,
   exportStatsCsv,
   buildOfflineOverviewFallback
 } from '../utils/cloudApi.js'
+import { checkSession, sessionVersion } from '../utils/session.js'
 import { rewardStore } from '../utils/storage.js'
 import { TAROT_CARDS } from '../data/tarot.js'
 import { localRankEntries } from '../utils/leaderboard.js'
@@ -47,6 +46,7 @@ const emit = defineEmits(['back', 'go-wrong-book'])
 
 const currentPlatform = detectCurrentPlatform()
 const overview = ref(buildOfflineOverviewFallback())
+watch(sessionVersion, () => { overview.value = buildOfflineOverviewFallback() })
 const loadingOverview = ref(false)
 const syncingAll = ref(false)
 const exporting = ref(false)
@@ -138,17 +138,19 @@ async function handleAuthSubmit() {
   try {
     setServerOrigin(formServerOrigin.value)
     const res = await loginCloud({
+      mode: authMode.value,
       username: formUsername.value,
       password: formPassword.value,
       nickname: authMode.value === 'register' ? formNickname.value : '',
       gradeLabel: authMode.value === 'register' ? formGrade.value : ''
     })
+    formPassword.value = ''
     showAuthModal.value = false
+    const version = sessionVersion.value
     await refreshOverview(true)
+    checkSession(version)
     pushToast(
-      res.offline
-        ? `已保存本地账号「${res.user.nickname}」，云端服务器上线后自动同步`
-        : `登录成功！欢迎回来，${res.user.nickname}`,
+      `登录成功！欢迎回来，${res.user.nickname}`,
       'success'
     )
   } catch (err) {
@@ -160,7 +162,13 @@ async function handleAuthSubmit() {
 
 function handleSaveServerOnly() {
   playConfirm()
-  setServerOrigin(formServerOrigin.value)
+  try {
+    setServerOrigin(formServerOrigin.value)
+  } catch (err) {
+    pushToast(err.message, 'warn')
+    return
+  }
+  formPassword.value = ''
   showAuthModal.value = false
   refreshOverview(false)
 }
@@ -168,12 +176,15 @@ function handleSaveServerOnly() {
 async function refreshOverview(silent = false) {
   loadingOverview.value = true
   try {
-    overview.value = await fetchBackendOverview()
+    const version = sessionVersion.value
+    const current = await fetchBackendOverview()
+    if (version !== sessionVersion.value) return
+    overview.value = current
     if (!silent) {
       pushToast(
         overview.value.isOfflineFallback
-          ? '后端未启动，已切换至 100% 离线容灾快照看板'
-          : '已拉取 Spring Boot 3 实时监控与学情数据',
+          ? '云端统计不可用，当前显示本机错词'
+          : '已刷新云端错词榜',
         overview.value.isOfflineFallback ? 'info' : 'success'
       )
     }
@@ -184,21 +195,24 @@ async function refreshOverview(silent = false) {
 function handleLogout() {
   playTap()
   logoutCloud()
+  refreshOverview(true)
   pushToast('已退出登录并清除本地会话', 'info')
 }
 
 async function handleSyncNow() {
+  if (!authState.user) return openAuthModal()
   if (syncingAll.value) return
+  const version = sessionVersion.value
   playConfirm()
   syncingAll.value = true
   try {
-    await pushCloudSync()
-    await pullCloudSync()
-    await pullCloudWrongWords().catch(() => {})
+    await syncAll()
+    checkSession(version)
     await refreshOverview(true)
-    pushToast('三端云同步成功！星星、塔罗图鉴与错词本已对齐云端', 'success')
-  } catch {
-    pushToast('已保存在本地多端缓存，Spring Boot 服务上线后自动合并上云', 'info')
+    checkSession(version)
+    pushToast('星星、塔罗图鉴与错词本已同步', 'success')
+  } catch (err) {
+    pushToast(err.message || '同步失败，请稍后再试', 'warn')
   } finally {
     syncingAll.value = false
   }
@@ -212,10 +226,12 @@ async function handleExportCsv() {
     const res = await exportStatsCsv(localRankEntries.value)
     pushToast(
       res.fromBackend
-        ? '已从 Spring Boot (/api/stats/export) 导出成绩单 CSV'
-        : '后端离线：已使用本地学情快照导出成绩单 CSV',
+        ? '已导出云榜前 100 名 CSV'
+        : '已导出本地成绩单 CSV',
       'success'
     )
+  } catch (err) {
+    pushToast(err.message, 'warn')
   } finally {
     exporting.value = false
   }
@@ -360,7 +376,7 @@ onMounted(() => {
                     : 'background: var(--star-emerald-soft); color: var(--star-emerald-text);'
                 "
               >
-                {{ authState.user.role === 'TEACHER' ? '教师' : '学生' }} · {{ authState.user.gradeLabel }}
+                {{ authState.user.role === 'ADMIN' ? '管理员' : authState.user.role === 'TEACHER' ? '教师' : '学生' }} · {{ authState.user.gradeLabel }}
               </span>
             </div>
             <p class="text-xs font-semibold star-muted mt-1 mb-0 flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
@@ -373,7 +389,7 @@ onMounted(() => {
                 彩星 {{ rewardStore.rainbowStars }}
               </span>
               <span>图鉴 {{ ownedTarotCount }}/{{ TAROT_CARDS.length }}</span>
-              <span>同步 {{ lastSyncText }}</span>
+              <span>{{ pendingCount ? pendingCount + ' 项待同步' : syncError ? '同步失败' : '同步 ' + lastSyncText }}</span>
             </p>
           </div>
         </div>
@@ -421,7 +437,7 @@ onMounted(() => {
             <Flame class="w-4.5 h-4.5" />
           </span>
           <h2 class="text-xl sm:text-2xl font-extrabold star-text m-0 leading-none tracking-tight">
-            错词榜
+            {{ overview.isOfflineFallback ? '本机错词' : '云端错词榜' }}
           </h2>
         </div>
 
@@ -433,7 +449,7 @@ onMounted(() => {
             class="star-btn-ghost flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap"
           >
             <Download class="w-3.5 h-3.5" />
-            <span>导出</span>
+            <span>{{ canExportCloud ? '导出云榜前 100' : '导出本地榜' }}</span>
           </button>
           <button
             type="button"
@@ -448,7 +464,7 @@ onMounted(() => {
       <div v-if="overview.topWrongWords?.length" class="space-y-2.5 sm:space-y-3">
         <div
           v-for="(w, idx) in overview.topWrongWords.slice(0, 8)"
-          :key="w.word"
+          :key="[w.word, w.zh, w.book].join('|')"
           class="star-surface-2 px-3.5 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3"
         >
           <!-- 手机端第一行：序号 + 单词/中文/喇叭 + 错次；桌面端用 contents 展平为同一行 -->
@@ -586,7 +602,7 @@ onMounted(() => {
               <input
                 v-model="formPassword"
                 :type="showPassword ? 'text' : 'password'"
-                autocomplete="current-password"
+                :autocomplete="authMode === 'register' ? 'new-password' : 'current-password'"
                 placeholder="输入密码"
                 class="star-input text-sm pr-10"
               />

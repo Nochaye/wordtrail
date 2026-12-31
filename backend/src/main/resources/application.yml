@@ -16,8 +16,10 @@ spring:
     password: ""
   sql:
     init:
-      mode: always
-      schema-locations: classpath:schema.sql
+      mode: never
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: 0
   data:
     redis:
       host: 127.0.0.1
@@ -43,7 +45,7 @@ management:
         include: health,info,metrics
   endpoint:
     health:
-      show-details: always
+      show-details: never
   health:
     redis:
       enabled: false
@@ -51,8 +53,10 @@ management:
       enabled: false
 
 wordtrail:
+  cors:
+    allowed-origins: ${WORDTRAIL_CORS_ORIGINS:https://localhost,http://localhost:5173,http://127.0.0.1:5173}
   jwt:
-    secret: WordTrail-Kids-English-Adventure-Secret-Key-2026
+    secret: ${WORDTRAIL_JWT_SECRET:}
     expire-seconds: 604800
   redis:
     enabled: false

@@ -11,6 +11,8 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -35,19 +37,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(ex.getStatusCode()).body(body);
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, Object>> handleBadRequest(IllegalArgumentException ex) {
+    @ExceptionHandler({IllegalArgumentException.class, HttpMessageNotReadableException.class})
+    public ResponseEntity<Map<String, Object>> handleBadRequest(Exception ex) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("error", ex.getMessage());
+        body.put("error", "请求参数无效");
         body.put("timestamp", Instant.now().toString());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex) {
-        log.error("Unhandled backend exception", ex);
+        String traceId = UUID.randomUUID().toString();
+        log.error("Unhandled backend exception traceId={}", traceId, ex);
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("error", ex.getMessage() != null ? ex.getMessage() : "服务器开小差啦，请稍后再试");
+        body.put("error", "服务器开小差啦，请稍后再试");
+        body.put("code", "INTERNAL_ERROR");
+        body.put("traceId", traceId);
         body.put("timestamp", Instant.now().toString());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
     }

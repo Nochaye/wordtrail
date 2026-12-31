@@ -29,6 +29,11 @@ public class StatsController {
 
     @GetMapping("/overview")
     public Map<String, Object> getOverview() {
+        return Map.of("topWrongWords", statsOverviewService.topWrongWords());
+    }
+
+    @GetMapping("/admin")
+    public Map<String, Object> adminOverview() {
         return statsOverviewService.getOverview();
     }
 
@@ -39,7 +44,7 @@ public class StatsController {
         byte[] bytes = csvWithBom.getBytes(StandardCharsets.UTF_8);
         MediaType csvUtf8 = new MediaType("text", "csv", StandardCharsets.UTF_8);
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"wordtrail_leaderboard.csv\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"wordtrail_cloud_top100.csv\"")
                 .contentType(csvUtf8)
                 .body(bytes);
     }

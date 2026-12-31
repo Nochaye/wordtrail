@@ -1,6 +1,8 @@
 package com.wordtrail.controller;
 
 import com.wordtrail.aop.OperLog;
+import com.wordtrail.security.StudyUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -50,13 +52,13 @@ public class CustomWordController {
 
     @PostMapping
     @OperLog(module = "教研词库模块", action = "新增自定义拓展词汇")
-    public Map<String, Object> addCustomWord(@RequestBody Map<String, Object> body) {
+    public Map<String, Object> addCustomWord(@AuthenticationPrincipal StudyUser user, @RequestBody Map<String, Object> body) {
         String grade = StringUtils.defaultIfBlank(String.valueOf(body.getOrDefault("gradeLevel", "")), "一年级");
         String book = StringUtils.defaultIfBlank(String.valueOf(body.getOrDefault("bookName", "")), "一年级上册(新起点)");
         String unit = StringUtils.defaultIfBlank(String.valueOf(body.getOrDefault("unitName", "")), "Unit 1 School");
         String word = StringUtils.trimToEmpty(String.valueOf(body.getOrDefault("word", "")));
         String zh = StringUtils.defaultIfBlank(String.valueOf(body.getOrDefault("zh", "")), "拓展词汇");
-        String creator = StringUtils.defaultIfBlank(String.valueOf(body.getOrDefault("createdBy", "")), "teacher");
+        String creator = user.username();
         if (StringUtils.isNotBlank(word)) {
             jdbcTemplate.update(
                     "INSERT INTO edu_custom_word (grade_level, book_name, unit_name, word, zh, created_by) VALUES (?, ?, ?, ?, ?, ?)",

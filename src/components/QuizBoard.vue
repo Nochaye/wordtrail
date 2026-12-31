@@ -18,6 +18,7 @@ const selected = ref(new Set())
 const solved = ref(false)
 const lastEarned = ref(0)
 const totalScore = ref(0)
+const answers = []
 const missed = ref(new Set())
 const showTip = ref(false)
 
@@ -89,6 +90,7 @@ function submitAnswer() {
     earned = Math.min(5, Math.max(0, (rightPicked - extraPicks) * 5))
   }
 
+  answers[index.value] = [...selected.value].reduce((mask, i) => mask | (1 << i), 0)
   lastEarned.value = earned
   totalScore.value += earned
 
@@ -122,6 +124,8 @@ function goNext() {
   } else {
     emit('finish', {
       total: props.questions.length,
+      answers,
+      missedEntries: [...missed.value].map(i => props.questions[i].entry),
       missedWords: [...missed.value].map(i => props.questions[i].word),
       score: totalScore.value,
       maxScore: props.questions.length * POINTS_PER_QUESTION

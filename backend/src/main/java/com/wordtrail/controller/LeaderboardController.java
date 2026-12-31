@@ -1,5 +1,7 @@
 package com.wordtrail.controller;
 
+import com.wordtrail.security.StudyUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.wordtrail.aop.OperLog;
 import com.wordtrail.aop.RateLimit;
 import com.wordtrail.service.LeaderboardService;
@@ -34,7 +36,11 @@ public class LeaderboardController {
     @PostMapping
     @RateLimit(seconds = 2, maxRequests = 10)
     @OperLog(module = "排行榜模块", action = "提交闯关成绩")
-    public Map<String, Object> submitScore(@RequestBody(required = false) Map<String, Object> body) {
-        return leaderboardService.submitEntry(body != null ? body : Map.of());
+    public Map<String, Object> submitScore(@AuthenticationPrincipal StudyUser user,
+                                           @RequestParam Map<String, String> params,
+                                           @RequestBody Map<String, Object> body) {
+        user.checkOwner(params);
+        user.checkOwner(body);
+        return leaderboardService.submitEntry(user, body);
     }
 }

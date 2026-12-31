@@ -22,6 +22,12 @@ public class AuthController {
     @PostMapping("/login")
     @OperLog(module = "认证安全模块", action = "用户登录与JWT签发")
     public Map<String, Object> login(@RequestBody(required = false) Map<String, Object> body) {
-        return authSyncService.loginOrRegister(body != null ? body : Map.of());
+        return authSyncService.login(body != null ? body : Map.of());
+    }
+
+    @PostMapping("/register")
+    @OperLog(module = "认证安全模块", action = "注册学生账号")
+    public Map<String, Object> register(@RequestBody(required = false) Map<String, Object> body) {
+        return authSyncService.register(body != null ? body : Map.of());
     }
 }

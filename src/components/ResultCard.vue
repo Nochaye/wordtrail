@@ -114,12 +114,14 @@ onMounted(() => {
           </span>
           <p class="uiverse-stat-title-text">奖励</p>
           <p class="uiverse-stat-percent">
-            <span>{{ result.rainbowEarned > 0 ? `+${result.rainbowEarned} 彩星` : '已获' }}</span>
+            <span v-if="result.notice">—</span>
+            <span v-else>{{ result.rainbowEarned > 0 ? `+${result.rainbowEarned} 彩星` : '已获' }}</span>
           </p>
         </div>
         <div class="uiverse-stat-data">
           <p class="uiverse-stat-value">
-            +{{ result.yellowEarned }} 黄星<template v-if="result.rainbowEarned > 0"> · +{{ result.rainbowEarned }} 彩星</template>
+            <template v-if="result.notice">{{ result.notice }}</template>
+            <template v-else>+{{ result.yellowEarned }} 黄星</template><template v-if="result.rainbowEarned > 0"> · +{{ result.rainbowEarned }} 彩星</template>
           </p>
           <div class="uiverse-stat-range">
             <div
@@ -144,8 +146,8 @@ onMounted(() => {
         <p class="m-0 mb-2.5">本关错词：</p>
         <div class="flex flex-wrap justify-center gap-2" lang="en">
           <span
-            v-for="word in result.missedWords"
-            :key="word"
+            v-for="(word, i) in result.missedWords"
+            :key="result.missedEntries[i].wordSenseId"
             class="px-3 py-1 rounded-full star-surface-2 star-text font-extrabold text-xs sm:text-sm"
           >
             {{ word }}
@@ -179,6 +181,7 @@ onMounted(() => {
 
       <button
         type="button"
+        :disabled="!result.roundId || !!result.notice"
         @click="openSubmit('cloud')"
         class="star-btn-ghost inline-flex items-center justify-center gap-2 px-4 py-3 text-sm"
         :class="cloudSubmitted ? 'border-[#10B981]/50 text-[#10B981]' : ''"
@@ -224,6 +227,7 @@ onMounted(() => {
       :unit-label="unitShortLabel"
       :full-context="contextLabel"
       :difficulty="difficulty"
+      :round-id="result.roundId"
       :score="result.score"
       :max-score="result.maxScore"
       @close="submitMode = null"

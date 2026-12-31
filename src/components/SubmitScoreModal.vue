@@ -17,6 +17,7 @@ const props = defineProps({
   unitLabel: { type: String, required: true },
   fullContext: { type: String, default: '' },
   difficulty: { type: String, default: 'basic' },
+  roundId: String,
   score: { type: Number, required: true },
   maxScore: { type: Number, required: true }
 })
@@ -55,6 +56,7 @@ async function handleSubmit() {
     unitLabel: props.unitLabel,
     fullContext: props.fullContext,
     difficulty: props.difficulty,
+    roundId: props.roundId,
     score: props.score,
     maxScore: props.maxScore
   }

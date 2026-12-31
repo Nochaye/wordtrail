@@ -1,3 +1,5 @@
+import { WORD_POOL, questionCount } from '../data/index.js'
+
 /** Fisher-Yates 洗牌，不修改原数组 */
 export function shuffle(values) {
   const result = [...values]
@@ -15,28 +17,30 @@ export function shuffle(values) {
  * - 奇数序号为多选题（2 张正确图），偶数序号为单选题（1 张正确图）
  */
 export function makeRound(unit) {
-  const limit = unit.drawCount || (unit.book ? unit.words.length : 8)
-  const count = Math.min(limit, unit.words.length)
+  const count = questionCount(unit)
   return shuffle(unit.words)
     .slice(0, count)
     .map((entry, index) => {
       const multi = index % 2 === 1
       const answers = shuffle(entry.images).slice(0, multi ? 2 : 1)
-      const distractors = unit.words.filter(
-        other =>
-          other.word !== entry.word &&
-          (!entry.distractors || entry.distractors.includes(other.word))
-      )
-      const wrong = shuffle(distractors).slice(0, 4 - answers.length)
-      const options = [
-        ...answers.map(image => ({ image, zh: entry.zh, correct: true })),
-        ...wrong.map(other => ({
-          image: shuffle(other.images)[0],
-          zh: other.zh,
-          correct: false
-        }))
-      ]
+      const options = answers.map(image => ({ image, zh: entry.zh, correct: true }))
+      const used = new Set(entry.images)
+      const words = new Set([entry.word])
+      function fill(pool) {
+        for (const other of shuffle(pool)) {
+          if (options.length === 4) break
+          if (words.has(other.word)) continue
+          const image = shuffle(other.images).find(img => !used.has(img))
+          if (!image) continue
+          options.push({ image, zh: other.zh, correct: false })
+          used.add(image)
+          words.add(other.word)
+        }
+      }
+      fill(unit.words.filter(w => !entry.distractors || entry.distractors.includes(w.word)))
+      if (options.length < 4) fill(WORD_POOL)
       return {
+        entry,
         word: entry.word,
         zh: entry.zh,
         multi,

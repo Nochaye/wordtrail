@@ -1,11 +1,13 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { ArrowLeft } from 'lucide-vue-next'
 import { BOOK_SERIES, ALL_TOPICS, POINTS_PER_QUESTION } from './data/index.js'
 import { makeRound } from './utils/quiz.js'
-import { grantQuizReward, rewardStore } from './utils/storage.js'
+import { grantQuizReward } from './utils/storage.js'
 import { formatUnitShortLabel } from './utils/leaderboard.js'
-import { authState, pushCloudSync, recordWrongWords } from './utils/cloudApi.js'
+import { pushToast } from './utils/toast.js'
+import { authState, beginRound, finishRound, lastSettlement, recordWrongWords, pendingCount } from './utils/cloudApi.js'
+import { sessionVersion } from './utils/session.js'
 import { playBubble, playTap } from './utils/sound.js'
 import AppHeader from './components/AppHeader.vue'
 import BookShelf from './components/BookShelf.vue'
@@ -18,7 +20,7 @@ import CollectionView from './components/CollectionView.vue'
 import LeaderboardView from './components/LeaderboardView.vue'
 import WrongBookView from './components/WrongBookView.vue'
 import CloudHubView from './components/CloudHubView.vue'
-import DevTools from './components/DevTools.vue'
+const DevTools = import.meta.env.DEV ? defineAsyncComponent(() => import('./components/DevTools.vue')) : null
 import TopToast from './components/TopToast.vue'
 
 /** 页面状态：'setup' | 'quiz' | 'result' | 'gacha' | 'collection' | 'leaderboard' | 'wrongbook' | 'cloudhub' */
@@ -54,15 +56,41 @@ const difficulty = ref('basic')
 /** 当前一轮的题目列表与结算数据 */
 const questions = ref([])
 const lastResult = ref(null)
+const practice = ref(null)
+const playing = computed(() => practice.value || selectedUnit.value)
+let roundId
+let startToken = 0
+
+watch(screen, next => {
+  startToken++
+  if (!['quiz', 'result'].includes(next)) practice.value = null
+}, { flush: 'sync' })
+
+watch(lastSettlement, receipt => {
+  if (receipt && lastResult.value?.roundId === receipt.roundId) {
+    Object.assign(lastResult.value, receipt, { notice: '' })
+  }
+})
 
 const currentBook = computed(() => currentBooks.value[bookIndex.value] || currentBooks.value[0])
 
+// Discard work associated with the previous player, including a temporary wrong-word quiz.
+watch(sessionVersion, () => {
+  practice.value = null
+  questions.value = []
+  lastResult.value = null
+  if (!currentBook.value.units.includes(selectedUnit.value) && !selectedUnit.value.isFullBook) {
+    selectedUnit.value = activeTopic.value || currentBook.value.units[0]
+  }
+  if (screen.value !== 'cloudhub') screen.value = 'setup'
+})
+
 const contextLabel = computed(() =>
-  [selectedUnit.value.book, selectedUnit.value.name].filter(Boolean).join(' · ')
+  [playing.value.book, playing.value.name].filter(Boolean).join(' · ')
 )
 
 const unitShortLabel = computed(() =>
-  formatUnitShortLabel(selectedUnit.value, contextLabel.value)
+  formatUnitShortLabel(playing.value, contextLabel.value)
 )
 
 function openLeaderboard(tab = 'local') {
@@ -100,6 +128,7 @@ function openTopic(topic) {
 }
 
 function backToBooks() {
+  startToken++
   activeTopic.value = null
   bookConfirmed.value = false
   selectedUnit.value = currentBook.value.units[0]
@@ -107,6 +136,7 @@ function backToBooks() {
 }
 
 function goHomeReset() {
+  startToken++
   if (activeTopic.value || !selectedUnit.value?.book) {
     selectedUnit.value = currentBook.value.units[0]
   }
@@ -115,55 +145,61 @@ function goHomeReset() {
   screen.value = 'setup'
 }
 
-function startQuiz() {
-  questions.value = makeRound(selectedUnit.value)
+async function startQuiz() {
+  const token = ++startToken
+  const version = sessionVersion.value
+  const unit = playing.value
+  const level = difficulty.value
+  const next = makeRound(unit)
+  let id
+  if (authState.user) {
+    try {
+      id = await beginRound(unit, level, next)
+    } catch (err) {
+      if (version !== sessionVersion.value || token !== startToken) return
+      pushToast('本局为本地练习，不计云端奖励。' + err.message, 'info')
+    }
+  }
+  if (version !== sessionVersion.value || token !== startToken || unit !== playing.value || level !== difficulty.value) return
+  roundId = id
+  questions.value = next
   lastResult.value = null
   screen.value = 'quiz'
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function startWrongQuiz(virtualUnit) {
-  selectedUnit.value = virtualUnit
-  questions.value = makeRound(virtualUnit)
-  lastResult.value = null
-  screen.value = 'quiz'
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  practice.value = virtualUnit
+  startQuiz()
 }
 
 function handleFinish(result) {
-  const reward = grantQuizReward(result.score, result.maxScore)
-  if (Array.isArray(result.missedWords) && result.missedWords.length > 0) {
-    const unitWords = selectedUnit.value?.words || []
-    const missedEntries = result.missedWords.map(
-      w => unitWords.find(entry => entry.word === w) || w
-    )
-    recordWrongWords(
-      missedEntries,
-      selectedUnit.value?.book || '',
-      selectedUnit.value?.name || ''
-    )
-  }
-  lastResult.value = { ...result, ...reward }
+  if (screen.value !== 'quiz') return
+  const version = sessionVersion.value
+  const reward = authState.user
+    ? { notice: roundId ? '待同步' : '本地练习', yellowEarned: 0, rainbowEarned: 0 }
+    : grantQuizReward(result.score, result.maxScore)
+  lastResult.value = { ...result, ...reward, roundId }
   screen.value = 'result'
   window.scrollTo({ top: 0, behavior: 'smooth' })
+  const id = roundId
+  const tasks = []
+  if (id) tasks.push(finishRound(id, result.answers))
+  if (sessionVersion.value === version && result.missedEntries?.length) {
+    tasks.push(recordWrongWords(result.missedEntries))
+  }
+  Promise.all(tasks).catch(error => {
+    if (version !== sessionVersion.value) return
+    if (id && lastResult.value?.roundId === id && lastResult.value.notice && !pendingCount.value) {
+      lastResult.value.notice = '结算失败'
+    }
+    pushToast(pendingCount.value ? '练习已记录，等待同步' : error.message, 'warn')
+  })
 }
 
-/** 登录状态下，当星星或塔罗图鉴变化时自动静默同步云端 */
-let syncTimer = null
-watch(
-  rewardStore,
-  () => {
-    if (!authState.user || authState.mode === 'offline') return
-    if (syncTimer) clearTimeout(syncTimer)
-    syncTimer = setTimeout(() => {
-      pushCloudSync().catch(() => {})
-    }, 450)
-  },
-  { deep: true }
-)
-
-/** 开发者快捷操作：跳过当前答题直接满分结算 */
 function skipQuizPerfect() {
+  if (!import.meta.env.DEV) return
+  roundId = undefined
   if (screen.value !== 'quiz' || !questions.value.length) return
   const maxScore = questions.value.length * POINTS_PER_QUESTION
   handleFinish({
@@ -366,7 +402,7 @@ function skipQuizPerfect() {
     </main>
 
     <!-- 右下角开发者测试面板 -->
-    <DevTools
+    <DevTools v-if="DevTools"
       :in-quiz="screen === 'quiz'"
       @skip-quiz-perfect="skipQuizPerfect"
     />

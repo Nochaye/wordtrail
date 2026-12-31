@@ -1,88 +1,69 @@
 package com.wordtrail.security;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.codec.digest.HmacAlgorithms;
-import org.apache.commons.codec.digest.HmacUtils;
-import org.apache.commons.lang3.StringUtils;
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Component;
 
+import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.time.Instant;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Optional;
 
 @Component
 public class JwtTokenUtil {
-
-    private final ObjectMapper objectMapper;
-    private final String secret;
+    private static final String ISSUER = "wordtrail";
+    private final JwtEncoder encoder;
+    private final NimbusJwtDecoder decoder;
     private final long expireSeconds;
 
-    public JwtTokenUtil(
-            ObjectMapper objectMapper,
-            @Value("${wordtrail.jwt.secret:WordTrail-Kids-English-Adventure-Secret-Key-2026}") String secret,
-            @Value("${wordtrail.jwt.expire-seconds:604800}") long expireSeconds) {
-        this.objectMapper = objectMapper;
-        this.secret = secret;
+    public JwtTokenUtil(@Value("${wordtrail.jwt.secret}") String secret,
+                        @Value("${wordtrail.jwt.expire-seconds}") long expireSeconds, Environment env) {
+        byte[] key = secret.getBytes(StandardCharsets.UTF_8);
+        if (env.acceptsProfiles(Profiles.of("demo"))) {
+            if (env.acceptsProfiles(Profiles.of("mysql", "prod")) ||
+                    !env.getProperty("spring.datasource.url", "").startsWith("jdbc:h2:mem:")) {
+                throw new IllegalStateException("demo 仅支持独立的内存 H2，不能与 prod 或 mysql 同时启用");
+            }
+            // Demo sessions must never be valid on a real server.
+            key = new byte[32];
+            new SecureRandom().nextBytes(key);
+        } else if (secret.isBlank() || key.length < 32) {
+            throw new IllegalStateException("请设置至少 32 字节的随机 WORDTRAIL_JWT_SECRET");
+        }
+        if (expireSeconds <= 0) throw new IllegalStateException("JWT 有效期必须为正数");
         this.expireSeconds = expireSeconds;
-    }
-
-    public String generateToken(Long userId, String username, String role) {
-        try {
-            Map<String, Object> header = Map.of("alg", "HS256", "typ", "JWT");
-            long now = Instant.now().getEpochSecond();
-            Map<String, Object> payload = new LinkedHashMap<>();
-            payload.put("uid", userId);
-            payload.put("sub", username);
-            payload.put("role", StringUtils.defaultIfBlank(role, "STUDENT"));
-            payload.put("iat", now);
-            payload.put("exp", now + expireSeconds);
-
-            String encodedHeader = Base64.encodeBase64URLSafeString(objectMapper.writeValueAsBytes(header));
-            String encodedPayload = Base64.encodeBase64URLSafeString(objectMapper.writeValueAsBytes(payload));
-            String signingInput = encodedHeader + "." + encodedPayload;
-            String signature = sign(signingInput);
-            return signingInput + "." + signature;
-        } catch (Exception e) {
-            throw new IllegalStateException("Failed to sign JWT token", e);
-        }
-    }
-
-    public Optional<Map<String, Object>> parseAndVerify(String token) {
-        if (StringUtils.isBlank(token)) {
-            return Optional.empty();
-        }
-        String[] parts = token.trim().split("\\.");
-        if (parts.length != 3) {
-            return Optional.empty();
-        }
-        try {
-            String signingInput = parts[0] + "." + parts[1];
-            String expectedSig = sign(signingInput);
-            if (!MessageDigest.isEqual(
-                    expectedSig.getBytes(StandardCharsets.UTF_8),
-                    parts[2].getBytes(StandardCharsets.UTF_8))) {
-                return Optional.empty();
+        var signingKey = new SecretKeySpec(key, "HmacSHA256");
+        encoder = new NimbusJwtEncoder(new ImmutableSecret<>(signingKey));
+        decoder = NimbusJwtDecoder.withSecretKey(signingKey).macAlgorithm(MacAlgorithm.HS256).build();
+        decoder.setJwtValidator(jwt -> {
+            Instant now = Instant.now();
+            Object uid = jwt.getClaim("uid");
+            if (ISSUER.equals(jwt.getClaimAsString("iss")) && jwt.getSubject() != null
+                    && (uid instanceof Long || uid instanceof Integer) && ((Number) uid).longValue() > 0
+                    && jwt.getExpiresAt() != null && jwt.getExpiresAt().isAfter(now)
+                    && (jwt.getNotBefore() == null || !jwt.getNotBefore().isAfter(now))) {
+                return OAuth2TokenValidatorResult.success();
             }
-            byte[] payloadBytes = Base64.decodeBase64(parts[1]);
-            Map<String, Object> claims = objectMapper.readValue(payloadBytes, new TypeReference<>() {});
-            Number exp = (Number) claims.get("exp");
-            if (exp != null && Instant.now().getEpochSecond() > exp.longValue()) {
-                return Optional.empty();
-            }
-            return Optional.of(claims);
-        } catch (Exception e) {
-            return Optional.empty();
-        }
+            return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"));
+        });
     }
 
-    private String sign(String content) {
-        byte[] hmac = new HmacUtils(HmacAlgorithms.HMAC_SHA_256, secret).hmac(content);
-        return Base64.encodeBase64URLSafeString(hmac);
+    public JwtDecoder decoder() {
+        return decoder;
+    }
+
+    public String generateToken(long userId, String username, String role) {
+        Instant now = Instant.now();
+        var claims = JwtClaimsSet.builder().issuer(ISSUER).subject(username)
+                .issuedAt(now).expiresAt(now.plusSeconds(expireSeconds))
+                .claim("uid", userId).claim("role", role).build();
+        return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
+                .getTokenValue();
     }
 }

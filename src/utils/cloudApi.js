@@ -1,46 +1,16 @@
-import { computed, reactive, watch } from 'vue'
-import { BOOK_SERIES, ALL_TOPICS } from '../data/index.js'
+import { computed, reactive, ref, watch } from 'vue'
+import { WORD_POOL, senseId } from '../data/index.js'
+import { CATALOG_VERSION } from '../data/catalogVersion.js'
+import { TAROT_CARDS } from '../data/tarot.js'
 import { rewardStore } from './storage.js'
+import {
+  apiFetch, authState, activateSession, logoutCloud, persistAuth, validSession,
+  scopedStore, sessionVersion, checkSession
+} from './session.js'
+export {
+  authState, buildApiUrl, getActiveServerDisplay, logoutCloud, serverConfig, setServerOrigin
+} from './session.js'
 
-const AUTH_KEY = 'wordtrail_auth_v1'
-const SERVER_ORIGIN_KEY = 'wordtrail_server_origin_v1'
-const WRONG_WORDS_KEY = 'wordtrail_wrong_words_v1'
-const WRONG_SEEDED_KEY = 'wordtrail_wrong_words_seeded_v1'
-const REMOTE_API_ORIGIN = import.meta.env?.VITE_API_ORIGIN || 'http://127.0.0.1:8088'
-
-function loadCustomServerOrigin() {
-  try {
-    return (localStorage.getItem(SERVER_ORIGIN_KEY) || '').trim().replace(/\/+$/, '')
-  } catch {
-    return ''
-  }
-}
-
-export const serverConfig = reactive({
-  customOrigin: loadCustomServerOrigin()
-})
-
-export function setServerOrigin(origin) {
-  const clean = String(origin || '').trim().replace(/\/+$/, '')
-  serverConfig.customOrigin = clean
-  try {
-    if (clean) localStorage.setItem(SERVER_ORIGIN_KEY, clean)
-    else localStorage.removeItem(SERVER_ORIGIN_KEY)
-  } catch {
-    // 忽略异常
-  }
-  return clean
-}
-
-export function getActiveServerDisplay() {
-  if (serverConfig.customOrigin) return serverConfig.customOrigin
-  const isNative =
-    typeof window !== 'undefined' &&
-    (window.Capacitor?.isNativePlatform?.() || window.location.protocol === 'file:')
-  return isNative ? REMOTE_API_ORIGIN : '当前站点同源 (/api)'
-}
-
-/** 检测当前客户端平台标识：WEB | ANDROID | MINIPROGRAM */
 export function detectCurrentPlatform() {
   if (typeof window !== 'undefined') {
     if (window.__wxjs_environment === 'miniprogram') return 'MINIPROGRAM'
@@ -49,627 +19,311 @@ export function detectCurrentPlatform() {
   return 'WEB'
 }
 
-export function buildApiUrl(path) {
-  if (serverConfig.customOrigin) {
-    return `${serverConfig.customOrigin}${path}`
-  }
-  const isNative =
-    typeof window !== 'undefined' &&
-    (window.Capacitor?.isNativePlatform?.() || window.location.protocol === 'file:')
-  const base = isNative ? REMOTE_API_ORIGIN : ''
-  return `${base}${path}`
-}
-
-function unwrapPayload(json) {
-  if (json && typeof json === 'object' && 'data' in json && json.data !== undefined && json.data !== null) {
-    return json.data
-  }
-  return json
-}
-
-async function apiFetch(path, options = {}, timeoutMs = 5500) {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), timeoutMs)
-  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) }
-  if (authState.token && !String(authState.token).startsWith('offline-')) {
-    headers.Authorization = `Bearer ${authState.token}`
-  }
-  try {
-    const res = await fetch(buildApiUrl(path), {
-      ...options,
-      headers,
-      signal: controller.signal
-    })
-    const json = await res.json().catch(() => ({}))
-    if (!res.ok) {
-      const err = new Error(json.error || json.message || `请求失败 (${res.status})`)
-      err.status = res.status
-      throw err
-    }
-    authState.backendOnline = true
-    return unwrapPayload(json)
-  } finally {
-    clearTimeout(timer)
-  }
-}
-
-/** 构建全量词典索引（优先取人教新起点一、二年级启蒙词库） */
-const WORD_META_MAP = new Map()
-const GRADE12_POOL = []
-
-;(function initWordIndex() {
-  const slSeries = BOOK_SERIES[0]
-  if (slSeries?.books) {
-    slSeries.books.forEach((bookObj, bookIdx) => {
-      const bookLabel = bookObj.title.startsWith('新起点') ? bookObj.title : `新起点${bookObj.title}`
-      for (const unitObj of bookObj.units || []) {
-        for (const w of unitObj.words || []) {
-          const meta = {
-            word: w.word,
-            zh: w.zh,
-            images: Array.isArray(w.images) && w.images.length ? [...w.images] : ['art/om-1f4d6.svg'],
-            book: bookLabel,
-            unit: unitObj.name
-          }
-          if (!WORD_META_MAP.has(w.word)) WORD_META_MAP.set(w.word, meta)
-          if (bookIdx < 4 && !GRADE12_POOL.some(item => item.word === w.word)) {
-            GRADE12_POOL.push(meta)
-          }
-        }
-      }
-    })
-  }
-  for (const series of BOOK_SERIES.slice(1)) {
-    for (const bookObj of series.books || []) {
-      const bookLabel = `人教PEP ${bookObj.title}`
-      for (const unitObj of bookObj.units || []) {
-        for (const w of unitObj.words || []) {
-          if (!WORD_META_MAP.has(w.word)) {
-            WORD_META_MAP.set(w.word, {
-              word: w.word,
-              zh: w.zh,
-              images: Array.isArray(w.images) && w.images.length ? [...w.images] : ['art/om-1f4d6.svg'],
-              book: bookLabel,
-              unit: unitObj.name
-            })
-          }
-        }
-      }
-    }
-  }
-  for (const topic of ALL_TOPICS || []) {
-    for (const w of topic.words || []) {
-      if (!WORD_META_MAP.has(w.word)) {
-        WORD_META_MAP.set(w.word, {
-          word: w.word,
-          zh: w.zh,
-          images: Array.isArray(w.images) && w.images.length ? [...w.images] : ['art/om-1f4d6.svg'],
-          book: '启蒙专项词库',
-          unit: topic.name
-        })
-      }
-    }
-  }
-})()
-export function lookupWordMeta(word) {
-  return WORD_META_MAP.get(String(word || '').trim()) || null
-}
-
-export function getGrade12DistractorPool() {
-  return GRADE12_POOL
-}
-
-function loadSavedAuth() {
-  try {
-    const raw = localStorage.getItem(AUTH_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (parsed && parsed.user) {
-        return {
-          token: parsed.token || '',
-          user: parsed.user,
-          mode: String(parsed.token || '').startsWith('offline-') ? 'offline' : 'cloud',
-          lastSyncAt: parsed.lastSyncAt || 0,
-          backendOnline: false
-        }
-      }
-    }
-  } catch {
-    // 忽略异常
-  }
-  return { token: '', user: null, mode: 'offline', lastSyncAt: 0, backendOnline: false }
-}
-
-/** 当前用户登录会话与云同步状态 */
-export const authState = reactive(loadSavedAuth())
-
-function persistAuth() {
-  try {
-    if (authState.user) {
-      localStorage.setItem(
-        AUTH_KEY,
-        JSON.stringify({
-          token: authState.token,
-          user: authState.user,
-          lastSyncAt: authState.lastSyncAt
-        })
-      )
-    } else {
-      localStorage.removeItem(AUTH_KEY)
-    }
-  } catch {
-    // 忽略异常
-  }
-}
-
-/** 登录或注册 Spring Boot 云端账号（自动持久化会话；后端未连上时自动降级本地登录） */
-export async function loginCloud({ username, password, nickname, gradeLabel }) {
+export async function loginCloud({ username, password, nickname, gradeLabel, mode = 'login' }) {
   const cleanUser = String(username || '').trim()
-  if (!cleanUser) {
-    throw new Error('请输入登录账号')
-  }
-  const cleanPwd = String(password || '').trim()
-  if (!cleanPwd) {
-    throw new Error('请输入登录密码')
-  }
-  const platform = detectCurrentPlatform()
-  const fallbackNickname = String(nickname || '').trim() || cleanUser
-  const fallbackGrade = String(gradeLabel || '').trim() || '一年级（2）班'
-
-  try {
-    const payload = await apiFetch('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({
-        username: cleanUser,
-        password: cleanPwd,
-        nickname: fallbackNickname,
-        gradeLabel: fallbackGrade,
-        platform
-      })
+  if (!cleanUser || !password?.trim()) throw new Error('请输入账号和密码')
+  // Switching accounts cancels in-flight requests, including a previous sign-in attempt.
+  logoutCloud()
+  const version = sessionVersion.value
+  const path = mode === 'register' ? '/api/auth/register' : '/api/auth/login'
+  const payload = await apiFetch(path, {
+    method: 'POST',
+    body: JSON.stringify({
+      username: cleanUser, password, nickname: nickname?.trim() || cleanUser,
+      gradeLabel, platform: detectCurrentPlatform()
     })
-    const token = payload?.token || payload?.accessToken || `jwt-${Date.now()}`
-    const user = payload?.user || {
-      username: payload?.username || cleanUser,
-      nickname: payload?.nickname || fallbackNickname,
-      role: payload?.role || 'STUDENT',
-      gradeLabel: payload?.gradeLabel || fallbackGrade
-    }
-    authState.token = token
-    authState.user = user
-    authState.mode = 'cloud'
-    authState.backendOnline = true
-    persistAuth()
-    pullCloudSync().catch(() => {})
-    pullCloudWrongWords().catch(() => {})
-    return { token, user, offline: false }
-  } catch (err) {
-    if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
-      throw err
-    }
-    const token = `offline-local-${cleanUser}`
-    const user = {
-      username: cleanUser,
-      nickname: fallbackNickname,
-      role: cleanUser === 'teacher' ? 'TEACHER' : 'STUDENT',
-      gradeLabel: fallbackGrade
-    }
-    authState.token = token
-    authState.user = user
-    authState.mode = 'offline'
-    authState.backendOnline = false
-    persistAuth()
-    return { token, user, offline: true }
+  }, 5500, { anonymous: true })
+  checkSession(version)
+  if (!validSession(payload)) throw new Error('登录响应无效，请检查服务器地址')
+  activateSession(payload)
+  resumeSync()
+  return { user: payload.user, token: payload.token, offline: false }
+}
+
+export function lookupWordMeta(word, zh, book, unit) {
+  const matches = WORD_POOL.filter(w => w.word.toLowerCase() === word.toLowerCase() && (!zh || w.zh === zh))
+  return matches.find(w => w.book === book && w.unit === unit) || matches[0]
+}
+
+function normalize(raw) {
+  const word = raw.word.trim()
+  const book = raw.book || raw.bookName
+  const unit = raw.unit || raw.unitName
+  const meta = lookupWordMeta(word, raw.zh, book, unit)
+  const zh = raw.zh || meta?.zh || word
+  return {
+    word, zh, wordSenseId: senseId(word, zh),
+    book: book || meta?.book || '本地练习', unit: unit || meta?.unit || '单词闯关',
+    images: meta?.images || raw.images || ['art/g1/om-1f4d6.svg', 'art/g1/tw-1f4d6.svg'],
+    mastered: Boolean(raw.mastered), wrongCount: Number(raw.wrongCount) || 1,
+    updatedAt: Date.parse(raw.lastWrongAt) || Number(raw.updatedAt) || 0
   }
 }
 
-export function logoutCloud() {
-  authState.token = ''
-  authState.user = null
-  authState.mode = 'offline'
-  persistAuth()
-}
-/** 从云端拉取星星与塔罗图鉴进度（GET /api/sync/state） */
-export async function pullCloudSync() {
-  const payload = await apiFetch('/api/sync/state', { method: 'GET' })
-  const state = payload?.state || payload || {}
-  if (state.yellowStars !== undefined) {
-    rewardStore.yellowStars = Math.max(rewardStore.yellowStars, Number(state.yellowStars) || 0)
-  }
-  if (state.rainbowStars !== undefined) {
-    rewardStore.rainbowStars = Math.max(rewardStore.rainbowStars, Number(state.rainbowStars) || 0)
-  }
-  if (state.collection && typeof state.collection === 'object') {
-    const merged = { ...rewardStore.collection }
-    for (const [cardId, cnt] of Object.entries(state.collection)) {
-      const n = Number(cnt) || 0
-      if (n > 0) merged[cardId] = Math.max(merged[cardId] || 0, n)
+const confirmed = scopedStore('wrong-words', saved => ({
+  items: (saved?.items || []).map(normalize), revision: saved?.revision ?? -1
+}))
+const queue = scopedStore('operations', saved => ({ items: saved?.items || [] }))
+export const pendingCount = computed(() => queue.items.length)
+export const syncError = ref('')
+export const lastSettlement = ref(null)
+let flushing
+watch(sessionVersion, () => {
+  flushing = null
+  syncError.value = ''
+  lastSettlement.value = null
+}, { flush: 'sync' })
+
+// Derive the optimistic view from the last acknowledged list. A pull never deletes queued work.
+function preview(items, op) {
+  if (op.kind === 'master') {
+    const row = items.find(w => w.wordSenseId === op.body.wordSenseId)
+    if (row && row.wrongCount === op.body.expectedCount) row.mastered = true
+  } else if (op.kind === 'batch') {
+    for (const raw of op.body.words) {
+      const row = items.find(w => w.wordSenseId === raw.wordSenseId)
+      const next = normalize({ ...raw, updatedAt: op.time })
+      if (row) Object.assign(row, next, { wrongCount: row.wrongCount + 1 })
+      else items.push(next)
     }
-    rewardStore.collection = merged
   }
-  authState.lastSyncAt = Date.now()
-  persistAuth()
+}
+export const wrongWordsStore = reactive({
+  items: computed(() => {
+    const items = confirmed.items.map(w => ({ ...w }))
+    for (const op of queue.items) preview(items, op)
+    return items.sort((a, b) => Number(a.mastered) - Number(b.mastered) || b.wrongCount - a.wrongCount)
+  })
+})
+export const unmasteredWrongWords = computed(() => wrongWordsStore.items.filter(w => !w.mastered))
+
+export function restoreWrongWordSeeds() {
+  if (authState.user) return
+  confirmed.items = ['pencil', 'ruler', 'book', 'dog', 'apple'].map((word, i) =>
+    normalize({ word, wrongCount: [3, 2, 2, 2, 1][i], updatedAt: Date.now() }))
+}
+
+function acceptWords(data) {
+  if (!Array.isArray(data.items) || !Number.isSafeInteger(data.revision)) throw Error('错词响应无效')
+  if (data.revision < confirmed.revision) return
+  confirmed.items = data.items.map(normalize)
+  confirmed.revision = data.revision
+}
+
+function acceptState(state) {
+  if (!Number.isSafeInteger(state?.revision) || !Number.isSafeInteger(state.yellowStars) ||
+      !Number.isSafeInteger(state.rainbowStars) || !state.collection || Array.isArray(state.collection) ||
+      typeof state.collection !== 'object') throw Error('进度响应无效')
+  if (state.revision < rewardStore.revision) return
+  Object.assign(rewardStore, {
+    yellowStars: state.yellowStars, rainbowStars: state.rainbowStars,
+    collection: state.collection, revision: state.revision
+  })
+}
+
+export async function pullCloudSync() {
+  const version = sessionVersion.value
+  const state = await apiFetch('/api/sync/state', { method: 'GET' })
+  checkSession(version)
+  acceptState(state)
   return state
 }
 
-/** 推送当前星星与塔罗图鉴到云端（POST /api/sync/state） */
-export async function pushCloudSync(customPlatform) {
-  const platform = customPlatform || detectCurrentPlatform()
-  const body = {
-    yellowStars: rewardStore.yellowStars,
-    rainbowStars: rewardStore.rainbowStars,
-    collection: { ...rewardStore.collection },
-    platform
-  }
-  const payload = await apiFetch('/api/sync/state', {
-    method: 'POST',
-    body: JSON.stringify(body)
-  })
-  authState.lastSyncAt = Date.now()
-  persistAuth()
-  return payload
-}
-
-/** 构建默认 5 个一、二年级经典启蒙错词种子（均取自 BOOK_SERIES[0] 真实词条插画） */
-export function buildDefaultWrongWordSeeds() {
-  const seedConfigs = [
-    { word: 'pencil', wrongCount: 3 },
-    { word: 'ruler', wrongCount: 2 },
-    { word: 'book', wrongCount: 2 },
-    { word: 'dog', wrongCount: 2 },
-    { word: 'apple', wrongCount: 1 }
-  ]
-  const now = Date.now()
-  return seedConfigs
-    .map((cfg, idx) => {
-      const meta = lookupWordMeta(cfg.word)
-      if (!meta) return null
-      return {
-        word: meta.word,
-        zh: meta.zh,
-        images: [...meta.images],
-        book: meta.book,
-        unit: meta.unit,
-        wrongCount: cfg.wrongCount,
-        mastered: false,
-        updatedAt: now - idx * 3600 * 1000
-      }
-    })
-    .filter(Boolean)
-}
-
-function normalizeWrongWordItem(raw) {
-  if (!raw || !raw.word) return null
-  const cleanWord = String(raw.word).trim()
-  const meta = lookupWordMeta(cleanWord)
-  const imgs =
-    Array.isArray(raw.images) && raw.images.length
-      ? raw.images
-      : meta?.images || (raw.image ? [raw.image] : ['art/om-1f4d6.svg'])
-  return {
-    word: cleanWord,
-    zh: raw.zh || meta?.zh || cleanWord,
-    images: imgs,
-    book: raw.book || raw.bookName || meta?.book || '新起点一年级上册',
-    unit: raw.unit || raw.unitName || meta?.unit || 'Unit 1 School',
-    wrongCount: Math.max(1, Number(raw.wrongCount ?? raw.count) || 1),
-    mastered: Boolean(raw.mastered),
-    updatedAt: Number(raw.updatedAt) || Date.now()
-  }
-}
-
-function loadInitialWrongWords() {
-  try {
-    const raw = localStorage.getItem(WRONG_WORDS_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      const arr = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.items) ? parsed.items : null
-      if (arr) return arr.map(normalizeWrongWordItem).filter(Boolean)
-    }
-    if (!localStorage.getItem(WRONG_SEEDED_KEY)) {
-      const seeds = buildDefaultWrongWordSeeds()
-      localStorage.setItem(WRONG_SEEDED_KEY, '1')
-      localStorage.setItem(WRONG_WORDS_KEY, JSON.stringify(seeds))
-      return seeds
-    }
-  } catch {
-    // 忽略异常
-  }
-  return buildDefaultWrongWordSeeds()
-}
-/** 全局响应式智能错词本仓库（自动持久化 + 云端同步） */
-export const wrongWordsStore = reactive({
-  items: loadInitialWrongWords()
-})
-
-export const unmasteredWrongWords = computed(() =>
-  wrongWordsStore.items.filter(item => !item.mastered)
-)
-
-watch(
-  () => wrongWordsStore.items,
-  val => {
-    try {
-      localStorage.setItem(WRONG_WORDS_KEY, JSON.stringify(val))
-    } catch {
-      // 忽略异常
-    }
-  },
-  { deep: true }
-)
-
-/** 从云端同步错词列表（GET /api/wrong-words） */
 export async function pullCloudWrongWords() {
-  const payload = await apiFetch('/api/wrong-words', { method: 'GET' })
-  const list = Array.isArray(payload)
-    ? payload
-    : payload?.items || payload?.wrongWords || payload?.entries || []
-  if (Array.isArray(list) && list.length > 0) {
-    const map = new Map(wrongWordsStore.items.map(i => [i.word, { ...i }]))
-    for (const raw of list) {
-      const norm = normalizeWrongWordItem(raw)
-      if (!norm) continue
-      const existing = map.get(norm.word)
-      if (existing) {
-        map.set(norm.word, {
-          ...existing,
-          wrongCount: Math.max(existing.wrongCount, norm.wrongCount),
-          mastered: Boolean(norm.mastered && existing.mastered)
-        })
-      } else {
-        map.set(norm.word, norm)
-      }
-    }
-    wrongWordsStore.items = [...map.values()].sort((a, b) => b.wrongCount - a.wrongCount)
-  }
+  const version = sessionVersion.value
+  const data = await apiFetch('/api/wrong-words', { method: 'GET' })
+  checkSession(version)
+  acceptWords(data)
   return wrongWordsStore.items
 }
 
-/** 答题结算自动收录错词并同步后端（POST /api/wrong-words/batch） */
-export async function recordWrongWords(wordEntries, fallbackBook = '', fallbackUnit = '') {
-  if (!Array.isArray(wordEntries) || !wordEntries.length) return []
-  const platform = detectCurrentPlatform()
-  const batchPayload = []
-  const nextList = [...wrongWordsStore.items]
+function enqueue(kind, payload) {
+  const time = Date.now()
+  const operationId = globalThis.crypto?.randomUUID?.() || time.toString(36) + '-' + Math.random().toString(36).slice(2)
+  const op = { time, kind, body: { ...payload, operationId, platform: detectCurrentPlatform() } }
+  if (!authState.user) preview(confirmed.items, op)
+  else queue.items.push(op)
+  return operationId
+}
 
-  for (const entry of wordEntries) {
-    const wordStr = typeof entry === 'string' ? entry : entry?.word
-    if (!wordStr) continue
-    const meta = lookupWordMeta(wordStr)
-    const book =
-      (typeof entry === 'object' && entry?.book) ||
-      (fallbackBook ? (fallbackBook.startsWith('新起点') || fallbackBook.includes('PEP') ? fallbackBook : `新起点${fallbackBook}`) : '') ||
-      meta?.book ||
-      '新起点一年级上册'
-    const unit = (typeof entry === 'object' && entry?.unit) || fallbackUnit || meta?.unit || 'Unit 1 School'
-    const zh = (typeof entry === 'object' && entry?.zh) || meta?.zh || wordStr
-    const images =
-      (typeof entry === 'object' && Array.isArray(entry?.images) && entry.images.length ? entry.images : null) ||
-      meta?.images ||
-      ['art/om-1f4d6.svg']
-
-    const existing = nextList.find(i => i.word === wordStr)
-    if (existing) {
-      existing.wrongCount = (Number(existing.wrongCount) || 1) + 1
-      existing.mastered = false
-      existing.updatedAt = Date.now()
-    } else {
-      nextList.unshift({
-        word: wordStr,
-        zh,
-        images: [...images],
-        book,
-        unit,
-        wrongCount: 1,
-        mastered: false,
-        updatedAt: Date.now()
-      })
+async function drain(version) {
+  const receipts = new Map()
+  let rejected
+  while (queue.items.length) {
+    checkSession(version)
+    const { kind, body } = queue.items[0]
+    const balance = kind === 'state'
+    const url = balance ? '/api/sync/state' : '/api/wrong-words/' + kind
+    try {
+      const data = await apiFetch(url, { method: 'POST', body: JSON.stringify(body) })
+      checkSession(version)
+      if (balance) {
+        if (!data.receipt) throw Error('结算响应无效')
+        acceptState(data.state)
+        receipts.set(body.operationId, data.receipt)
+        if (body.type === 'finish') lastSettlement.value = data.receipt
+      } else {
+        if (kind === 'master' ? !data.success : data.updated !== body.words.length) throw Error('错词未确认')
+        acceptWords(data)
+      }
+    } catch (error) {
+      checkSession(version)
+      if (![400, 404, 409].includes(error.status)) throw error
+      // A definitive rejection must not block later writes or silently replace a newer error.
+      rejected = error
     }
-    batchPayload.push({
-      word: wordStr,
-      zh,
-      book,
-      unit,
-      bookName: book,
-      unitName: unit,
-      image: images[0],
-      wrongCount: 1,
-      platform
+    queue.items.shift()
+  }
+  if (rejected) {
+    await Promise.all([pullCloudSync(), pullCloudWrongWords()])
+    throw rejected
+  }
+  return receipts
+}
+
+export async function flushOperations() {
+  if (!authState.user) throw Error('请先登录云端账号')
+  const version = sessionVersion.value
+  if (!flushing) {
+    flushing = drain(version).then(receipts => {
+      checkSession(version)
+      syncError.value = ''
+      return receipts
+    }).catch(error => {
+      if (version === sessionVersion.value) syncError.value = error.message
+      throw error
+    }).finally(() => {
+      if (version === sessionVersion.value) flushing = null
     })
   }
+  const result = await flushing
+  checkSession(version)
+  if (queue.items.length) {
+    const more = await flushOperations()
+    for (const [id, receipt] of more) result.set(id, receipt)
+  }
+  return result
+}
 
-  wrongWordsStore.items = nextList.sort((a, b) => Number(a.mastered) - Number(b.mastered) || b.wrongCount - a.wrongCount)
+export async function syncAll() {
+  const version = sessionVersion.value
+  try {
+    await flushOperations()
+    checkSession(version)
+    await Promise.all([pullCloudSync(), pullCloudWrongWords()])
+    checkSession(version)
+    if (pendingCount.value) throw Error('仍有操作待同步')
+    authState.lastSyncAt = Date.now()
+    persistAuth()
+    syncError.value = ''
+  } catch (err) {
+    if (version === sessionVersion.value) syncError.value = err.message
+    throw err
+  }
+}
 
-  apiFetch('/api/wrong-words/batch', {
+function resumeSync() {
+  if (authState.user) syncAll().catch(() => { /* syncError is displayed in the cloud hub */ })
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener?.('online', resumeSync)
+  resumeSync()
+}
+
+export function recordWrongWords(entries, book, unit) {
+  if (!entries?.length) return
+  const words = entries.map(raw => {
+    const w = normalize({ bookName: book, unitName: unit, ...(typeof raw === 'string' ? { word: raw } : raw) })
+    return { word: w.word, zh: w.zh, wordSenseId: w.wordSenseId, bookName: w.book, unitName: w.unit }
+  })
+  enqueue('batch', { words })
+  if (authState.user) return flushOperations()
+}
+
+export function masterWrongWord(item) {
+  if (typeof item === 'string') {
+    const matches = wrongWordsStore.items.filter(w => w.word === item)
+    if (matches.length !== 1) throw Error('请指定要掌握的词义')
+    item = matches[0]
+  }
+  enqueue('master', { wordSenseId: item.wordSenseId, expectedCount: item.wrongCount })
+  if (authState.user) return flushOperations()
+}
+
+export async function beginRound(unit, difficulty, questions) {
+  const data = await apiFetch('/api/sync/round', {
     method: 'POST',
-    body: JSON.stringify({ platform, words: batchPayload, items: batchPayload })
-  }).catch(() => {})
-
-  return batchPayload
-}
-/** 标记错词为已掌握（POST /api/wrong-words/master） */
-export async function masterWrongWord(word) {
-  const cleanWord = String(word || '').trim()
-  if (!cleanWord) return
-  wrongWordsStore.items = wrongWordsStore.items.map(item =>
-    item.word === cleanWord ? { ...item, mastered: true, updatedAt: Date.now() } : item
-  )
-  apiFetch('/api/wrong-words/master', {
-    method: 'POST',
-    body: JSON.stringify({ word: cleanWord, mastered: true, platform: detectCurrentPlatform() })
-  }).catch(() => {})
+    body: JSON.stringify({
+      unitId: unit.unitId, difficulty, version: CATALOG_VERSION, platform: detectCurrentPlatform(),
+      questions: questions.map(q => ({
+        wordSenseId: q.entry.wordSenseId, options: q.options.map(o => o.image)
+      }))
+    })
+  })
+  if (!data.roundId) throw Error('未能创建云端练习')
+  return data.roundId
 }
 
-/** 一键恢复一、二年级经典启蒙错词（方便课堂演示再次体验特训） */
-export function restoreWrongWordSeeds() {
-  const seeds = buildDefaultWrongWordSeeds()
-  wrongWordsStore.items = seeds
-  return seeds
+export function finishRound(roundId, answers) {
+  enqueue('state', { type: 'finish', roundId, answers })
+  return flushOperations()
 }
 
-/** 离线兜底：Spring Boot 服务监控与低段学情总览数据 */
+export async function drawCloudCard(pool) {
+  const pending = queue.items.find(op => op.body.type === 'draw')
+  const id = pending?.body.operationId || enqueue('state', { type: 'draw', pool })
+  const receipt = (await flushOperations()).get(id)
+  const card = TAROT_CARDS.find(c => c.id === receipt?.cardId)
+  if (!card) throw Error('抽卡结果尚未确认，请同步图鉴')
+  return { card, isNew: receipt.isNew }
+}
+
 export function buildOfflineOverviewFallback() {
-  const topWords = wrongWordsStore.items.slice(0, 5).map(item => ({
-    word: item.word,
-    zh: item.zh,
-    book: `${item.book} · ${item.unit}`,
-    wrongCount: item.wrongCount * 6 + 4
-  }))
-  return {
-    isOfflineFallback: true,
-    serverStatus: 'OFFLINE_FALLBACK',
-    springBootVersion: 'Spring Boot 3.3 · Java 17',
-    datasourcePool: 'HikariCP 高性能连接池 (离线演练快照)',
-    securityMode: 'Spring Security + JWT 无状态鉴权',
-    aopAuditEnabled: true,
-    quartzJobStatus: 'Quartz 每日低段学情汇总 Cron 运行就绪',
-    summary: {
-      totalUsers: 48,
-      totalQuizRecords: 326,
-      grade12Coverage: '100% 覆盖新起点一、二年级 24 单元',
-      syncedDevices: 3
-    },
-    platformStats: [
-      { platform: 'WEB', label: 'Web 网页大屏端', count: 158, percent: 48 },
-      { platform: 'ANDROID', label: 'Android 平板/手机 APK', count: 104, percent: 32 },
-      { platform: 'MINIPROGRAM', label: '微信小程序轻量端', count: 64, percent: 20 }
-    ],
-    topWrongWords: topWords.length
-      ? topWords
-      : [
-          { word: 'pencil', zh: '铅笔', book: '新起点一年级上册 · Unit 1', wrongCount: 22 },
-          { word: 'ruler', zh: '尺子', book: '新起点一年级上册 · Unit 1', wrongCount: 18 },
-          { word: 'book', zh: '书', book: '新起点一年级上册 · Unit 1', wrongCount: 16 },
-          { word: 'dog', zh: '狗', book: '新起点一年级上册 · Unit 3', wrongCount: 14 },
-          { word: 'apple', zh: '苹果', book: '新起点一年级上册 · Unit 5', wrongCount: 11 }
-        ],
-    auditLogs: [
-      { id: 1, module: '三端云同步', action: 'POST /api/sync/state', operator: authState.user?.username || 'xiaoman', platform: detectCurrentPlatform(), costMs: 12, status: 'SUCCESS', createdAt: '刚刚' },
-      { id: 2, module: '错词巩固本', action: 'POST /api/wrong-words/batch', operator: 'xiaoman', platform: 'WEB', costMs: 9, status: 'SUCCESS', createdAt: '3 分钟前' },
-      { id: 3, module: '跨端排行榜', action: 'POST /api/leaderboard', operator: 'lele_pad', platform: 'ANDROID', costMs: 15, status: 'SUCCESS', createdAt: '8 分钟前' },
-      { id: 4, module: '小程序鉴权', action: 'POST /api/auth/login', operator: 'tuanzi_wx', platform: 'MINIPROGRAM', costMs: 18, status: 'SUCCESS', createdAt: '15 分钟前' },
-      { id: 5, module: 'Quartz学情', action: 'DailyGrade12ReportJob', operator: 'SYSTEM_QUARTZ', platform: 'SERVER', costMs: 34, status: 'SUCCESS', createdAt: '今日 08:00' }
-    ]
-  }
+  return { isOfflineFallback: true, topWrongWords: wrongWordsStore.items.slice(0, 5), summary: {} }
 }
 
-/** 拉取 Spring Boot 教研与服务总览看板（GET /api/stats/overview），离线自动降级 */
 export async function fetchBackendOverview() {
-  const fallback = buildOfflineOverviewFallback()
+  const version = sessionVersion.value
   try {
-    const raw = await apiFetch('/api/stats/overview', { method: 'GET' }, 4500)
-    const psRaw = raw?.platformStats || raw?.platforms
-    let platformStats = fallback.platformStats
-    if (Array.isArray(psRaw) && psRaw.length) {
-      const total = psRaw.reduce((s, i) => s + (Number(i.count ?? i.value) || 0), 0) || 1
-      platformStats = psRaw.map(i => {
-        const key = String(i.platform || i.name || 'WEB').toUpperCase()
-        const cnt = Number(i.count ?? i.value) || 0
-        const labelMap = { WEB: 'Web 网页大屏端', ANDROID: 'Android 平板/手机 APK', MINIPROGRAM: '微信小程序轻量端' }
-        return {
-          platform: key,
-          label: i.label || labelMap[key] || key,
-          count: cnt,
-          percent: i.percent !== undefined ? Number(i.percent) : Math.round((cnt / total) * 100)
-        }
-      })
-    } else if (psRaw && typeof psRaw === 'object') {
-      const w = Number(psRaw.WEB ?? psRaw.web) || 0
-      const a = Number(psRaw.ANDROID ?? psRaw.android) || 0
-      const m = Number(psRaw.MINIPROGRAM ?? psRaw.miniprogram ?? psRaw.miniProgram) || 0
-      const total = w + a + m || 1
-      platformStats = [
-        { platform: 'WEB', label: 'Web 网页大屏端', count: w, percent: Math.round((w / total) * 100) },
-        { platform: 'ANDROID', label: 'Android 平板/手机 APK', count: a, percent: Math.round((a / total) * 100) },
-        { platform: 'MINIPROGRAM', label: '微信小程序轻量端', count: m, percent: Math.round((m / total) * 100) }
-      ]
-    }
-    const rawTop = raw?.topWrongWords || raw?.wrongWordsTop || []
-    const topWrongWords = Array.isArray(rawTop) && rawTop.length
-      ? rawTop.map(w => {
-          const meta = lookupWordMeta(w.word)
-          const rawBook = w.book || w.bookName || ''
-          const rawUnit = w.unit || w.unitName || ''
-          return {
-            word: w.word,
-            zh: w.zh || meta?.zh || '',
-            book: rawBook ? (rawUnit ? `${rawBook} · ${rawUnit}` : rawBook) : `${meta?.book || '新起点一年级'} · ${meta?.unit || ''}`,
-            wrongCount: Number(w.wrongCount ?? w.count) || 1
-          }
-        })
-      : fallback.topWrongWords
-    const rawLogs = raw?.auditLogs || raw?.operLogs || raw?.recentLogs || []
-    const auditLogs = Array.isArray(rawLogs) && rawLogs.length
-      ? rawLogs.slice(0, 8).map((l, idx) => {
-          let timeStr = l.createdAt || l.operTime || '刚刚'
-          if (typeof timeStr === 'string' && timeStr.includes('T')) {
-            const d = new Date(timeStr)
-            if (!Number.isNaN(d.getTime())) {
-              timeStr = d.toLocaleTimeString('zh-CN', { hour12: false })
-            }
-          }
-          return {
-            id: l.id || idx + 1,
-            module: l.module || l.title || 'Spring AOP 审计',
-            action: l.action || l.method || l.uri || 'API 调用',
-            operator: l.operator || l.username || 'xiaoman',
-            platform: l.platform || (l.ip ? `HTTP · ${l.ip}` : 'WEB'),
-            costMs: Number(l.costMs ?? l.durationMs ?? l.elapsedMs) || 6,
-            status: l.status || (l.success === false ? 'FAIL' : 'SUCCESS'),
-            createdAt: timeStr
-          }
-        })
-      : fallback.auditLogs
-
+    const data = await apiFetch('/api/stats/overview', { method: 'GET' }, 4500, { anonymous: true })
+    checkSession(version)
+    if (!Array.isArray(data.topWrongWords)) throw Error('统计响应无效')
     return {
-      ...fallback,
-      ...raw,
-      isOfflineFallback: false,
-      serverStatus: 'ONLINE',
-      summary: {
-        totalUsers: Number(raw?.summary?.totalUsers ?? raw?.totalUsers) || fallback.summary.totalUsers,
-        totalQuizRecords: Number(raw?.summary?.totalQuizRecords ?? raw?.totalRankEntries ?? raw?.totalRecords) || fallback.summary.totalQuizRecords,
-        grade12Coverage: raw?.earlyGradeCoverage || raw?.summary?.grade12Coverage || fallback.summary.grade12Coverage,
-        syncedDevices: Number(raw?.summary?.syncedDevices) || 3
-      },
-      platformStats,
-      topWrongWords,
-      auditLogs
+      ...data, isOfflineFallback: false,
+      summary: { ...data.summary, totalQuizRecords: data.summary?.totalQuizRecords ?? data.totalRankEntries },
+      topWrongWords: data.topWrongWords.map(w => ({ ...w, book: w.book || w.bookName || '' }))
     }
   } catch {
-    authState.backendOnline = false
-    return fallback
+    if (version === sessionVersion.value) authState.backendOnline = false
+    return buildOfflineOverviewFallback()
   }
 }
 
-/** 导出成绩单 CSV（优先请求后端 /api/stats/export，若离线则本地生成 UTF-8 CSV 兜底） */
-export async function exportStatsCsv(localFallbackEntries = []) {
-  try {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 4500)
-    const headers = {}
-    if (authState.token && !String(authState.token).startsWith('offline-')) {
-      headers.Authorization = `Bearer ${authState.token}`
-    }
-    const res = await fetch(buildApiUrl('/api/stats/export'), { method: 'GET', headers, signal: controller.signal })
-    clearTimeout(timer)
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const blob = await res.blob()
-    triggerBlobDownload(blob, `wordtrail-report-${new Date().toISOString().slice(0, 10)}.csv`)
-    authState.backendOnline = true
-    return { fromBackend: true }
-  } catch {
-    const header = '\uFEFF学生姓名,关卡单元,难度,得分,满分,终端平台,记录时间\n'
-    const rows = (localFallbackEntries.length ? localFallbackEntries : [
-      { name: '小满', unitLabel: '一上 U1', difficulty: 'basic', score: 100, maxScore: 100, platform: 'WEB', createdAt: Date.now() },
-      { name: '乐乐', unitLabel: '二上 U2', difficulty: 'challenge', score: 90, maxScore: 100, platform: 'ANDROID', createdAt: Date.now() },
-      { name: '团子', unitLabel: '一上 U3', difficulty: 'basic', score: 80, maxScore: 80, platform: 'MINIPROGRAM', createdAt: Date.now() }
-    ])
-      .map(e => `"${e.name}","${e.unitLabel}","${e.difficulty}",${e.score},${e.maxScore},"${e.platform || 'WEB'}","${new Date(e.createdAt || Date.now()).toLocaleString()}"`)
-      .join('\n')
-    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' })
-    triggerBlobDownload(blob, `wordtrail-offline-report-${new Date().toISOString().slice(0, 10)}.csv`)
-    return { fromBackend: false }
-  }
+export const canExportCloud = computed(() => ['TEACHER', 'ADMIN'].includes(authState.user?.role))
+
+function csvText(value) {
+  let s = String(value ?? '').replaceAll('"', '""')
+  if (/^[\p{Z}\p{C}]*[=+@＝＋－＠\-\t\r\n]/u.test(s)) s = "'" + s
+  return '"' + s + '"'
+}
+
+export function localCsv(entries) {
+  const header = '\uFEFF学生姓名,关卡单元,难度,得分,满分,终端平台,记录时间\r\n'
+  return header + entries.filter(e => !e.id?.startsWith('demo-local-')).map(e =>
+    [e.name, e.unitLabel, e.difficulty, e.score, e.maxScore, e.platform || 'WEB',
+      e.createdAt ? new Date(e.createdAt).toISOString() : ''].map(csvText).join(',') + '\r\n'
+  ).join('')
+}
+
+export async function exportStatsCsv(localEntries = []) {
+  const version = sessionVersion.value
+  const fromBackend = canExportCloud.value
+  const blob = fromBackend ? await apiFetch('/api/stats/export', {}, 4500, { csv: true })
+    : new Blob([localCsv(localEntries)], { type: 'text/csv;charset=utf-8;' })
+  checkSession(version)
+  if (!blob.type.startsWith('text/csv')) throw Error('云端导出格式无效')
+  triggerBlobDownload(blob, 'wordtrail-' + (fromBackend ? 'cloud-top100-' : 'local-') + new Date().toISOString().slice(0, 10) + '.csv')
+  return { fromBackend }
 }
 
 function triggerBlobDownload(blob, filename) {

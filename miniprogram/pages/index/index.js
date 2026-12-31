@@ -6,62 +6,97 @@ const OFFLINE_WRONG_SEEDS = [
   { word: 'book', zh: '书', book: '新起点一年级上册 · Unit 1', wrongCount: 2 },
   { word: 'dog', zh: '狗', book: '新起点一年级上册 · Unit 3', wrongCount: 2 },
   { word: 'apple', zh: '苹果', book: '新起点一年级上册 · Unit 5', wrongCount: 1 }
-]
-
-const OFFLINE_RANK = [
-  { id: 'wx-1', name: '小满', unitLabel: '一上 U1', score: 100, maxScore: 100, platform: 'WEB' },
-  { id: 'wx-2', name: '乐乐', unitLabel: '二上 U2', score: 90, maxScore: 100, platform: 'ANDROID' },
-  { id: 'wx-3', name: '团子', unitLabel: '一上 U3', score: 80, maxScore: 80, platform: 'MINIPROGRAM' }
-]
+].map(item => ({ ...item, wordSenseId: item.word + '|' + item.zh }))
 
 Page({
   data: {
-    nickname: '小满同学',
+    nickname: '访客',
+    signedIn: false,
+    showLogin: false,
+    busy: false,
     syncMode: '待连接云端',
     yellowStars: 12,
     rainbowStars: 3,
     wrongWords: OFFLINE_WRONG_SEEDS,
-    leaderboard: OFFLINE_RANK
+    leaderboard: []
   },
 
   onLoad() {
-    this.handleRefresh()
+    this.online = state => {
+      if (state.isConnected && api.currentUser()) this.handleRefresh()
+    }
+    wx.onNetworkStatusChange?.(this.online)
+    if (api.currentUser()) this.loadAccount()
+    else this.handleRefresh()
+  },
+
+  onUnload() {
+    wx.offNetworkStatusChange?.(this.online)
   },
 
   handleQuickLogin() {
-    wx.showLoading({ title: 'JWT 登录同步中' })
-    api
-      .loginMiniProgram('xiaoman', '123456')
-      .then(res => {
-        const user = res.user || {}
-        this.setData({
-          nickname: user.nickname || '小满同学',
-          syncMode: 'Spring Boot 云端在线'
-        })
-        return api.fetchSyncState()
+    if (api.currentUser()) {
+      api.logout()
+      this.showGuest()
+    } else {
+      this.setData({ showLogin: !this.data.showLogin })
+    }
+  },
+
+  showGuest() {
+    this.setData({
+      nickname: '访客', signedIn: false, syncMode: '本地练习',
+      yellowStars: 12, rainbowStars: 3, wrongWords: OFFLINE_WRONG_SEEDS
+    })
+  },
+
+  async submitLogin(e) {
+    const { username, password } = e.detail.value
+    if (!username.trim() || !password.trim()) {
+      wx.showToast({ title: '请输入账号和密码', icon: 'none' })
+      return
+    }
+    this.setData({ busy: true })
+    try {
+      await api.loginMiniProgram(username.trim(), password)
+      this.setData({ showLogin: false })
+      await this.loadAccount()
+    } catch (err) {
+      this.showGuest()
+      wx.showToast({ title: err.message || '登录失败', icon: 'none' })
+    } finally {
+      this.setData({ busy: false })
+    }
+  },
+
+  async loadAccount() {
+    const user = api.currentUser()
+    if (!user) return this.showGuest()
+    this.setData({
+      signedIn: true, nickname: user.nickname || user.username, wrongWords: [],
+      yellowStars: 0, rainbowStars: 0, syncMode: '同步中'
+    })
+    try {
+      const state = await api.fetchSyncState()
+      this.setData({
+        yellowStars: Number(state.yellowStars) || 0, rainbowStars: Number(state.rainbowStars) || 0,
+        syncMode: 'Spring Boot 云端在线'
       })
-      .then(state => {
-        const s = (state && state.state) || state || {}
-        this.setData({
-          yellowStars: Number(s.yellowStars) || this.data.yellowStars,
-          rainbowStars: Number(s.rainbowStars) || this.data.rainbowStars
-        })
-        this.handleRefresh()
-        wx.showToast({ title: '三端同步成功', icon: 'success' })
-      })
-      .catch(() => {
-        this.setData({ syncMode: '离线缓存兜底模式' })
-        wx.showToast({ title: '已切换本地兜底', icon: 'none' })
-      })
-      .finally(() => wx.hideLoading())
+      this.handleRefresh()
+    } catch {
+      if (!api.currentUser()) this.showGuest()
+      else this.setData({ syncMode: '同步失败' })
+    }
   },
 
   handleRefresh() {
-    api
-      .fetchWrongWords()
+    const refresh = this.refresh = (this.refresh || 0) + 1
+    if (api.currentUser()) api.retryMastery()
+      .then(() => refresh === this.refresh ? api.fetchWrongWords() : null)
       .then(res => {
+        if (!res || refresh !== this.refresh) return
         const list = Array.isArray(res) ? res : res.items || res.wrongWords || []
-        if (list.length) {
+        if (Array.isArray(list)) {
           const normalized = list
             .filter(i => !i.mastered)
             .map(i => ({
@@ -74,25 +109,40 @@ Page({
           })
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!api.currentUser()) this.showGuest()
+        else if (refresh === this.refresh) this.setData({ syncMode: '错词同步失败，请刷新' })
+      })
 
     api
       .fetchLeaderboard()
       .then(res => {
         const entries = Array.isArray(res) ? res : res.entries || []
-        if (entries.length) {
+        if (refresh === this.refresh && Array.isArray(entries)) {
           this.setData({ leaderboard: entries.slice(0, 10) })
         }
       })
       .catch(() => {})
   },
 
-  handleMasterWord(e) {
-    const word = e.currentTarget.dataset.word
-    if (!word) return
-    const remain = this.data.wrongWords.filter(item => item.word !== word)
-    this.setData({ wrongWords: remain })
-    api.masterWrongWord(word).catch(() => {})
-    wx.showToast({ title: `已掌握 ${word}`, icon: 'success' })
+  async handleMasterWord(e) {
+    const { sense, word } = e.currentTarget.dataset
+    const item = this.data.wrongWords.find(i => sense ? i.wordSenseId === sense : i.word === word)
+    if (!item) return
+    if (api.currentUser()) {
+      if (!item.wordSenseId) return
+      this.refresh = (this.refresh || 0) + 1
+      try {
+        await api.masterWrongWord(item)
+        this.handleRefresh()
+      } catch (error) {
+        if (!api.currentUser()) this.showGuest()
+        else this.setData({ syncMode: error.status === 409 ? '该词已更新，请刷新' : '同步未确认，请联网刷新' })
+        return
+      }
+    } else {
+      this.setData({ wrongWords: this.data.wrongWords.filter(i => i !== item) })
+    }
+    wx.showToast({ title: '已掌握 ' + word, icon: 'success' })
   }
 })

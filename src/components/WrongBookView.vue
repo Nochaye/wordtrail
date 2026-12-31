@@ -11,12 +11,12 @@ import {
   Volume2
 } from 'lucide-vue-next'
 import {
+  authState,
   wrongWordsStore,
   unmasteredWrongWords,
   masterWrongWord,
-  pullCloudWrongWords,
   restoreWrongWordSeeds,
-  getGrade12DistractorPool
+  syncAll, pendingCount, syncError
 } from '../utils/cloudApi.js'
 import { speakWord } from '../utils/quiz.js'
 import { playTap, playConfirm, playCorrect } from '../utils/sound.js'
@@ -48,19 +48,24 @@ function handleListen(word) {
 
 async function handleMaster(item) {
   playCorrect()
-  await masterWrongWord(item.word)
-  pushToast(`太棒啦！「${item.word}（${item.zh}）」已标记为掌握`, 'success')
+  try {
+    await masterWrongWord(item)
+    pushToast(item.word + '（' + item.zh + '）已标记为掌握', 'success')
+  } catch (error) {
+    pushToast(pendingCount.value ? '已记录，等待联网同步' : error.message, 'warn')
+  }
 }
 
 async function handleSyncCloud() {
+  if (!authState.user) return pushToast('请先登录云端账号', 'info')
   if (syncing.value) return
   playTap()
   syncing.value = true
   try {
-    await pullCloudWrongWords()
+    await syncAll()
     pushToast('已与 Spring Boot 云端错词库完成同步', 'success')
-  } catch {
-    pushToast('当前为本地离线错词模式，联网后将自动同步', 'info')
+  } catch (err) {
+    pushToast(err.message, 'warn')
   } finally {
     syncing.value = false
   }
@@ -73,33 +78,16 @@ function handleRestoreSeeds() {
   pushToast('已载入一、二年级经典早教启蒙错词包（5 词）', 'success')
 }
 
-/** 构造错词特训虚拟单元（不足 4 词时自动从一上 Unit 1/2 补齐干扰项，确保 4 图选项完整） */
 function startSpecialTraining() {
   const candidates = unmasteredWrongWords.value.length
     ? unmasteredWrongWords.value
     : wrongWordsStore.items
-  if (!candidates.length) {
-    handleRestoreSeeds()
-    return
-  }
+  if (!candidates.length) return pushToast('暂无错词', 'info')
   playConfirm()
-  const chosen = candidates.slice(0, 8).map(item => ({
-    word: item.word,
-    zh: item.zh,
-    images: Array.isArray(item.images) && item.images.length ? [...item.images] : ['art/om-1f4d6.svg']
-  }))
-  const seen = new Set(chosen.map(w => w.word))
-  if (chosen.length < 4) {
-    for (const pad of getGrade12DistractorPool()) {
-      if (!seen.has(pad.word)) {
-        seen.add(pad.word)
-        chosen.push({ word: pad.word, zh: pad.zh, images: [...pad.images] })
-      }
-      if (chosen.length >= 4) break
-    }
-  }
+  const chosen = candidates.slice(0, 8)
   emit('start-wrong-quiz', {
-    book: '一二年级启蒙错词本',
+    unitId: 'wrong',
+    book: '错词本',
     name: '看图听音特训闯关',
     drawCount: chosen.length,
     words: chosen
@@ -107,7 +95,7 @@ function startSpecialTraining() {
 }
 
 onMounted(() => {
-  pullCloudWrongWords().catch(() => {})
+  if (authState.user) syncAll().catch(err => pushToast(err.message, "warn"))
 })
 </script>
 
@@ -127,7 +115,7 @@ onMounted(() => {
       <div class="flex items-center gap-2">
         <button
           type="button"
-          @click="handleRestoreSeeds"
+          v-if="!authState.user" @click="handleRestoreSeeds"
           class="star-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
           title="载入示范错词"
         >
@@ -138,7 +126,7 @@ onMounted(() => {
         <button
           type="button"
           @click="handleSyncCloud"
-          :disabled="syncing"
+          :disabled="syncing || !authState.user"
           class="star-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
         >
           <RefreshCw class="w-3.5 h-3.5 text-[#10B981]" :class="syncing ? 'animate-spin' : ''" />
@@ -157,7 +145,7 @@ onMounted(() => {
       <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div class="flex flex-wrap items-center gap-3">
           <h1 class="text-2xl sm:text-3xl font-extrabold star-text m-0 leading-none tracking-tight">
-            错词本
+            错词本 <small v-if="pendingCount || syncError">{{ pendingCount ? "待同步" : "同步失败" }}</small>
           </h1>
           <span class="ver-tag">
             <Sparkles class="w-3.5 h-3.5 shrink-0" />
@@ -217,7 +205,7 @@ onMounted(() => {
       </p>
       <button
         type="button"
-        @click="handleRestoreSeeds"
+        v-if="!authState.user" @click="handleRestoreSeeds"
         class="star-btn inline-flex items-center gap-1.5 px-5 py-2.5 text-sm"
       >
         <RotateCcw class="w-4 h-4" />
@@ -229,7 +217,7 @@ onMounted(() => {
     <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       <article
         v-for="item in filteredList"
-        :key="item.word"
+        :key="item.wordSenseId"
         class="star-card p-4 flex flex-col justify-between transition-opacity"
         :class="item.mastered ? 'opacity-85' : ''"
       >

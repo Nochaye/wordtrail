@@ -3,6 +3,9 @@ import { computed, ref } from 'vue'
 import confetti from 'canvas-confetti'
 import { ArrowLeft, Sparkles, Star, BookHeart } from 'lucide-vue-next'
 import { NORMAL_CARDS, RARE_CARDS, TAROT_CARDS } from '../data/tarot.js'
+import { authState, drawCloudCard, pendingCount } from '../utils/cloudApi.js'
+import { pushToast } from '../utils/toast.js'
+import { sessionVersion } from '../utils/session.js'
 import { rewardStore, drawTarotCard } from '../utils/storage.js'
 import { playBling, playPageFlip, playTap } from '../utils/sound.js'
 import TarotCardModal from './TarotCardModal.vue'
@@ -46,10 +49,22 @@ function handleDraw() {
   lastDraw.value = null
   playPageFlip()
 
-  setTimeout(() => {
-    const res = drawTarotCard(pool.value)
+  const version = sessionVersion.value
+  setTimeout(async () => {
+    if (sessionVersion.value !== version) {
+      drawing.value = false
+      return
+    }
+    let res
+    try {
+      res = authState.user ? await drawCloudCard(pool.value) : drawTarotCard(pool.value)
+    } catch (err) {
+      if (version === sessionVersion.value) pushToast(pendingCount.value ? '抽卡待确认，联网后将同步图鉴' : err.message, 'warn')
+    } finally {
+      drawing.value = false
+    }
+    if (version !== sessionVersion.value) return
     lastDraw.value = res
-    drawing.value = false
     if (res) {
       playBling(res.card.rarity === 'rare')
       confetti({

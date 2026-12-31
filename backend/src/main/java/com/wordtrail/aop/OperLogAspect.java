@@ -8,6 +8,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
+import com.wordtrail.security.StudyUser;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -74,10 +75,8 @@ public class OperLogAspect {
     private String resolveUsername(Object[] args) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated()
-                && auth.getPrincipal() instanceof String principal
-                && !"anonymousUser".equals(principal)
-                && StringUtils.isNotBlank(principal)) {
-            return principal;
+                && auth.getPrincipal() instanceof StudyUser user) {
+            return user.username();
         }
         if (args != null) {
             for (Object arg : args) {

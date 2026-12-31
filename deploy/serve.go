@@ -295,7 +295,7 @@ func handleLeaderboard(store *LeaderboardStore) http.HandlerFunc {
 
 func main() {
 	root := flag.String("root", "dist", "static file directory")
-	listen := flag.String("listen", ":8088", "HTTP listen address")
+	listen := flag.String("listen", "127.0.0.1:8090", "Legacy leaderboard only (not the Spring API)")
 	dataFile := flag.String("data", "data/leaderboard.json", "cloud leaderboard JSON file path")
 	flag.Parse()
 

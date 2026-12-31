@@ -136,8 +136,8 @@ export const PEP_BOOKS_DATA = [
         "word": "orange",
         "zh": "橙色",
         "images": [
-          "art/g1/tw-1f34a.svg",
-          "art/g1/om-1f34a.svg"
+          "art/topics/orange-circle.svg",
+          "art/topics/orange-square.svg"
         ]
       }
     ]
@@ -1482,8 +1482,8 @@ export const PEP_BOOKS_DATA = [
         "word": "music class",
         "zh": "音乐课",
         "images": [
-          "art/g3/music-1.svg",
-          "art/g3/music-2.svg"
+          "art/g3/listen-music-1.svg",
+          "art/g3/listen-music-2.svg"
         ]
       },
       {

@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS game_leaderboard (
 
 CREATE TABLE IF NOT EXISTS user_wrong_word (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT,
     username VARCHAR(64) NOT NULL,
     word VARCHAR(64) NOT NULL,
     zh VARCHAR(128) NOT NULL,

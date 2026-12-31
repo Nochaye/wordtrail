@@ -1,39 +1,12 @@
-import { reactive, watch } from 'vue'
+import { scopedStore } from './session.js'
 import { TAROT_CARDS, NORMAL_CARDS, RARE_CARDS } from '../data/tarot.js'
 
-const STORAGE_KEY = 'wordtrail_rewards_v1'
-
-function loadInitial() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      return {
-        yellowStars: Number(parsed.yellowStars) || 0,
-        rainbowStars: Number(parsed.rainbowStars) || 0,
-        collection: parsed.collection && typeof parsed.collection === 'object' ? parsed.collection : {}
-      }
-    }
-  } catch {
-    // 忽略隐私模式或 localStorage 异常
-  }
-  return { yellowStars: 0, rainbowStars: 0, collection: {} }
-}
-
-/** 全局响应式星星与塔罗牌收藏仓库（自动持久化到 localStorage） */
-export const rewardStore = reactive(loadInitial())
-
-watch(
-  rewardStore,
-  val => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(val))
-    } catch {
-      // 忽略写入异常
-    }
-  },
-  { deep: true }
-)
+export const rewardStore = scopedStore('rewards', saved => ({
+  revision: saved?.revision ?? -1,
+  yellowStars: Number(saved?.yellowStars) || 0,
+  rainbowStars: Number(saved?.rainbowStars) || 0,
+  collection: saved?.collection && typeof saved.collection === 'object' ? saved.collection : {}
+}))
 
 /**
  * 闯关完成发放星星奖励：

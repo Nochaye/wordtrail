@@ -1,12 +1,13 @@
 [Unit]
-Description=Word Trail classroom game
+Description=Wordtrail Spring Boot API
 After=network.target
 
 [Service]
 DynamicUser=yes
 StateDirectory=wordtrail
-WorkingDirectory=/opt/wordtrail/current
-ExecStart=/opt/wordtrail/current/wordtrail -root dist -listen :8088 -data /var/lib/wordtrail/leaderboard.json
+WorkingDirectory=/var/lib/wordtrail
+EnvironmentFile=/etc/wordtrail/wordtrail.env
+ExecStart=/usr/bin/java -jar /opt/wordtrail/current/wordtrail-backend-1.0.0.jar --server.address=127.0.0.1 --server.port=8088 --spring.profiles.active=prod
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true

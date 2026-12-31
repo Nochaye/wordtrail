@@ -166,6 +166,7 @@ onUnmounted(() => {
         <span>刷新</span>
       </button>
     </div>
+    <p class="star-muted text-xs text-center">按原始得分排序，同分时最新优先。云榜展示前 100 名。</p>
 
     <!-- 本地榜 / 云端榜 分段切换 -->
     <div class="star-seg grid grid-cols-2 w-full mb-4">
@@ -312,7 +313,7 @@ onUnmounted(() => {
               class="min-w-[50px] sm:min-w-[64px] text-base sm:text-lg font-extrabold tabular-nums"
               style="color: var(--star-emerald-text);"
             >
-              {{ entry.score }}分
+              {{ entry.score }} / {{ entry.maxScore }} 分
             </strong>
           </div>
         </li>

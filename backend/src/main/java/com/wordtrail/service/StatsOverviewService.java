@@ -27,7 +27,7 @@ public class StatsOverviewService {
 
     public Map<String, Object> getOverview() {
         long totalUsers = count("SELECT COUNT(*) FROM sys_user");
-        long totalRankEntries = count("SELECT COUNT(*) FROM game_leaderboard");
+        long totalRankEntries = count("SELECT COUNT(*) FROM game_leaderboard WHERE verified=TRUE");
         long totalWrongWords = count("SELECT COUNT(*) FROM user_wrong_word");
         long totalCustomWords = count("SELECT COUNT(*) FROM edu_custom_word");
 
@@ -37,25 +37,12 @@ public class StatsOverviewService {
         platformStats.put("MINIPROGRAM", 0L);
 
         jdbcTemplate.query(
-                "SELECT UPPER(platform) AS plat, COUNT(*) AS cnt FROM game_leaderboard GROUP BY UPPER(platform)",
+                "SELECT UPPER(platform) AS plat, COUNT(*) AS cnt FROM game_leaderboard WHERE verified=TRUE GROUP BY UPPER(platform)",
                 rs -> {
                     String plat = rs.getString("plat");
                     if (plat != null) {
                         platformStats.put(plat, rs.getLong("cnt"));
                     }
-                });
-
-        List<Map<String, Object>> topWrongWords = jdbcTemplate.query(
-                "SELECT word, zh, book_name, SUM(wrong_count) AS total_wrong " +
-                "FROM user_wrong_word GROUP BY word, zh, book_name " +
-                "ORDER BY total_wrong DESC LIMIT 6",
-                (rs, i) -> {
-                    Map<String, Object> m = new LinkedHashMap<>();
-                    m.put("word", rs.getString("word"));
-                    m.put("zh", rs.getString("zh"));
-                    m.put("bookName", rs.getString("book_name"));
-                    m.put("wrongCount", rs.getInt("total_wrong"));
-                    return m;
                 });
 
         List<Map<String, Object>> recentLogs = jdbcTemplate.query(
@@ -84,12 +71,27 @@ public class StatsOverviewService {
         overview.put("totalCustomWords", totalCustomWords);
         overview.put("platformStats", platformStats);
         overview.put("earlyGradeCoverage", "一年级~二年级新起点早教启蒙(12单元+) & 三四年级PEP全覆盖");
-        overview.put("topWrongWords", topWrongWords);
+        overview.put("topWrongWords", topWrongWords());
         overview.put("recentLogs", recentLogs);
         overview.put("quartzStatus", "WeeklySummaryQuartzJob ACTIVE");
         overview.put("lastMailSummary", mailService.getLastSummaryDigest());
         overview.put("cacheMode", cacheService.isRedisEnabled() ? "REDIS_ZSET" : "CONCURRENT_SKIPLIST_CACHE");
         return overview;
+    }
+
+    public List<Map<String, Object>> topWrongWords() {
+        return jdbcTemplate.query(
+                "SELECT word, zh, book_name, SUM(wrong_count) AS total_wrong " +
+                "FROM user_wrong_word GROUP BY word, zh, book_name " +
+                "ORDER BY total_wrong DESC LIMIT 6",
+                (rs, i) -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("word", rs.getString("word"));
+                    m.put("zh", rs.getString("zh"));
+                    m.put("bookName", rs.getString("book_name"));
+                    m.put("wrongCount", rs.getInt("total_wrong"));
+                    return m;
+                });
     }
 
     private long count(String sql) {

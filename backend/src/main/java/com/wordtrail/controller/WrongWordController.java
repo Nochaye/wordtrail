@@ -2,9 +2,8 @@ package com.wordtrail.controller;
 
 import com.wordtrail.aop.OperLog;
 import com.wordtrail.service.WrongWordService;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import com.wordtrail.security.StudyUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -12,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestController
@@ -26,42 +24,29 @@ public class WrongWordController {
     }
 
     @GetMapping
-    public Map<String, Object> listWrongWords(
-            @RequestParam(value = "username", required = false) String username) {
-        String resolved = resolveUser(username);
-        Map<String, Object> resp = new LinkedHashMap<>();
-        resp.put("username", resolved);
-        resp.put("items", wrongWordService.listWrongWords(resolved));
-        return resp;
+    public Map<String, Object> listWrongWords(@AuthenticationPrincipal StudyUser user,
+                                              @RequestParam Map<String, String> params) {
+        user.checkOwner(params);
+        return wrongWordService.snapshot(user);
     }
 
     @PostMapping("/batch")
     @OperLog(module = "智能错题本", action = "批量记录易错单词")
-    public Map<String, Object> recordBatch(@RequestBody(required = false) Map<String, Object> body) {
-        Map<String, Object> safeBody = body != null ? body : Map.of();
-        String bodyUser = safeBody.get("username") != null ? String.valueOf(safeBody.get("username")) : null;
-        return wrongWordService.recordBatch(resolveUser(bodyUser), safeBody);
+    public Map<String, Object> recordBatch(@AuthenticationPrincipal StudyUser user,
+                                           @RequestParam Map<String, String> params,
+                                           @RequestBody Map<String, Object> body) {
+        user.checkOwner(params);
+        user.checkOwner(body);
+        return wrongWordService.recordBatch(user, body);
     }
 
     @PostMapping("/master")
     @OperLog(module = "智能错题本", action = "标记错词已掌握")
-    public Map<String, Object> markMastered(@RequestBody(required = false) Map<String, Object> body) {
-        Map<String, Object> safeBody = body != null ? body : Map.of();
-        String bodyUser = safeBody.get("username") != null ? String.valueOf(safeBody.get("username")) : null;
-        return wrongWordService.markMastered(resolveUser(bodyUser), safeBody);
-    }
-
-    private String resolveUser(String explicitUser) {
-        if (StringUtils.isNotBlank(explicitUser)) {
-            return explicitUser.trim();
-        }
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.isAuthenticated()
-                && auth.getPrincipal() instanceof String p
-                && !"anonymousUser".equals(p)
-                && StringUtils.isNotBlank(p)) {
-            return p.trim();
-        }
-        return "xiaoman";
+    public Map<String, Object> markMastered(@AuthenticationPrincipal StudyUser user,
+                                            @RequestParam Map<String, String> params,
+                                            @RequestBody Map<String, Object> body) {
+        user.checkOwner(params);
+        user.checkOwner(body);
+        return wrongWordService.markMastered(user, body);
     }
 }

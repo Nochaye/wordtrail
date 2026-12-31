@@ -11,8 +11,13 @@
       <view class="stat-pill">错词 {{wrongWords.length}}</view>
     </view>
 
+    <form wx:if="{{showLogin}}" bindsubmit="submitLogin">
+      <input name="username" placeholder="云端账号" />
+      <input name="password" password placeholder="密码" />
+      <button class="sb-btn btn-primary" form-type="submit" disabled="{{busy}}">登录并同步</button>
+    </form>
     <view class="btn-row">
-      <button class="sb-btn btn-primary" bindtap="handleQuickLogin">一键登录并同步云端</button>
+      <button class="sb-btn btn-primary" bindtap="handleQuickLogin" disabled="{{busy}}">{{signedIn ? "退出登录" : showLogin ? "取消" : "登录并同步云端"}}</button>
       <button class="sb-btn btn-secondary" bindtap="handleRefresh">刷新榜单与错词</button>
     </view>
   </view>
@@ -20,14 +25,14 @@
   <!-- 一、二年级看图听音错词同步 -->
   <view class="sb-card section-card">
     <view class="section-title">一、二年级启蒙错词本（同步自 Spring Boot）</view>
-    <block wx:for="{{wrongWords}}" wx:key="word">
+    <block wx:for="{{wrongWords}}" wx:key="wordSenseId">
       <view class="word-item">
         <view>
           <text class="word-en">{{item.word}}</text>
           <text class="word-zh">{{item.zh}}</text>
           <text class="word-book">{{item.book}} · 答错 {{item.wrongCount}} 次</text>
         </view>
-        <button class="sb-btn btn-mini" data-word="{{item.word}}" bindtap="handleMasterWord">已掌握</button>
+        <button class="sb-btn btn-mini" data-word="{{item.word}}" data-sense="{{item.wordSenseId}}" bindtap="handleMasterWord">已掌握</button>
       </view>
     </block>
   </view>

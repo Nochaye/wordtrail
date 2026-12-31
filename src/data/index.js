@@ -5,15 +5,27 @@ import { PEP_BOOKS_DATA, PEP_COVERS } from './pep.js'
 import { UNITS } from './bank.js'
 import { TOPICS } from './topics.js'
 
+export function senseId(word, zh) {
+  return String(word).trim().toLowerCase() + '|' + String(zh).trim()
+}
+
+function withSenses(unit) {
+  unit.words = unit.words.map(w => ({
+    ...w, wordSenseId: senseId(w.word, w.zh),
+    book: unit.book || '启蒙专项词库', unit: unit.name
+  }))
+  return unit
+}
+
 function buildBooks(unitList, coversByIndex) {
   return [...new Set(unitList.map(unit => unit.book))].map((title, idx) => {
-    const units = unitList.filter(unit => unit.book === title)
+    const units = unitList.filter(unit => unit.book === title).map(withSenses)
     const seen = new Set()
     const allWords = []
     for (const u of units) {
       for (const w of u.words) {
-        if (!seen.has(w.word)) {
-          seen.add(w.word)
+        if (!seen.has(w.wordSenseId)) {
+          seen.add(w.wordSenseId)
           allWords.push(w)
         }
       }
@@ -88,7 +100,24 @@ export const ALL_TOPICS = [
   ...TOPICS,
   ...UNITS.filter(unit => ['餐桌食物', '交通工具'].includes(unit.name)),
   NATURE_TOPIC
-]
+].map(withSenses)
+
+export const QUIZ_UNITS = []
+for (const series of BOOK_SERIES) {
+  series.books.forEach((book, i) => {
+    ;[...book.units, book.fullBookUnit].forEach((unit, j) => {
+      unit.unitId = [series.id, i, unit.isFullBook ? 'full' : j].join('-')
+      QUIZ_UNITS.push(unit)
+    })
+  })
+}
+ALL_TOPICS.forEach((topic, i) => {
+  topic.unitId = 'topic-' + i
+  QUIZ_UNITS.push(topic)
+})
+
+export const WORD_POOL = QUIZ_UNITS.filter(u => !u.isFullBook).flatMap(u => u.words)
+export const questionCount = unit => Math.min(unit.drawCount || (unit.book ? unit.words.length : 8), unit.words.length)
 
 /** 每题分值 */
 export const POINTS_PER_QUESTION = 10
