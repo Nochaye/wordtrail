@@ -75,7 +75,7 @@ public class StudySyncService {
         jdbc.update("INSERT INTO study_round(id,user_id,version,unit_label,full_context,difficulty,platform,questions,max_score)" +
                 " VALUES(?,?,?,?,?,?,?,?,?)", id, user.id(), catalog.data.version(),
                 practice ? "错词特训" : unit.label(), practice ? "错词本 · 看图听音特训闯关" : unit.context(),
-                difficulty, platform(body), ledger.encode(Map.of("questions", questions, "key", key)), key.size() * 10);
+                difficulty, ClientPlatform.required(body), ledger.encode(Map.of("questions", questions, "key", key)), key.size() * 10);
         return Map.of("roundId", id);
     }
 
@@ -86,7 +86,7 @@ public class StudySyncService {
                 : Set.of("operationId", "type", "platform", "roundId", "answers");
         require(body.keySet().equals(fields));
         var receipt = ledger.once(user, type, body, () -> {
-            String platform = platform(body);
+            String platform = ClientPlatform.required(body);
             jdbc.update("INSERT INTO user_study_sync(user_id,tarot_json) SELECT ?, '{}' " +
                     "WHERE NOT EXISTS (SELECT 1 FROM user_study_sync WHERE user_id=?)", user.id(), user.id());
             var result = type.equals("draw") ? draw(user, body) : finish(user, body);
@@ -141,11 +141,5 @@ public class StudySyncService {
         jdbc.update("UPDATE user_study_sync SET yellow_stars=yellow_stars+?, rainbow_stars=rainbow_stars+? WHERE user_id=?",
                 yellow, rainbow, user.id());
         return Map.of("roundId", id, "score", score, "maxScore", max, "yellowEarned", yellow, "rainbowEarned", rainbow);
-    }
-
-    private String platform(Map<String, Object> body) {
-        String platform = text(body, "platform", 16);
-        require(Set.of("WEB", "ANDROID", "MINIPROGRAM").contains(platform));
-        return platform;
     }
 }

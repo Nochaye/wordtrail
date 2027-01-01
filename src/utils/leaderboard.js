@@ -2,19 +2,25 @@ import { toRef } from 'vue'
 import { PRESET_AVATARS, avatarFor } from '../data/avatars.js'
 export { PRESET_AVATARS }
 export { formatUnitShortLabel } from './unitLabel.js'
-import { apiFetch, scopedStore } from './session.js'
+import { detectCurrentPlatform } from './platform.js'
+import { apiFetch, scopedStore, checkSession, sessionVersion } from './session.js'
 
 const MAX_LOCAL_ENTRIES = 200
 
 
-/** 检测当前运行端：ANDROID | WEB */
-export function detectRuntimePlatform() {
-  if (typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.()) {
-    return 'ANDROID'
-  }
-  return 'WEB'
+export { detectCurrentPlatform as detectRuntimePlatform }
+export const RANK_NAME_LIMIT = 16
+
+function rankName(value) {
+  const name = String(value ?? '').trim()
+  if (name.length > RANK_NAME_LIMIT) throw Error('名字最多 ' + RANK_NAME_LIMIT + ' 个字符')
+  return name
 }
 
+function rankTime(value) {
+  const timestamp = typeof value === 'number' ? value : Date.parse(value)
+  return Number.isFinite(new Date(timestamp).getTime()) ? timestamp : null
+}
 
 /** 构造本地默认测试数据 */
 export function buildDemoEntries() {
@@ -72,7 +78,8 @@ export function buildDemoEntries() {
 export function sortRankEntries(list) {
   return [...list].sort((a, b) => {
     if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0)
-    return (b.createdAt || 0) - (a.createdAt || 0)
+    // Equal instants keep the server's id-descending order (or newest insertion locally).
+    return (rankTime(b.createdAt) ?? -Infinity) - (rankTime(a.createdAt) ?? -Infinity) || 0
   })
 }
 
@@ -80,7 +87,9 @@ export function sortRankEntries(list) {
 
 /** 格式化为简洁日期：2026.11.30 */
 export function formatRankDate(ts) {
-  const d = new Date(ts || Date.now())
+  const time = rankTime(ts)
+  if (time === null) return '—'
+  const d = new Date(time)
   const y = d.getFullYear()
   const m = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
@@ -99,14 +108,15 @@ export const playerProfile = scopedStore('profile', saved => ({
 
 /** 保存玩家资料（下次提交自动预填） */
 export function savePlayerProfile(name, avatar) {
-  playerProfile.name = name.trim().slice(0, 12)
+  playerProfile.name = rankName(name)
   if (avatar) playerProfile.avatar = avatar
 }
 
 /** 写入一条本地排行榜记录 */
 export function addLocalEntry({ name, avatar, unitLabel, fullContext, difficulty, score, maxScore }) {
-  const cleanName = String(name || '').trim().slice(0, 12)
+  const cleanName = rankName(name)
   const entry = {
+    platform: detectCurrentPlatform(),
     id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     name: cleanName || '小探险家',
     avatar: avatarFor(avatar).image,
@@ -142,21 +152,32 @@ export function clearLocalEntries() {
 // ==================== 云端排行榜 API ====================
 
 function fromCloud(entry) {
-  return { ...entry, avatar: avatarFor(entry.avatarId || entry.avatar).image, createdAt: Date.parse(entry.createdAt) }
+  if (!entry || typeof entry.id !== 'string' || !Number.isFinite(entry.score)) throw Error('榜单响应无效')
+  return { ...entry, avatar: avatarFor(entry.avatarId || entry.avatar).image, createdAt: rankTime(entry.createdAt) }
+}
+
+function cloudEntries(data) {
+  const rows = Array.isArray(data) ? data : data?.entries
+  if (!Array.isArray(rows)) throw Error('榜单响应无效')
+  return sortRankEntries(rows.map(fromCloud))
 }
 
 export async function fetchCloudLeaderboard() {
   const data = await apiFetch('/api/leaderboard', { method: 'GET' }, 8000, { anonymous: true })
-  return data.entries.map(fromCloud)
+  return cloudEntries(data)
 }
 
 export async function submitCloudEntry({ name, avatar, roundId }) {
   if (!roundId) throw Error('仅登录后开始的云端练习可上榜')
-  const cleanName = String(name || '').trim().slice(0, 12)
+  const cleanName = rankName(name)
+  const version = sessionVersion.value
   const asset = avatarFor(avatar)
   const data = await apiFetch('/api/leaderboard', {
     method: 'POST', body: JSON.stringify({ name: cleanName, avatarId: asset.id, roundId })
   })
-  savePlayerProfile(cleanName, asset.image)
-  return { entry: fromCloud(data.entry), entries: data.entries.map(fromCloud) }
+  checkSession(version)
+  const entry = fromCloud(data.entry)
+  const entries = cloudEntries(data)
+  savePlayerProfile(entry.name, entry.avatar)
+  return { entry, entries }
 }

@@ -34,7 +34,7 @@ public class StudyLedger {
                                     Supplier<Map<String, Object>> apply) {
         String id = text(request, "operationId", 64);
         require(id.matches("[a-z0-9-]{8,64}"));
-        if (request.containsKey("platform")) require(Set.of("WEB", "ANDROID", "MINIPROGRAM").contains(text(request, "platform", 16)));
+        if (request.containsKey("platform")) ClientPlatform.required(request);
         lock(user);
         var previous = jdbc.queryForList("SELECT kind,request_json,receipt_json FROM study_operation " +
                 "WHERE user_id=? AND operation_id=?", user.id(), id);

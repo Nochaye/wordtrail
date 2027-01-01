@@ -11,7 +11,8 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: apiTarget,
-        changeOrigin: true
+        // Preserve the browser's same-origin Host on local dev and preview ports.
+        changeOrigin: !['localhost', '127.0.0.1', '[::1]'].includes(new URL(apiTarget).hostname)
       }
     }
   },

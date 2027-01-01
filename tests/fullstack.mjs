@@ -9,6 +9,7 @@ import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 import { JSDOM } from 'jsdom'
+import { loadMini } from './miniHarness.js'
 
 const jar = resolve('backend/target/wordtrail-backend-1.0.0.jar')
 const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin', 'java') : 'java'
@@ -72,7 +73,9 @@ test('production page, Spring settlement and file database restart', { timeout: 
   globalThis.matchMedia = w.matchMedia
   globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }
   const responses = []
+  let offline = false
   globalThis.fetch = async (url, options) => {
+    if (offline) throw new TypeError('network disconnected')
     const target = new URL(url, origin)
     assert.equal(target.origin, origin)
     const res = await http(target, options)
@@ -126,6 +129,22 @@ test('production page, Spring settlement and file database restart', { timeout: 
   await click('更多')
   await click('云同步')
   await signIn(true)
+  // Exercise the real mini page against the same Spring service, substituting only wx transport.
+  const mini = loadMini(origin)
+  let disconnected = false
+  mini.wx.request = async ({ url, method, header, data, success, fail }) => {
+    try {
+      if (disconnected) throw new Error('offline')
+      const res = await http(url, { method, headers: header, body: JSON.stringify(data) })
+      success({ statusCode: res.status, data: await res.json() })
+    } catch (error) { fail(error) }
+  }
+  await mini.page.onLoad()
+  await mini.page.submitLogin({ detail: { value: { username: '测试甲', password: 'temporary test 42!' } } })
+  assert.equal(mini.page.data.syncMode, '云端已同步')
+  assert.equal(mini.page.data.yellowStars, 0)
+  assert.equal(mini.page.data.wrongWords.length, 0)
+  assert.equal(mini.page.data.leaderboard.length, 0)
   await click('立即同步')
   await click('退出')
   assert.equal(localStorage.getItem('wordtrail_auth_v2'), null)
@@ -137,16 +156,27 @@ test('production page, Spring settlement and file database restart', { timeout: 
   await click('返回')
   await click('选单元')
   await click('开始')
+  await until(() => document.querySelector('h1[lang=en]'), 'round started online')
+  offline = true
   for (let i = 0; i < 5; i++) await answer(i === 0)
+  await until(() => document.body.textContent.includes('待同步'), 'offline finish')
+  assert.equal((await get('sync/state')).yellowStars, 0)
+  assert.equal((await get('wrong-words')).items.length, 0)
+  offline = false
+  w.dispatchEvent(new w.Event('online'))
+  w.dispatchEvent(new w.Event('online'))
   await until(() => button('传云端榜') && responses.some(([p]) => p.endsWith('/batch')), 'settlement')
   assert.equal((await get('sync/state')).yellowStars, 3)
   assert.equal((await get('wrong-words')).items.length, 1)
   await click('传云端榜')
   const form = document.querySelector('form')
-  input(form.querySelector('input'), 'Smoke')
+  assert.equal(form.querySelector('input').maxLength, 16)
+  assert.ok([...form.querySelectorAll('img')].every(img => img.alt && img.alt !== 'undefined'))
+  input(form.querySelector('input'), '0123456789abcdef')
   await click('上传', form)
   await until(() => button('已传云端'), 'ranking')
   assert.equal((await get('leaderboard')).entries[0].score, 40)
+  assert.equal((await get('leaderboard')).entries[0].name, '0123456789abcdef')
   await click('去错词本')
   await click('错词特训')
   await until(() => document.body.textContent.includes('1 / 1'), 'one word only')
@@ -159,7 +189,15 @@ test('production page, Spring settlement and file database restart', { timeout: 
   await click('返回')
   await click('更多')
   await click('抽卡')
-  await click('1 黄星抽卡')
+  await until(() => button('1 黄星抽卡'), 'gacha ready')
+  const draw = button('1 黄星抽卡')
+  draw.click()
+  draw.click()
+  button('返回').click()
+  await delay(600)
+  await click('更多')
+  await click('抽卡')
+  assert.ok(button('1 黄星抽卡'))
   await until(() => responses.filter(([path, , method]) =>
     path.endsWith('/sync/state') && method === 'POST').length === 3, 'draw')
   const state = await get('sync/state')
@@ -167,9 +205,23 @@ test('production page, Spring settlement and file database restart', { timeout: 
   assert.equal(state.rainbowStars, 1)
   assert.equal(Object.keys(state.collection).length, 1)
   assert.ok(responses.every(([, status]) => status === 200))
+  await mini.page.handleRefresh()
+  assert.equal(mini.page.data.yellowStars, 5)
+  assert.equal(mini.page.data.rainbowStars, 1)
+  assert.equal(mini.page.data.leaderboard[0].score, 40)
+  const item = mini.page.data.wrongWords[0]
+  disconnected = true
+  await mini.page.handleMasterWord({ currentTarget: { dataset: { word: item.word, sense: item.wordSenseId } } })
+  assert.equal(mini.page.data.wrongWords.length, 1)
+  disconnected = false
+  mini.wx.network({ isConnected: true })
+  await until(() => mini.page.data.wrongWords.length === 0, 'mini mastery after reconnect')
+  assert.equal((await get('wrong-words')).items[0].mastered, true)
+  mini.page.onUnload()
   await stop()
   await start()
   assert.deepEqual(await get('sync/state'), state)
   assert.equal((await get('wrong-words')).items[0].wrongCount, 1)
+  assert.equal((await get('wrong-words')).items[0].mastered, true)
   assert.equal((await get('leaderboard')).entries[0].score, 40)
 })

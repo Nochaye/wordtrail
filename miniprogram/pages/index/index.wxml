@@ -1,14 +1,14 @@
 <view class="container">
   <!-- 顶部三端同步概览卡 -->
   <view class="sb-card hero">
-    <text class="tag">一二年级早教启蒙 · Web / 安卓 / 小程序三端互通</text>
+    <text class="tag">查看进度 · 标记掌握 · 云端榜单</text>
     <view class="title">单词探险队 · 微信轻量端</view>
     <view class="subtitle">当前账号：{{nickname}}（{{syncMode}}）</view>
 
     <view class="stat-row">
       <view class="stat-pill">黄星 {{yellowStars}}</view>
       <view class="stat-pill">彩星 {{rainbowStars}}</view>
-      <view class="stat-pill">错词 {{wrongWords.length}}</view>
+      <view class="stat-pill">错词 {{wordsReady ? wrongWords.length : "—"}}</view>
     </view>
 
     <form wx:if="{{showLogin}}" bindsubmit="submitLogin">
@@ -18,13 +18,14 @@
     </form>
     <view class="btn-row">
       <button class="sb-btn btn-primary" bindtap="handleQuickLogin" disabled="{{busy}}">{{signedIn ? "退出登录" : showLogin ? "取消" : "登录并同步云端"}}</button>
-      <button class="sb-btn btn-secondary" bindtap="handleRefresh">刷新榜单与错词</button>
+      <button class="sb-btn btn-secondary" bindtap="handleRefresh">刷新数据</button>
     </view>
   </view>
 
   <!-- 一、二年级看图听音错词同步 -->
   <view class="sb-card section-card">
-    <view class="section-title">一、二年级启蒙错词本（同步自 Spring Boot）</view>
+    <view class="section-title">{{signedIn ? "待巩固错词" : "访客示例错词"}}</view>
+    <view wx:if="{{wordsReady ? !wrongWords.length : false}}" class="subtitle">暂无待巩固错词</view>
     <block wx:for="{{wrongWords}}" wx:key="wordSenseId">
       <view class="word-item">
         <view>
@@ -32,7 +33,7 @@
           <text class="word-zh">{{item.zh}}</text>
           <text class="word-book">{{item.book}} · 答错 {{item.wrongCount}} 次</text>
         </view>
-        <button class="sb-btn btn-mini" data-word="{{item.word}}" data-sense="{{item.wordSenseId}}" bindtap="handleMasterWord">已掌握</button>
+        <button class="sb-btn btn-mini" data-word="{{item.word}}" data-sense="{{item.wordSenseId}}" disabled="{{marking}}" bindtap="handleMasterWord">已掌握</button>
       </view>
     </block>
   </view>
@@ -40,14 +41,17 @@
   <!-- 跨端云端排行榜 -->
   <view class="sb-card section-card">
     <view class="section-title">三端共享云端排行榜</view>
-    <block wx:for="{{leaderboard}}" wx:key="id">
-      <view class="rank-item">
-        <view>
-          <text class="word-en">#{{index + 1}} {{item.name}}</text>
-          <text class="word-book">{{item.unitLabel}} · 来源：{{item.platform || 'WEB'}}</text>
+    <view wx:if="{{boardStatus}}" class="subtitle">{{boardStatus}}</view>
+    <block wx:else>
+      <block wx:for="{{leaderboard}}" wx:key="id">
+        <view class="rank-item">
+          <view>
+            <text class="word-en">#{{index + 1}} {{item.name}}</text>
+            <text class="word-book">{{item.unitLabel}} · 来源：{{item.platform || 'WEB'}}</text>
+          </view>
+          <text class="word-zh">{{item.score}}/{{item.maxScore}} 分</text>
         </view>
-        <text class="word-zh">{{item.score}}/{{item.maxScore}} 分</text>
-      </view>
+      </block>
     </block>
   </view>
 </view>

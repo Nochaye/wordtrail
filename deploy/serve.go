@@ -3,10 +3,13 @@
 package main
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"flag"
+	"fmt"
 	"io/fs"
 	"log"
 	"net/http"
@@ -41,12 +44,15 @@ type LeaderboardStore struct {
 	mu       sync.RWMutex
 	filePath string
 	entries  []RankEntry
+	snapshot []byte
 }
 
-func newLeaderboardStore(filePath string) *LeaderboardStore {
+func newLeaderboardStore(filePath string) (*LeaderboardStore, error) {
 	s := &LeaderboardStore{filePath: filePath}
-	s.loadOrSeed()
-	return s
+	if err := s.loadOrSeed(); err != nil {
+		return nil, err
+	}
+	return s, nil
 }
 
 func defaultSeedEntries() []RankEntry {
@@ -101,7 +107,7 @@ func defaultSeedEntries() []RankEntry {
 }
 
 func sortEntries(list []RankEntry) {
-	sort.Slice(list, func(i, j int) bool {
+	sort.SliceStable(list, func(i, j int) bool {
 		if list[i].Score != list[j].Score {
 			return list[i].Score > list[j].Score
 		}
@@ -109,44 +115,105 @@ func sortEntries(list []RankEntry) {
 	})
 }
 
-func (s *LeaderboardStore) loadOrSeed() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
-	raw, err := os.ReadFile(s.filePath)
-	if err == nil && len(raw) > 0 {
-		var loaded []RankEntry
-		if err := json.Unmarshal(raw, &loaded); err == nil {
+func (s *LeaderboardStore) loadOrSeed() error {
+	if s.filePath != "" {
+		info, err := os.Lstat(s.filePath)
+		switch {
+		case errors.Is(err, fs.ErrNotExist):
+			// The exclusive link in saveLocked protects files created while seeding.
+		case err != nil:
+			return err
+		case !info.Mode().IsRegular():
+			return fmt.Errorf("leaderboard is not a regular file: %s", s.filePath)
+		default:
+			raw, err := os.ReadFile(s.filePath)
+			if err != nil {
+				return err
+			}
+			var loaded []RankEntry
+			if !utf8.Valid(raw) || !json.Valid(raw) {
+				return errors.New("invalid leaderboard JSON")
+			}
+			decoder := json.NewDecoder(bytes.NewReader(raw))
+			decoder.DisallowUnknownFields()
+			if err := decoder.Decode(&loaded); err != nil {
+				return err
+			}
+			if loaded == nil || len(loaded) > maxCloudEntries {
+				return errors.New("invalid leaderboard array")
+			}
+			for _, row := range loaded {
+				if row.ID == "" || strings.TrimSpace(row.Name) == "" || row.CreatedAt <= 0 {
+					return errors.New("incomplete leaderboard entry")
+				}
+			}
 			sortEntries(loaded)
-			s.entries = loaded
-			return
+			s.entries, s.snapshot = loaded, raw
+			return nil
 		}
 	}
-
-	s.entries = defaultSeedEntries()
-	sortEntries(s.entries)
-	if err := s.saveLocked(); err != nil {
-		log.Printf("warn: failed to persist initial seed leaderboard: %v", err)
+	seed := defaultSeedEntries()
+	sortEntries(seed)
+	if err := s.saveLocked(seed); err != nil {
+		return err
 	}
+	s.entries = seed
+	return nil
 }
 
-func (s *LeaderboardStore) saveLocked() error {
+// Single writer. Publish the candidate in memory only after the same-directory file commit.
+func (s *LeaderboardStore) saveLocked(candidate []RankEntry) error {
 	if s.filePath == "" {
 		return nil
-	}
+	} // Explicit in-memory mode.
 	dir := filepath.Dir(s.filePath)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	data, err := json.MarshalIndent(s.entries, "", "  ")
+	data, err := json.MarshalIndent(candidate, "", "  ")
 	if err != nil {
 		return err
 	}
-	tmp := s.filePath + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o644); err != nil {
+	tmp, err := os.CreateTemp(dir, ".leaderboard-*")
+	if err != nil {
 		return err
 	}
-	return os.Rename(tmp, s.filePath)
+	defer os.Remove(tmp.Name())
+	if _, err = tmp.Write(data); err == nil {
+		err = tmp.Sync()
+	}
+	closeErr := tmp.Close()
+	if err != nil {
+		return err
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	if s.snapshot == nil {
+		if err := os.Link(tmp.Name(), s.filePath); err != nil {
+			return err
+		}
+	} else {
+		info, err := os.Lstat(s.filePath)
+		if err != nil {
+			return err
+		}
+		if !info.Mode().IsRegular() || info.Mode().Perm()&0o222 == 0 {
+			return fs.ErrPermission
+		}
+		current, err := os.ReadFile(s.filePath)
+		if err != nil {
+			return err
+		}
+		if !bytes.Equal(current, s.snapshot) {
+			return errors.New("leaderboard changed on disk, reload before writing")
+		}
+		if err := os.Rename(tmp.Name(), s.filePath); err != nil {
+			return err
+		}
+	}
+	s.snapshot = data
+	return nil
 }
 
 func (s *LeaderboardStore) List() []RankEntry {
@@ -162,21 +229,26 @@ func (s *LeaderboardStore) Add(e RankEntry) (RankEntry, error) {
 	defer s.mu.Unlock()
 
 	var randBuf [4]byte
-	_, _ = rand.Read(randBuf[:])
+	if _, err := rand.Read(randBuf[:]); err != nil {
+		return e, err
+	}
 	e.ID = hex.EncodeToString(randBuf[:]) + "-" + time.Now().Format("150405")
 	if e.CreatedAt <= 0 {
 		e.CreatedAt = time.Now().UnixMilli()
 	}
 
-	s.entries = append(s.entries, e)
-	sortEntries(s.entries)
-	if len(s.entries) > maxCloudEntries {
-		s.entries = s.entries[:maxCloudEntries]
+	candidate := make([]RankEntry, len(s.entries)+1)
+	candidate[0] = e
+	copy(candidate[1:], s.entries)
+	sortEntries(candidate)
+	if len(candidate) > maxCloudEntries {
+		candidate = candidate[:maxCloudEntries]
 	}
 
-	if err := s.saveLocked(); err != nil {
+	if err := s.saveLocked(candidate); err != nil {
 		return e, err
 	}
+	s.entries = candidate
 	return e, nil
 }
 
@@ -244,7 +316,7 @@ func handleLeaderboard(store *LeaderboardStore) http.HandlerFunc {
 				return
 			}
 
-			name := sanitizeText(req.Name, 12)
+			name := sanitizeText(req.Name, 16)
 			if name == "" {
 				writeJSON(w, http.StatusBadRequest, map[string]string{"error": "请输入姓名"})
 				return
@@ -299,7 +371,10 @@ func main() {
 	dataFile := flag.String("data", "data/leaderboard.json", "cloud leaderboard JSON file path")
 	flag.Parse()
 
-	store := newLeaderboardStore(*dataFile)
+	store, err := newLeaderboardStore(*dataFile)
+	if err != nil {
+		log.Fatalf("Cannot open leaderboard %q. Check or restore the original file: %v", *dataFile, err)
+	}
 	files := os.DirFS(*root)
 	staticHandler := http.FileServer(http.Dir(*root))
 	apiHandler := handleLeaderboard(store)

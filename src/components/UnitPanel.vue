@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { ChevronDown, Play, BookText, Lightbulb, Flame, Shuffle } from 'lucide-vue-next'
-import { POINTS_PER_QUESTION } from '../data/index.js'
+import { POINTS_PER_QUESTION, questionCount as countQuestions } from '../data/index.js'
 import { playBubble, playConfirm, playTap } from '../utils/sound.js'
 
 const props = defineProps({
@@ -23,11 +23,7 @@ watch(
   }
 )
 
-const questionCount = computed(() => {
-  const limit = props.selectedUnit.drawCount || (props.selectedUnit.book ? props.selectedUnit.words.length : 8)
-  return Math.min(limit, props.selectedUnit.words.length)
-})
-
+const questionCount = computed(() => countQuestions(props.selectedUnit))
 const maxScore = computed(() => questionCount.value * POINTS_PER_QUESTION)
 
 const isRandomDraw = computed(

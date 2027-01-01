@@ -1,5 +1,7 @@
 package com.wordtrail.service;
 
+import com.wordtrail.config.QuartzConfig;
+import org.quartz.Scheduler;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -13,15 +15,14 @@ import java.util.Map;
 public class StatsOverviewService {
 
     private final JdbcTemplate jdbcTemplate;
-    private final RedisLeaderboardCacheService cacheService;
     private final WeeklyStudyMailService mailService;
+    private final Scheduler scheduler;
 
     public StatsOverviewService(
             JdbcTemplate jdbcTemplate,
-            RedisLeaderboardCacheService cacheService,
-            WeeklyStudyMailService mailService) {
+            WeeklyStudyMailService mailService, Scheduler scheduler) {
+        this.scheduler = scheduler;
         this.jdbcTemplate = jdbcTemplate;
-        this.cacheService = cacheService;
         this.mailService = mailService;
     }
 
@@ -73,9 +74,9 @@ public class StatsOverviewService {
         overview.put("earlyGradeCoverage", "一年级~二年级新起点早教启蒙(12单元+) & 三四年级PEP全覆盖");
         overview.put("topWrongWords", topWrongWords());
         overview.put("recentLogs", recentLogs);
-        overview.put("quartzStatus", "WeeklySummaryQuartzJob ACTIVE");
+        overview.put("quartzStatus", QuartzConfig.status(scheduler));
         overview.put("lastMailSummary", mailService.getLastSummaryDigest());
-        overview.put("cacheMode", cacheService.isRedisEnabled() ? "REDIS_ZSET" : "CONCURRENT_SKIPLIST_CACHE");
+        overview.put("cacheMode", "DATABASE");
         return overview;
     }
 
@@ -89,7 +90,7 @@ public class StatsOverviewService {
                     m.put("word", rs.getString("word"));
                     m.put("zh", rs.getString("zh"));
                     m.put("bookName", rs.getString("book_name"));
-                    m.put("wrongCount", rs.getInt("total_wrong"));
+                    m.put("wrongCount", rs.getLong("total_wrong"));
                     return m;
                 });
     }

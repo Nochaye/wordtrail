@@ -5,6 +5,7 @@ import { TAROT_CARDS } from '../data/tarot.js'
 import { rewardStore } from '../utils/storage.js'
 import {
   PRESET_AVATARS,
+  RANK_NAME_LIMIT,
   playerProfile,
   addLocalEntry,
   submitCloudEntry
@@ -42,7 +43,12 @@ function pickAvatar(img) {
 }
 
 async function handleSubmit() {
+  if (submitting.value) return
   const cleanName = name.value.trim()
+  if (cleanName.length > RANK_NAME_LIMIT) {
+    errorMsg.value = '名字最多 ' + RANK_NAME_LIMIT + ' 个字符'
+    return
+  }
   if (!cleanName) {
     errorMsg.value = '请先输入你的名字哦'
     playTap()
@@ -61,6 +67,7 @@ async function handleSubmit() {
     maxScore: props.maxScore
   }
 
+  submitting.value = true
   if (!isCloud.value) {
     playConfirm()
     const entry = addLocalEntry(payload)
@@ -69,7 +76,6 @@ async function handleSubmit() {
     return
   }
 
-  submitting.value = true
   try {
     const res = await submitCloudEntry(payload)
     playConfirm()
@@ -134,7 +140,7 @@ async function handleSubmit() {
           <input
             v-model="name"
             type="text"
-            maxlength="16"
+            :maxlength="RANK_NAME_LIMIT"
             placeholder="输入名字"
             class="star-input text-sm"
           />
@@ -174,13 +180,13 @@ async function handleSubmit() {
               :key="av.image"
               type="button"
               @click="pickAvatar(av.image)"
-              :title="av.label"
+              :title="av.name"
               class="star-opt relative aspect-square p-1.5 flex items-center justify-center"
               :class="selectedAvatar === av.image ? 'is-selected' : ''"
             >
               <img
                 :src="av.image"
-                :alt="av.label"
+                :alt="av.name"
                 class="w-full h-full object-contain select-none"
               />
               <span
@@ -201,13 +207,13 @@ async function handleSubmit() {
               :key="card.id"
               type="button"
               @click="pickAvatar(card.image)"
-              :title="card.zh"
+              :title="card.name"
               class="star-opt relative aspect-[3/4] p-1 overflow-hidden flex items-center justify-center"
               :class="selectedAvatar === card.image ? 'is-selected' : ''"
             >
               <img
                 :src="card.image"
-                :alt="card.zh"
+                :alt="card.name"
                 class="w-full h-full object-cover rounded-lg select-none"
               />
               <span
