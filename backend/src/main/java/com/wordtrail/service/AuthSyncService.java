@@ -35,7 +35,7 @@ public class AuthSyncService {
         String nickname = field(body, "nickname", StringUtils.left(username, 62) + "同学", 64);
         String grade = field(body, "gradeLabel", "一年级(2)班", 64);
         String avatar = field(body, "avatar", "🦊", 32);
-        String platform = normalizePlatform(asStr(body.get("platform")));
+        String platform = ClientPlatform.legacy(asStr(body.get("platform"))).name();
         var holder = new GeneratedKeyHolder();
         try {
             jdbc.update(con -> {
@@ -84,7 +84,7 @@ public class AuthSyncService {
         }
         String platform = (String) row.get("last_platform");
         if (StringUtils.isNotBlank(asStr(body.get("platform")))) {
-            platform = normalizePlatform(asStr(body.get("platform")));
+            platform = ClientPlatform.legacy(asStr(body.get("platform"))).name();
             jdbc.update("UPDATE sys_user SET last_platform = ? WHERE id = ?", platform, id);
         }
         return session(id, (String) row.get("username"), (String) row.get("nickname"),
@@ -121,11 +121,4 @@ public class AuthSyncService {
     }
 
     private static String asStr(Object o) { return o == null ? "" : String.valueOf(o).trim(); }
-    private static String normalizePlatform(String p) {
-        if (StringUtils.isBlank(p)) return "WEB";
-        String up = p.trim().toUpperCase();
-        if (up.contains("ANDROID") || up.contains("APP")) return "ANDROID";
-        if (up.contains("MINI") || up.contains("WX")) return "MINIPROGRAM";
-        return "WEB";
-    }
 }

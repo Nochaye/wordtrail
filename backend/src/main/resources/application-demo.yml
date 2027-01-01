@@ -10,7 +10,5 @@ spring:
   mail:
     host: ""
 wordtrail:
-  redis:
-    enabled: false
   demo:
     password: ${WORDTRAIL_DEMO_PASSWORD:123456}

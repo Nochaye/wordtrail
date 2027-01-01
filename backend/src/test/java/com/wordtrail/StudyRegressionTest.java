@@ -4,7 +4,6 @@ import com.wordtrail.security.StudyUser;
 import com.wordtrail.service.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,21 +13,25 @@ import java.util.concurrent.*;
 
 import static org.assertj.core.api.Assertions.*;
 
-@SpringBootTest(properties = {
-        "spring.datasource.url=${WORDTRAIL_TEST_URL:jdbc:h2:mem:regression;MODE=MySQL;DB_CLOSE_DELAY=-1}",
-        "spring.datasource.driver-class-name=${WORDTRAIL_TEST_DRIVER:org.h2.Driver}",
-        "spring.datasource.username=${WORDTRAIL_TEST_USER:sa}",
-        "spring.datasource.password=${WORDTRAIL_TEST_PASSWORD:}",
-        "spring.quartz.auto-startup=false", "wordtrail.redis.enabled=false",
-        "wordtrail.jwt.secret=regression-test-only-0123456789-abcdef",
-        "wordtrail.cors.allowed-origins=https://trusted.example"
-})
+@RegressionContext
 class StudyRegressionTest {
     @Autowired JdbcTemplate db;
     @Autowired QuizCatalog catalog;
     @Autowired StudySyncService sync;
     @Autowired WrongWordService words;
     @Autowired LeaderboardService board;
+    @Autowired StatsOverviewService stats;
+
+    @Test
+    @Transactional
+    void overviewRetainsCountsLargerThanOneSignedInt() {
+        for (int i = 0; i < 2; i++) {
+            var u = account();
+            db.update("INSERT INTO user_wrong_word(user_id,username,word,zh,wrong_count,word_sense_id) " +
+                    "VALUES (?,?,'large','大',2147483647,'large|大')",u.id(),u.username());
+        }
+        assertThat(stats.topWrongWords()).anyMatch(row -> Long.valueOf(4294967294L).equals(row.get("wrongCount")));
+    }
 
     private StudyUser account() {
         String name = UUID.randomUUID().toString();
@@ -195,6 +198,9 @@ class StudyRegressionTest {
         }
         for (int i=38;i<100;i++) db.update("INSERT INTO game_leaderboard(entry_code,name,unit_label,full_context,score,verified) " +
                 "VALUES (?,?,'U1','Test',60,TRUE)", "export-"+i, i==99 ? " =1+\"2\"" : "student");
+        assertThat(board.listEntries(" all ")).isEqualTo(board.listEntries(null));
+        assertThat(board.listEntries(" android ")).isEmpty();
+        assertThat(board.listEntries(" web ")).hasSize(100);
         String top = board.exportCsv();
         assertThat(top.lines().count()).isEqualTo(101);
         assertThat(top).contains("\"' =1+\"\"2\"\"\"");

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import confetti from 'canvas-confetti'
 import { ArrowLeft, Sparkles, Star, BookHeart } from 'lucide-vue-next'
 import { NORMAL_CARDS, RARE_CARDS, TAROT_CARDS } from '../data/tarot.js'
@@ -43,37 +43,42 @@ function switchPool(next) {
   lastDraw.value = null
 }
 
-function handleDraw() {
+let revealTimer
+let mounted = true
+onUnmounted(() => {
+  mounted = false
+  clearTimeout(revealTimer)
+})
+
+async function handleDraw() {
   if (!canDraw.value || drawing.value) return
   drawing.value = true
   lastDraw.value = null
   playPageFlip()
 
   const version = sessionVersion.value
-  setTimeout(async () => {
-    if (sessionVersion.value !== version) {
+  const active = () => mounted && version === sessionVersion.value
+  try {
+    // Commit on tap. Only the reveal belongs to this view's animation lifecycle.
+    const res = authState.user ? await drawCloudCard(pool.value) : drawTarotCard(pool.value)
+    if (!active()) return
+    revealTimer = setTimeout(() => {
+      if (!active()) return
       drawing.value = false
-      return
-    }
-    let res
-    try {
-      res = authState.user ? await drawCloudCard(pool.value) : drawTarotCard(pool.value)
-    } catch (err) {
-      if (version === sessionVersion.value) pushToast(pendingCount.value ? '抽卡待确认，联网后将同步图鉴' : err.message, 'warn')
-    } finally {
-      drawing.value = false
-    }
-    if (version !== sessionVersion.value) return
-    lastDraw.value = res
-    if (res) {
+      lastDraw.value = res
+      if (!res) return
       playBling(res.card.rarity === 'rare')
       confetti({
         particleCount: res.card.rarity === 'rare' ? 120 : 65,
         spread: res.card.rarity === 'rare' ? 85 : 65,
         origin: { y: 0.55 }
       })
-    }
-  }, 420)
+    }, 420)
+  } catch (err) {
+    if (!active()) return
+    drawing.value = false
+    pushToast(pendingCount.value ? '抽卡待确认，联网后将同步图鉴' : err.message, 'warn')
+  }
 }
 </script>
 

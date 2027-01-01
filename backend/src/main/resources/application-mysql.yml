@@ -1,21 +1,9 @@
-# MySQL 8.0 + Redis Production / Course Design Deployment Profile
+# MySQL 8.0 Production / Course Design Deployment Profile
 # Activate with: --spring.profiles.active=mysql
 spring:
   datasource:
-    url: jdbc:mysql://127.0.0.1:3306/wordtrail?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&sslMode=REQUIRED
+    # Keep TIMESTAMP instants aligned even if the server uses a different system zone.
+    url: jdbc:mysql://127.0.0.1:3306/wordtrail?useUnicode=true&characterEncoding=utf8&connectionTimeZone=%2B00:00&forceConnectionTimeZoneToSession=true&sslMode=REQUIRED
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: ${MYSQL_USER}
     password: ${MYSQL_PASSWORD}
-  data:
-    redis:
-      host: ${REDIS_HOST:127.0.0.1}
-      port: ${REDIS_PORT:6379}
-
-management:
-  health:
-    redis:
-      enabled: true
-
-wordtrail:
-  redis:
-    enabled: true

@@ -4,7 +4,6 @@ import com.wordtrail.security.StudyUser;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -14,32 +13,29 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
 public class LeaderboardService {
 
     private final JdbcTemplate jdbcTemplate;
-    private final RedisLeaderboardCacheService cacheService;
-
     private final StudyLedger ledger;
     private final QuizCatalog catalog;
 
-    public LeaderboardService(JdbcTemplate jdbcTemplate, RedisLeaderboardCacheService cacheService,
-                              StudyLedger ledger, QuizCatalog catalog) {
+    public LeaderboardService(JdbcTemplate jdbcTemplate, StudyLedger ledger, QuizCatalog catalog) {
         this.ledger = ledger;
         this.catalog = catalog;
         this.jdbcTemplate = jdbcTemplate;
-        this.cacheService = cacheService;
     }
 
     public List<Map<String, Object>> listEntries(String platform) {
-        boolean filter = StringUtils.isNotBlank(platform) && !"ALL".equalsIgnoreCase(platform);
-        var rows = entries((filter ? "AND UPPER(platform)=? " : "") +
+        String selected = StringUtils.trimToEmpty(platform).toUpperCase(Locale.ROOT);
+        boolean filter = !selected.isEmpty() && !"ALL".equals(selected);
+        return entries((filter ? "AND UPPER(platform)=? " : "") +
                 "ORDER BY score DESC, created_at DESC, id DESC LIMIT 100",
-                filter ? new Object[]{platform.trim().toUpperCase()} : new Object[0]);
-        if (!filter) rows.forEach(cacheService::cacheEntry);
-        return rows;
+                filter ? new Object[]{selected} : new Object[0]);
     }
 
     private List<Map<String, Object>> entries(String clause, Object... args) {

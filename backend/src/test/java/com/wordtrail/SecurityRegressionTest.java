@@ -8,7 +8,6 @@ import org.apache.commons.codec.digest.DigestUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -27,15 +26,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = {
-        "spring.datasource.url=${WORDTRAIL_TEST_URL:jdbc:h2:mem:regression;MODE=MySQL;DB_CLOSE_DELAY=-1}",
-        "spring.datasource.driver-class-name=${WORDTRAIL_TEST_DRIVER:org.h2.Driver}",
-        "spring.datasource.username=${WORDTRAIL_TEST_USER:sa}",
-        "spring.datasource.password=${WORDTRAIL_TEST_PASSWORD:}",
-        "spring.quartz.auto-startup=false", "wordtrail.redis.enabled=false",
-        "wordtrail.jwt.secret=regression-test-only-0123456789-abcdef",
-        "wordtrail.cors.allowed-origins=https://trusted.example"
-})
+@RegressionContext
 @AutoConfigureMockMvc
 class SecurityRegressionTest {
     private static final String PASSWORD = " long password with spaces ";
@@ -205,6 +196,43 @@ class SecurityRegressionTest {
         send(get("/actuator/metrics"),member,null).andExpect(status().isOk());
         db.update("UPDATE sys_user SET role='STUDENT' WHERE username='educator'");
         send(get("/api/stats/export"),member,null).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void leaderboardQuotaFollowsTheStudentAndAuditUsesTheSocketPeer() throws Exception {
+        var a = register("quota-a").path("token").asText();
+        var b = register("quota-b").path("token").asText();
+        var body = Map.of("name","Test","avatarId","sun-fox","roundId","absent");
+        for (int i = 0; i < 11; i++) {
+            send(post("/api/leaderboard").header("X-Forwarded-For","192.0.2." + i), a, body)
+                    .andExpect(i < 10 ? status().isNotFound() : status().isTooManyRequests());
+        }
+        send(post("/api/leaderboard").header("X-Forwarded-For","192.0.2.1"), b, body)
+                .andExpect(status().isNotFound());
+        assertThat(db.queryForObject("SELECT ip FROM sys_oper_log WHERE username='quota-b' ORDER BY id DESC LIMIT 1",
+                String.class)).isEqualTo("127.0.0.1");
+    }
+
+    @Test
+    void legacyPlatformNamesAreNormalizedButOperationsAndCustomWordsRemainStrict() throws Exception {
+        var result = register("platform");
+        String token = result.path("token").asText();
+        for (String alias : new String[]{"WECHAT", "wx", "MiniProgram"}) {
+            send(post("/api/auth/login"), null, Map.of("username","platform","password",PASSWORD,"platform",alias))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.user.lastPlatform").value("MINIPROGRAM"));
+        }
+        send(post("/api/sync/state"), token, Map.of("type","draw","operationId","platform-test",
+                "pool","normal","platform","WECHAT")).andExpect(status().isBadRequest());
+        db.update("UPDATE sys_user SET role='TEACHER' WHERE username='platform'");
+        int before = count("edu_custom_word");
+        for (Object invalid : new Object[]{"   ", "x".repeat(65), 0, true, Map.of()}) {
+            send(post("/api/custom-words"),token,Map.of("word",invalid)).andExpect(status().isBadRequest());
+        }
+        assertThat(count("edu_custom_word")).isEqualTo(before);
+        send(post("/api/custom-words"), token, Map.of("word"," apple ","zh","苹果","createdBy","someone"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].createdBy").value("platform"))
+                .andExpect(jsonPath("$.items[0].word").value("apple"))
+                .andExpect(jsonPath("$.items[0].gradeLevel").value("一年级"));
     }
 
     @Test

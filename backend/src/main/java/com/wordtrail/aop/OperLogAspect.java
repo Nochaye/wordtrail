@@ -50,13 +50,7 @@ public class OperLogAspect {
                     (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
             if (attrs != null) {
                 HttpServletRequest req = attrs.getRequest();
-                String forwarded = req.getHeader("X-Forwarded-For");
-                ip = StringUtils.isNotBlank(forwarded)
-                        ? forwarded.split(",")[0].trim()
-                        : StringUtils.defaultIfBlank(req.getRemoteAddr(), "127.0.0.1");
-                if ("guest".equals(username) && StringUtils.isNotBlank(req.getParameter("username"))) {
-                    username = req.getParameter("username").trim();
-                }
+                ip = StringUtils.defaultIfBlank(req.getRemoteAddr(), "127.0.0.1");
             }
 
             jdbcTemplate.update(

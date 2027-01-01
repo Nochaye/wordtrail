@@ -1,6 +1,5 @@
 package com.wordtrail.config;
 
-import com.wordtrail.service.LeaderboardService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,17 +20,15 @@ public class DataInitializer implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
 
     private final JdbcTemplate jdbcTemplate;
-    private final LeaderboardService leaderboardService;
 
     private final PasswordEncoder passwords;
     private final String demoPassword;
 
-    public DataInitializer(JdbcTemplate jdbcTemplate, LeaderboardService leaderboardService,
+    public DataInitializer(JdbcTemplate jdbcTemplate,
                            PasswordEncoder passwords, @Value("${wordtrail.demo.password}") String demoPassword) {
         this.passwords = passwords;
         this.demoPassword = demoPassword;
         this.jdbcTemplate = jdbcTemplate;
-        this.leaderboardService = leaderboardService;
     }
 
     @Override
@@ -40,8 +37,7 @@ public class DataInitializer implements ApplicationRunner {
         seedLeaderboard();
         seedWrongWords();
         seedCustomWordsAndLogs();
-        leaderboardService.listEntries(null);
-        log.info("WordTrail 单词探险队数据库与缓存预热完成 (Port: 8088)");
+        log.info("WordTrail 演示数据初始化完成");
     }
 
     private void seedUsersAndSync() {

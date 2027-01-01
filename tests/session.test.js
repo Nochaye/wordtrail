@@ -298,3 +298,77 @@ test('zero overview, empty and quoted CSV and failed cloud export stay distinct'
   mockServer(() => response({},500))
   await assert.rejects(api.exportStatsCsv([]), /异常/)
 })
+
+test('mixed Java ISO and legacy millisecond ranks preserve ties, zero and explicit anonymous access', async () => {
+  const { fetchCloudLeaderboard, formatRankDate } = await import('../src/utils/leaderboard.js')
+  await signIn('rank-reader')
+  const rows = [
+    { id:'early', score:10, createdAt:'2026-12-30T23:59:59Z' },
+    { id:'first', score:10, createdAt:Date.parse('2026-12-31T00:00:00Z') },
+    { id:'second', score:10, createdAt:'2026-12-31T08:00:00+08:00' },
+    { id:'zero', score:0, createdAt:0 }
+  ]
+  mockServer(() => response({ entries:rows }))
+  const ranked = await fetchCloudLeaderboard()
+  assert.equal(calls.at(-1).headers.Authorization, undefined)
+  assert.deepEqual(ranked.map(r => r.id), ['first','second','early','zero'])
+  assert.equal(ranked[3].createdAt, 0)
+  assert.equal(formatRankDate('bad'), '—')
+  mockServer(() => response({}))
+  await assert.rejects(fetchCloudLeaderboard(), /榜单响应无效/)
+})
+
+test('the full input name and confirmed avatar survive local and cloud submission', async () => {
+  const { RANK_NAME_LIMIT, submitCloudEntry } = await import('../src/utils/leaderboard.js')
+  const name = '0123456789abcdef'
+  assert.equal(name.length, RANK_NAME_LIMIT)
+  assert.equal(addLocalEntry({ name }).name, name)
+  assert.throws(() => addLocalEntry({ name: name + 'x' }), /名字最多/)
+  await signIn('rank-author')
+  const entry = { id: 'entry', name, avatarId: 'preset-frog', score:0, createdAt:0 }
+  mockServer(() => response({entry,entries:[entry]}))
+  await submitCloudEntry({ name, roundId:'round', avatar:entry.avatarId })
+  assert.equal(calls.at(-1).bodyData.name, name)
+  assert.ok(calls.at(-1).headers.Authorization)
+  assert.equal(playerProfile.name, name)
+  assert.equal(playerProfile.avatar, 'art/om-1f438.svg')
+  mockServer(() => response({}))
+  await assert.rejects(submitCloudEntry({ name:'other',roundId:'round' }), /榜单响应无效/)
+  assert.equal(playerProfile.name, name)
+})
+
+test('a pending draw cannot switch pools and an unrelated conflict does not hide a charged draw', async () => {
+  await signIn('draw-queue')
+  mockServer(() => { throw new TypeError('offline') })
+  await assert.rejects(api.recordWrongWords(['test']))
+  await assert.rejects(api.drawCloudCard('normal'))
+  const blockedId = calls.at(-1).bodyData.operationId
+  await assert.rejects(api.drawCloudCard('rare'), /另一卡池/)
+  assert.equal(api.pendingCount.value, 2)
+  mockServer(c => {
+    if (c.path.endsWith('/batch')) return response({ error: 'conflict' }, 409)
+    if (c.method === 'POST') return response({
+      state: { revision:2, yellowStars:1, rainbowStars:0, collection:{ 'sun-fox':1 } },
+      receipt: { cardId:'sun-fox', isNew:true }
+    })
+  })
+  const result = await api.drawCloudCard('normal')
+  assert.equal(result.card.id, 'sun-fox')
+  assert.equal(api.pendingCount.value, 0)
+  assert.equal(rewardStore.yellowStars, 1)
+  assert.equal(calls.filter(c => c.bodyData?.operationId === blockedId).length, 3)
+  assert.equal(calls.filter(c => c.bodyData?.type === 'draw').length, 1)
+})
+
+test('an invalid draw receipt stays queued and is retried with its original id', async () => {
+  await signIn('draw-invalid')
+  const state = { revision:1, yellowStars:2, rainbowStars:0, collection:{ 'sun-fox':1 } }
+  mockServer(() => response({ state, receipt:{} }))
+  await assert.rejects(api.drawCloudCard('normal'), /结算响应无效/)
+  const id = calls.at(-1).bodyData.operationId
+  assert.equal(api.pendingCount.value, 1)
+  mockServer(() => response({ state, receipt:{ cardId:'sun-fox', isNew:true } }))
+  assert.equal((await api.drawCloudCard('normal')).card.id, 'sun-fox')
+  assert.equal(calls.at(-1).bodyData.operationId, id)
+  assert.equal(api.pendingCount.value, 0)
+})

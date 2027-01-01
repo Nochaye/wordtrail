@@ -72,6 +72,13 @@ async function start() {
     if (process.argv.includes('--check')) {
       const result = await fetch('http://127.0.0.1:5173/api/stats/overview')
       if (!result.ok || !Array.isArray((await result.json()).topWrongWords)) throw Error('Vite proxy check failed')
+      if (demo) {
+        const origin = 'http://127.0.0.1:5173'
+        const check = await fetch(origin + '/api/auth/login', {
+          method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: '{}'
+        })
+        if (check.status !== 400 || (await check.json()).status !== 400) throw Error('Vite same-origin login check failed')
+      }
       console.log('Wordtrail proxy OK')
       await close(0)
     }

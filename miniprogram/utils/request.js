@@ -1,9 +1,12 @@
-const API_BASE = 'http://127.0.0.1:8088'
+// Capture the configured origin once per app launch, together with its storage partition.
+const API_BASE = (getApp().globalData.apiBaseUrl || '').trim().replace(/\/+$/, '')
+const trusted = /^(https:\/\/[a-z0-9.-]+|http:\/\/(localhost|127\.0\.0\.1))(:\d{1,5})?$/i.test(API_BASE)
 const SESSION_KEY = 'wordtrail_wx_session_v2:' + API_BASE
 let generation = 0
 
 function currentUser() {
-  return (wx.getStorageSync(SESSION_KEY) || {}).user || null
+  const session = trusted && wx.getStorageSync(SESSION_KEY)
+  return session && session.token && session.user || null
 }
 
 function logout() {
@@ -20,6 +23,7 @@ function unwrap(json) {
 
 function request(path, method = 'GET', data = undefined) {
   const version = generation
+  if (!trusted) return Promise.reject(new Error('请配置 HTTPS 服务地址'))
   const personal = path !== '/api/auth/login' && path !== '/api/leaderboard'
   const token = personal && (wx.getStorageSync(SESSION_KEY) || {}).token
   if (personal && !token) return Promise.reject(new Error('请先登录'))
@@ -89,13 +93,18 @@ function queueKey() {
 async function retryMastery() {
   const version = generation
   const key = queueKey()
-  if (flushing && flushing.version === version) return flushing.task
+  if (flushing && flushing.version === version) {
+    await flushing.task
+    if (version !== generation) throw new Error('会话已切换')
+    if ((wx.getStorageSync(key) || []).length) return retryMastery()
+    return
+  }
   const task = (async () => {
     let op
     while ((op = (wx.getStorageSync(key) || [])[0])) {
       try {
         const response = await request('/api/wrong-words/master', 'POST', op)
-        if (!response.success) throw new Error('未确认掌握状态')
+        if (response?.success !== true) throw new Error('未确认掌握状态')
       } catch (err) {
         if (version === generation && [400,404,409].includes(err.status)) {
           wx.setStorageSync(key, wx.getStorageSync(key).slice(1))
